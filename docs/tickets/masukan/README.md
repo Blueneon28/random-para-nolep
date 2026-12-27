@@ -1,0 +1,21 @@
+# Tahu di mana orang bingung
+
+Materi komputer dan internet sudah lengkap, dan materi baru menunggu masukan pelajar. Tiga tiket ini membuat masukan itu bisa datang dan bisa dibaca. Disetujui Bryan pada 27 Desember 2026, termasuk tabel dan endpoint baru di `apps/api`. Penayangannya ditanyakan terpisah.
+
+| Tiket | Prioritas | Hasil | Keadaan |
+|---|---|---|---|
+| [M01](M01-tombol-bingung.md) | 1 | Pelajar bisa bilang bagian mana yang membingungkan | Tayang 27 Desember 2026, 19.05 |
+| [M02](M02-rekap-admin.md) | 2 | Admin melihat di materi mana orang nyangkut | Tayang 27 Desember 2026, 19.05 |
+| [M03](M03-kamus.md) | 3 | Istilah yang sudah dipelajari bisa dibuka lagi | Tayang 27 Desember 2026, 19.05 |
+| [M05](M05-soal-lebih-jelas.md) | 4 | Soal di semua materi KOM bisa dipahami tanpa menebak maksudnya | Tayang 27 Desember 2026, 19.05 |
+| [M06](M06-komik-layar-besar.md) | 5 | Komik mengisi layar besar, termasuk Full HD dan 4K | Tayang 27 Desember 2026, 19.05 |
+| [M08](M08-library-tayang.md) | 6 | Library dari L01 sampai L07 ikut tayang | Tayang 27 Desember 2026, 19.05 |
+
+## Aturan bersama
+
+- Baca [AGENTS.md](../../../AGENTS.md), [arsitektur](../../frontend-architecture.md), "Putting a screen together" di [DESIGN.md](../../../DESIGN.md) dan [testing efisien](../../testing-efisien.md) sebelum menulis kode.
+- Kerjakan di worktree tiketnya saja, commit di cabangnya, jangan merge atau push. Koordinator yang mereview dan menggabungkan.
+- Pakai komponen dan token yang ada. Jangan menambah dependensi.
+- Jangan menjalankan server dari worktree ke database `rpn` di laptop. Migrasi baru akan tercatat di sana dan server dari `main` menolak menyala. Pakai database lain dan hapus sesudahnya. `bun run api:tes` sudah membuat database sendiri.
+- Tes browser yang dijalankan langsung harus antre lewat `node ~/.local/share/rpn-bukti/alat/turn.cjs <perintah>`. Port 4500 tetap milik Bryan.
+- Kapan menjalankan tes apa ada di [AGENTS.md](../../../AGENTS.md).

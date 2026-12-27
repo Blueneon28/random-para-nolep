@@ -19,12 +19,14 @@ const tour: [Piece, string, string, string][] = [
   ["C", "Chip menjalankan instruksi aplikasi piano. Aplikasinya sendiri tidak ada di gambar, karena ia tidak bisa dipegang.", "Ikuti listriknya ke speaker.", "Terus ke speaker"],
   ["S", "Chip mengirim listrik ke speaker. Speaker bergetar, dan getaran itu yang terdengar sebagai bunyi.", "Kenali tiga bagian lain dari apa yang dikerjakannya.", "Kenali yang lain"],
 ];
-const does = (ask: string, says: string, lit: Piece, choices: Round["choices"], found: string): Round =>
-  ({ ask, task: "Pilih bagiannya.", says, before: inside(), after: inside([lit]), choices, found });
+/** The question names the letters of its three answers. The list of all six stood several screens earlier. */
+const asked = { ...inside(), legend: (["K", "B", "M"] as const).map(piece => piece + " " + names[piece]) };
+const does = (ask: string, task: string, says: string, lit: Piece, choices: Round["choices"], found: string): Round =>
+  ({ ask, task, says, before: asked, after: inside([lit]), choices, found });
 const others = [
-  does("Semua bagian butuh listrik supaya bisa bekerja.", "Listriknya dari mana?", "B", [wrong("Kamera", "Kamera menangkap cahaya untuk foto. Ia sendiri butuh listrik.", near), right("Baterai"), wrong("Mikrofon", "Mikrofon menangkap suara. Ia sendiri butuh listrik.", near)], "Baterai menyimpan listrik dan membaginya ke semua bagian lain."),
-  does("Dini merekam suaranya.", "Tes, tes.", "M", [wrong("Kamera", "Kamera menangkap cahaya, bukan suara.", near), wrong("Baterai", "Baterai hanya menyimpan listrik.", near), right("Mikrofon")], "Mikrofon menangkap suara dari luar, lalu mengirimnya ke chip sebagai sinyal listrik."),
-  does("Dini memotret.", "Senyum!", "K", [right("Kamera"), wrong("Baterai", "Baterai hanya menyimpan listrik.", near), wrong("Mikrofon", "Mikrofon menangkap suara, bukan cahaya.", mouth)], "Kamera menangkap cahaya, lalu mengirimnya ke chip sebagai sinyal listrik."),
+  does("Semua bagian HP ini butuh listrik supaya bisa bekerja.", "Bagian mana yang menyimpan listriknya?", "Listriknya dari mana?", "B", [wrong("Kamera", "Kamera menangkap cahaya untuk foto. Ia sendiri butuh listrik.", near), right("Baterai"), wrong("Mikrofon", "Mikrofon menangkap suara. Ia sendiri butuh listrik.", near)], "Baterai menyimpan listrik dan membaginya ke semua bagian lain."),
+  does("Dini merekam suaranya.", "Bagian mana yang menangkap suara Dini?", "Tes, tes.", "M", [wrong("Kamera", "Kamera menangkap cahaya, bukan suara.", near), wrong("Baterai", "Baterai hanya menyimpan listrik.", near), right("Mikrofon")], "Mikrofon menangkap suara dari luar, lalu mengirimnya ke chip sebagai sinyal listrik."),
+  does("Dini memotret.", "Bagian mana yang mengambil gambarnya?", "Senyum!", "K", [right("Kamera"), wrong("Baterai", "Baterai hanya menyimpan listrik.", near), wrong("Mikrofon", "Mikrofon menangkap suara, bukan cahaya.", mouth)], "Kamera menangkap cahaya, lalu mengirimnya ke chip sebagai sinyal listrik."),
 ];
 function walk(at: number): Experiment {
   if (at < 0) return {
@@ -47,16 +49,16 @@ function walk(at: number): Experiment {
 
 const cone = ["Maju mundur: bunyi", "Diam di depan: senyap", "Diam di belakang: senyap"];
 const pattern = (ask: string, says: string, flow: "0" | "1" | "1010", picks: Round["choices"], found: string): Round =>
-  ({ ask, task: "Pilih yang dilakukan corong speaker.", says, before: wire(flow, true), after: wire(flow), choices: picks, found });
+  ({ ask, task: "Apa yang terjadi pada corong speaker?", says, before: wire(flow, true), after: wire(flow), choices: picks, found });
 const patterns = [
-  pattern("Chip mengirim 1, 0, 1, 0, terus bergantian dengan cepat.", "Cepat sekali.", "1010", [right(cone[0]!), wrong(cone[1]!, "Corong hanya di depan selama jalurnya 1. Begitu 0, ia kembali.", still), wrong(cone[2]!, "Corong terdorong tiap kali jalurnya 1.", none)], "Corong maju saat 1 dan kembali saat 0. Maju mundur yang cepat itu terdengar sebagai bunyi."),
-  pattern("Chip mengirim 1 terus, tanpa berganti.", "Satu terus.", "1", [wrong(cone[0]!, "Listriknya tidak berganti, jadi corong tidak pernah kembali.", still), right(cone[1]!), wrong(cone[2]!, "Selama jalurnya 1, corong terdorong ke depan.", none)], "Corong terdorong ke depan dan diam di sana. Tidak ada getaran, jadi senyap."),
-  pattern("Chip mengirim 0 terus, tanpa berganti.", "Nol terus.", "0", [wrong(cone[0]!, "Tanpa listrik tidak ada yang mendorong corong.", none), wrong(cone[1]!, "Corong hanya terdorong saat jalurnya 1.", none), right(cone[2]!)], "Tidak ada listrik, jadi corong diam di belakang. Senyap."),
+  pattern("Chip mengalirkan listrik lalu memutusnya, berulang-ulang dengan cepat: 1, 0, 1, 0.", "Cepat sekali.", "1010", [right(cone[0]!), wrong(cone[1]!, "Corong hanya di depan selama jalurnya 1. Begitu 0, ia kembali.", still), wrong(cone[2]!, "Corong terdorong tiap kali jalurnya 1.", none)], "Corong maju saat 1 dan kembali saat 0. Maju mundur yang cepat itu terdengar sebagai bunyi."),
+  pattern("Chip mengirim 1 terus: listriknya mengalir dan tidak pernah putus.", "Satu terus.", "1", [wrong(cone[0]!, "Listriknya tidak berganti, jadi corong tidak pernah kembali.", still), right(cone[1]!), wrong(cone[2]!, "Selama jalurnya 1, corong terdorong ke depan.", none)], "Corong terdorong ke depan dan diam di sana. Tidak ada getaran, jadi senyap."),
+  pattern("Chip mengirim 0 terus: tidak ada listrik yang mengalir.", "Nol terus.", "0", [wrong(cone[0]!, "Tanpa listrik tidak ada yang mendorong corong.", none), wrong(cone[1]!, "Corong hanya terdorong saat jalurnya 1.", none), right(cone[2]!)], "Tidak ada listrik, jadi corong diam di belakang. Senyap."),
 ];
 const flows: [Parameters<typeof wire>[0], string, string, string, string][] = [
-  ["0", "Dari chip ke speaker ada satu jalur listrik. Sekarang di jalur itu tidak ada listrik.", "Alirkan listrik ke jalur itu, lalu lihat corong speakernya.", "Corongnya diam.", "Alirkan listrik"],
-  ["1", "Di jalur itu sekarang ada listrik. Corong speaker terdorong ke depan.", "Hentikan listriknya.", "Maju!", "Hentikan listrik"],
-  ["0", "Tidak ada listrik lagi, dan corong kembali ke belakang. Dua keadaan ini ditulis dengan angka: ada listrik 1, tidak ada 0.", "Jawab satu soal tentang 1 dan 0 di jalur ini.", "Satu, lalu nol.", "Lanjut ke soal"],
+  ["0", "Speaker punya corong yang maju mundur untuk membuat bunyi. Listrik dari chip menggerakkannya. Sekarang belum ada.", "Alirkan listrik, lalu lihat corongnya.", "Corongnya diam.", "Alirkan listrik"],
+  ["1", "Sekarang ada listrik dari chip ke speaker. Corongnya terdorong ke depan.", "Hentikan listriknya.", "Maju!", "Hentikan listrik"],
+  ["0", "Tidak ada listrik lagi, dan corong kembali ke belakang. Dua keadaan ini ditulis dengan angka: ada listrik 1, tidak ada 0.", "Jawab satu soal tentang 1 dan 0.", "Satu, lalu nol.", "Lanjut ke soal"],
 ];
 function flip(at: number): Experiment {
   const [flow, ask, task, says, label] = flows[at]!;
@@ -75,7 +77,7 @@ function flip(at: number): Experiment {
 const apps = (piano: string, song: string, video: string, look: number[] = []) => sheet([["Piano", piano], ["Lagu", song], ["Video", video]], look, ["Hasil tiap aplikasi"]);
 const checks = ["Aplikasi piano", "Speaker", "Layar sentuh"];
 const symptom = (ask: string, says: string, rows: [string, string, string], look: number[], picks: Round["choices"], found: string): Round =>
-  ({ ask, task: "Pilih yang perlu diperiksa lebih dulu.", says, before: apps(...rows), after: apps(...rows, look), choices: picks, found });
+  ({ ask, task: "Apa yang perlu diperiksa lebih dulu?", says, before: apps(...rows), after: apps(...rows, look), choices: picks, found });
 const symptoms = [
   symptom("HP tidak dibisukan. Layar merasakan jari di tiga aplikasi, tapi ketiganya senyap.", "Semuanya sepi.", ["senyap", "senyap", "senyap"], [0, 1, 2],
     [wrong(checks[0]!, "Lagu dan video juga senyap. Mengganti aplikasi piano tidak mengubah dua yang lain.", fresh), right(checks[1]!), wrong(checks[2]!, "Layar merasakan jari di ketiga aplikasi. Yang hilang bunyinya.", far)],
@@ -123,7 +125,7 @@ function probe(misses: number, tried: string[] = [], hinted = false): Experiment
     ask: last === "lagu" ? "Aplikasi lagu dibuka, masih lewat speaker HP: " + song(fault) + "."
       : last === "earphone" ? "Earphone dicolok, lalu tuts piano disentuh: di earphone " + plug(fault) + "."
       : (misses ? "Keadaan lain. " : "") + "HP Dini tidak dibisukan, tapi pianonya senyap. Ada dua percobaan yang tidak perlu membongkar HP.",
-    task: open.length === 2 ? "Jalankan dua percobaan itu, satu per satu." : open.length ? "Jalankan percobaan yang satu lagi." : "Pilih yang bermasalah.",
+    task: open.length === 2 ? "Jalankan dua percobaan itu, satu per satu." : open.length ? "Jalankan percobaan yang satu lagi." : "Mana yang bermasalah?",
     display: board(fault, tried), says: last ? "Hmm." : "Coba apa dulu?",
     moves: open.length ? [
       ...open.map(([name, label]) => test(name!, label!)),
@@ -151,7 +153,7 @@ function probe(misses: number, tried: string[] = [], hinted = false): Experiment
 const phone = (call: string, record: string, play: string, look: number[] = []) => sheet([["Telepon", call], ["Rekam suara", record], ["Putar lagu", play]], look, ["Hasil tiap kejadian"]);
 const parts = ["Aplikasi telepon", "Speaker", "Mikrofon"];
 const call = (ask: string, says: string, rows: [string, string, string], look: number[], picks: Round["choices"], found: string): Round =>
-  ({ ask, task: "Pilih yang perlu diperiksa lebih dulu.", says, before: phone(...rows), after: phone(...rows, look), choices: picks, found });
+  ({ ask, task: "Apa yang perlu diperiksa lebih dulu?", says, before: phone(...rows), after: phone(...rows, look), choices: picks, found });
 const calls = [
   call("Dini menelepon Raka, temannya. Raka tidak mendengar suara Dini. Rekaman suara Dini juga hening.", "Halo? Halo?", ["Dini tak terdengar", "hening", "berbunyi"], [0, 1],
     [wrong(parts[0]!, "Rekaman suara juga hening, padahal itu aplikasi lain.", fresh), wrong(parts[1]!, "Lagu berbunyi lewat speaker. Yang hilang suara Dini yang masuk.", mouth), right(parts[2]!)],

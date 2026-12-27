@@ -10,20 +10,21 @@ const minus = ["Lamanya dihitung dengan mengurangi.", "Ukuran dibagi banyaknya d
 const does = ["Sudah selesai", "Cek halamannya", "Kirim lagi"];
 function cake(at: 0 | 1 | 2, left: string, code: string, says: string, found: string, no: Choice[], reasons: Choice[]): Variant {
   const others = [...no], rows = (last: string): [string, string][] => [["Garis di HP", left], ["Kode server", code], ["Berikutnya", last]];
-  return { ask: "Bibi mengirim foto kue baru ke situs tokonya. Situs itu menyimpan tiap kiriman yang lengkap.", task: "Apa langkah berikutnya?", says, found, why: "Apa petunjuknya?", reasons, before: sheet(rows("?"), [], ["HP Bibi"]), after: sheet(rows(["selesai", "cek dulu", "kirim lagi"][at]!), at === 2 ? [0, 2] : [1, 2], ["HP Bibi"]),
+  return { ask: "Bibi mengirim foto kue baru ke situs tokonya. Situs itu menyimpan tiap kiriman yang lengkap.", task: "Apa langkah berikutnya?", says, found, reasons, before: sheet(rows("?"), [], ["HP Bibi"]), after: sheet(rows(["selesai", "cek dulu", "kirim lagi"][at]!), at === 2 ? [0, 2] : [1, 2], ["HP Bibi"]),
     choices: does.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 
 /** Which of the two numbers counts depends on the way the file goes. */
 function dance(up: boolean, [size, rise, fall]: [number, number, number], ask: string, says: string, choices: Choice[], reasons: Choice[]): Variant {
   const need = `${size / (up ? rise : fall)} detik`, rows = (last: string): [string, string][] => [["Ukuran", `${size} KB`], ["Naik tiap detik", `${rise} KB`], ["Turun tiap detik", `${fall} KB`], ["Lamanya", last]];
-  return { ask, task: "Paling cepat berapa detik?", says, choices, reasons, found: `${up ? "Naik" : "Turun"}: ${size} : ${up ? rise : fall} = ${need}.`, why: "Kenapa memakai angka itu?", before: sheet(rows("?"), [], ["Angka latihan"]), after: sheet(rows(need), [up ? 1 : 2, 3], ["Angka latihan"]) };
+  return { ask, task: "Paling cepat berapa detik?", says, choices, reasons, found: `${up ? "Naik" : "Turun"}: ${size} : ${up ? rise : fall} = ${need}.`, before: sheet(rows("?"), [], ["Angka latihan"]), after: sheet(rows(need), [up ? 1 : 2, 3], ["Angka latihan"]) };
 }
 
 export const kirimCases: Cases = [
   {
     hint: "Lihat kodenya dulu. 201 berarti selesai. Tanpa kode, lihat garisnya: penuh berarti perlu dicek, belum penuh berarti kirim lagi.",
     same: { ask: "Foto Moci dan foto kue Bibi dibuktikan dengan cara yang sama.", more: "Yang membuktikan kode dari [server], bukan garis di HP.", lesson: ["Foto Moci", "garis, lalu", "kode 201"], today: ["Foto kue", "garis, lalu", "kode?"] },
+    whys: ["Kenapa halamannya dicek dulu?", "Dari mana kamu tahu byte-nya belum lengkap?", "Dari mana kamu tahu fotonya sudah tersimpan?"],
     variants: [
       cake(1, "100%", "tidak ada", "Penuh, tapi sepi.", "Fotonya mungkin sudah tersimpan, jadi halamannya dicek dulu.", [wrong(does.at(0)!, "Belum ada kode yang membuktikannya.", bar), wrong(does.at(2)!, "Kalau ternyata sudah tersimpan, fotonya jadi dua.", again)],
         [wrong("Garisnya penuh", "Garis penuh cuma berarti semua byte sudah berangkat.", bar), right("Penuh, tapi tanpa kode"), wrong("Fotonya kue baru", "Isi fotonya tidak menentukan.", never)]),
@@ -36,6 +37,7 @@ export const kirimCases: Cases = [
   {
     hint: "Tentukan arahnya. Dari HP ke situs memakai angka naik, dari situs ke HP memakai angka turun. Lalu bagi ukurannya.",
     same: { ask: "Foto Moci dan video tari Tante dihitung dengan cara yang sama.", more: "Pilih arahnya dulu, baru bagi. Mengirim naik dengan [POST], membuka turun dengan [GET].", lesson: ["Foto Moci", "naik 8 detik", "turun 2"], today: ["Video tari", "naik atau", "turun?"] },
+    whys: ["Kenapa memakai angka naik?", "Kenapa memakai angka turun?", "Kenapa memakai angka naik?"],
     variants: [
       dance(true, [500, 100, 250], "Tante mengirim potongan video tari ke situs kelasnya.", "Satu, dua, tiga!", [wrong("2 detik", "Itu memakai angka turun. Tante sedang mengirim.", same), right("5 detik"), wrong("400 detik", "500 dikurangi 100 bukan lamanya. Ukurannya dibagi.", minus)],
         [right("Videonya keluar dari HP"), wrong("Angka naik lebih kecil", "Kebetulan begitu. Yang menentukan arahnya.", same), wrong("Videonya tentang tari", "Isinya tidak menentukan arah.", same)]),

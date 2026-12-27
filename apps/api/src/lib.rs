@@ -1,4 +1,4 @@
-//! The learn app's server: accounts, photos and progress.
+//! The learn app's server: accounts, photos, progress and where learners get stuck.
 pub mod account;
 pub mod error;
 pub mod google;
@@ -7,6 +7,7 @@ pub mod mail;
 pub mod photo;
 pub mod project;
 pub mod samples;
+pub mod stuck;
 pub mod sync;
 
 use std::{sync::Arc, time::Duration};
@@ -56,6 +57,8 @@ pub fn router(app: App) -> Router {
         .route("/api/projects/{id}", delete(project::withdraw))
         .route("/api/admin/projects", get(project::waiting))
         .route("/api/admin/projects/{id}", post(project::decide))
+        .route("/api/admin/stuck", get(stuck::overview))
+        .route("/api/stuck", post(stuck::send))
         .fallback(|| async { (StatusCode::NOT_FOUND, Json(serde_json::json!({ "error": "not_found" }))) })
         .layer(DefaultBodyLimit::max(16_000))
         .with_state(app)

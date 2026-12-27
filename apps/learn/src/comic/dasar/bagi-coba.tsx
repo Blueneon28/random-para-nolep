@@ -60,7 +60,7 @@ const whys: Round[] = [
     choices: [wrong("Kotaknya rusak", "Kotak 5 dan 6 berisi skor Game, jadi masih bekerja.", grab), right("Itu ruang Game"), wrong("Harus paling ujung", "Letaknya bebas, asal kotaknya kosong.", empty)], found: "Kotak 5 dan 6 sedang dipakai Game, jadi tidak bisa diberikan." },
   { ask: "Semua kotak di RAM HP Raka sudah dipakai. Game meminta satu kotak lagi.", task: "Apa yang terjadi pada RAM-nya?", says: "Penuh, nih.", before: rooms("GGGCCCLL", "120PR LA", [], "HP Raka"), after: rooms("GGGCCCLL", "120PR LA", [], "HP Raka"),
     choices: [wrong("Kotaknya bertambah", "HP Raka tetap punya delapan kotak.", grown), wrong("Game memakai kotak 4", "Kotak 4 ada di ruang Catatan.", grab), right("Belum ada yang bisa diberi")], found: "Tidak ada kotak kosong. Sistem operasi harus mencari ruang dulu." },
-  { ask: "Proses Lagu di HP Raka berhenti, jadi kotak 7 dan 8 kosong. Lukis meminta dua kotak.", task: "Bolehkah kotak itu diberikan?", says: "Bekas Lagu, lho.", before: rooms("GGGCCC  ", "120PR   ", [], "HP Raka"), after: rooms("GGGCCCKK", "120PR   ", [7, 8], "HP Raka"),
+  { ask: "Proses Lagu di HP Raka berhenti, jadi kotak 7 dan 8 kosong. Lukis meminta dua kotak.", task: "Bolehkah kotak itu diberikan ke Lukis?", says: "Bekas Lagu, lho.", before: rooms("GGGCCC  ", "120PR   ", [], "HP Raka"), after: rooms("GGGCCCKK", "120PR   ", [7, 8], "HP Raka"),
     choices: [right("Boleh, sudah kosong"), wrong("Tidak, milik Lagu", "Prosesnya sudah berhenti, jadi ruangnya dilepas.", mine), wrong("Boleh, isi Lagu ikut", "Sistem operasi membersihkan isinya sebelum diberikan.", open)], found: "Kotak 7 dan 8 diberikan ke Lukis, sesudah isinya dibersihkan." },
 ];
 const whyRight = (now: Round): Experiment => ({ ask: now.found, more: "Yang bisa diberikan hanya kotak kosong. Karena itu tidak ada proses yang saling menimpa.", display: now.after, says: "Adil juga.", complete: true });
@@ -95,10 +95,10 @@ const closed = (): Experiment => ({
   ask: "Kasus baru. Game di HP Tante tertutup sendiri.", more: "Tante takut catatannya ikut rusak, karena Catatan juga sedang berjalan.", task: "Lihat riwayat kejadian di HP Tante.",
   display: rooms("CCC  GGG", "UTG  300", [], "HP Tante"), says: "Kita cek, Tante.", moves: [{ label: "Lihat kejadiannya", next: () => quiz(faults, "Baca dua baris: apa yang dilakukan Game, dan apa akibatnya. Satu baris saja belum cukup.", faultRight) }],
 });
-const causes = ["RAM kurang", "Mencoba ruang lain", "Ditutup pemiliknya"];
+const causes = ["RAM kurang", "Masuk ruang aplikasi lain", "Ditutup pemiliknya"];
 function fault(at: 0 | 1 | 2, whose: string, says: string, rows: [string, string][], found: string, no: Round["choices"]): Round {
   const rest = [...no];
-  return { ask: `Game di HP ${whose} tertutup. Ini riwayat kejadiannya.`, task: "Apa sebabnya?", says, found, before: sheet(rows, [], [`Game di HP ${whose}`]), after: sheet(rows, [0], [`Game di HP ${whose}`]), choices: causes.map((label, i) => i === at ? right(label) : rest.shift()!) };
+  return { ask: `Game di HP ${whose} tertutup. Ini riwayat kejadiannya.`, task: "Kenapa Game tertutup?", says, found, before: sheet(rows, [], [`Game di HP ${whose}`]), after: sheet(rows, [0], [`Game di HP ${whose}`]), choices: causes.map((label, i) => i === at ? right(label) : rest.shift()!) };
 }
 const faults = [
   fault(1, "Tante", "Oh, ini.", [["Game menulis di", "kotak 2"], ["Ruang Game", "kotak 6 sampai 8"], ["Kotak kosong", "2"]], "Game mencoba menulis di kotak 2, di luar ruangnya. Sistem operasi menolak, lalu menghentikannya.",

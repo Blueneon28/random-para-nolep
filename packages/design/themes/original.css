@@ -103,6 +103,17 @@
   /* Google's own button. */
   --google-text: #1f1f1f;
 
+  --library-wood-top: #efae70;
+  --library-wood: #995442;
+  --library-wood-edge: #49283a;
+  --library-glint: #ffd484;
+  --library-paper: #fff6df;
+  --library-letters: #252136;
+  --library-print: #29428f;
+  --library-crease: #d7bd96;
+  --library-rule: #bba790;
+  --library-flyleaf: #804233;
+
   --comic-ink: #101017;
   --comic-paper: #fffef9;
 }

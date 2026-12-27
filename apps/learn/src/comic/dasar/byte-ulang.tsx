@@ -13,13 +13,13 @@ const eight = (value: number) => codeOf(value, 8);
 /** Three counters, and one of them is asked for. A line each, since 24 bits next to each other are too small on a phone. */
 function shelf(counts: [number, number, number], place: 0 | 1 | 2, says: string, own: Pick<Variant, "choices" | "reasons">): Variant {
   const name = ["pertama", "kedua", "ketiga"].at(place);
-  return { ask: "Kotak pensil mencatat pensil, spidol dan lem. Tiap catatan satu byte, urutannya sama.", task: `Berapa ${["pensil", "spidol", "lem"].at(place)}nya?`, says,
+  return { ask: "Dini mencatat isi kotak pensilnya: jumlah pensil, spidol, lalu lem. Tiap jumlah memakai satu byte.", more: "Arti bitnya, dari kanan: 1, 2, 4, 8.", task: `Berapa ${["pensil", "spidol", "lem"].at(place)}nya?`, says,
     before: row(counts.map(count => ({ bits: eight(count) })), ["Tiga catatan"]), after: row(counts.map((count, i) => ({ bits: eight(count), says: `${["Pensil", "Spidol", "Lem"].at(i)} ${count}` })), ["Satu baris, satu byte"]),
-    found: `Byte ${name} terbaca ${counts.at(place)}.`, why: "Bit mana yang kamu baca?", ...own };
+    found: `Byte ${name} terbaca ${counts.at(place)}.`, why: "Bit mana saja yang kamu baca?", ...own };
 }
 
 function parcel(goal: number, says: string, own: Pick<Variant, "choices" | "reasons" | "found">, line: string): Variant {
-  return { ask: `Kantor pos memberi nomor kiriman mulai dari 0. Nomor terakhirnya ${goal.toLocaleString("id-ID")}.`, task: "Paling sedikit berapa byte untuk satu nomor?", says, why: "Apa buktinya?",
+  return { ask: `Kantor pos memberi nomor kiriman mulai dari 0. Nomor terakhirnya ${goal.toLocaleString("id-ID")}.`, task: "Paling sedikit berapa byte untuk satu nomor?", says,
     before: sheet([["Nomor terakhir", goal.toLocaleString("id-ID")], ["Satu byte", "8 bit"]], [], ["Nomor kiriman"]), after: goal < 512 ? group(goal, line, ["Dicoba di satu byte"]) : sheet([["1 byte", "sampai 255"], ["2 byte", "sampai 65.535"], ["Nomor terakhir", goal.toLocaleString("id-ID")]], [2], ["Nomor kiriman"]), ...own };
 }
 
@@ -42,6 +42,7 @@ export const byteCases: Cases = [
   {
     hint: "Satu byte mencatat 0 sampai 255. Dua byte sampai 65.535. Bandingkan dengan nomor terakhirnya.",
     same: { ask: "Stiker sekolah dan nomor kiriman sama-sama punya batas tempat.", more: "Satu byte punya 256 pola, dan nomor terbesarnya 255 karena mulai dari 0.", lesson: ["Stiker 300", "1 byte: 44", "2 byte: muat"], today: ["Nomor kiriman", "cek nomor", "terakhir"] },
+    whys: ["Kenapa 1 byte tidak cukup?", "Kenapa 1 byte cukup?", "Kenapa 2 byte tidak cukup?"],
     variants: [
       parcel(256, "Dua ratus lima puluh enam.", { found: "256 perlu sembilan bit, jadi 2 byte.",
         choices: [wrong("1 byte", "Terbesarnya 255. Nomor 256 terbaca 0.", edge), right("2 byte"), wrong("256 byte", "Satu byte bisa berisi nomor mana pun dari 0 sampai 255. Tidak perlu satu byte untuk tiap nomor.", many)],

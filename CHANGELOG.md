@@ -2,6 +2,29 @@
 
 Yang berubah di [learn.randomparanolep.org](https://learn.randomparanolep.org), terbaru di atas. Hanya memuat yang sudah tayang.
 
+## 27 Desember 2026, pukul 19.05
+
+Perpustakaan Moci dibuka, dan soal di materi komputer ditulis ulang supaya lebih jelas.
+
+### Fitur baru
+
+- Library di menu utama: satu buku tentang cara kerja internet, dua komik pendek, dan tiga cuplikan. Bisa menandai halaman, membesarkan huruf, dan lanjut dari halaman terakhir.
+- Ensiklopedia di Library: cari arti istilah, lalu buka istilah yang berkaitan, materi asalnya, atau sumbernya.
+- Kamus istilah di Catatanku, berisi istilah dari materi yang sudah dikuasai.
+- Tombol "Bagian ini bikin bingung" di tiap langkah materi. Bisa dipakai tanpa akun, dan kirimannya tidak menyimpan nama, akun, atau alamat.
+
+### Peningkatan
+
+- Soal, petunjuk, dan balasan salah di materi KOM ditulis ulang supaya jelas apa yang ditanyakan. Di materi byte emoji, aturan UTF-8 sekarang ditunjukkan dulu sebelum soalnya.
+- Komik ikut membesar di layar besar, dari laptop 1420 piksel sampai 4K.
+- Tiap lencana di profil menyebut syaratnya dengan kalimat biasa.
+
+### Untuk yang ikut mengembangkan
+
+- Admin bisa melihat di materi mana orang nyangkut, tanpa nama atau akun.
+- `tests/library.cjs` membuka semua buku di hasil build.
+- `bun run cek --semua` dijalankan sekali di akhir batch tiket, bukan di tiap tiket.
+
 ## 27 Desember 2026, pukul 01.15
 
 Bagian Komputer & Internet lengkap: 50 dari 50.

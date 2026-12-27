@@ -52,7 +52,7 @@ export const written = (place: string, whose = "Dini"): Display => ({ ...picture
 </>, `Letaknya ditulis ${place}, dari luar ke dalam.`), legend: [`Letak file di HP ${whose}`] });
 
 const lost = (): Experiment => ({
-  ask: "Folder Sekolah berisi dua file foto: jadwal.jpg dan moci.jpg.", more: "Folder ini tempat file, bukan kumpulan ikon di layar utama.", task: "Raka memindahkan moci.jpg ke folder Kucing.",
+  ask: "Folder Sekolah berisi dua file foto: jadwal.jpg dan moci.jpg.", more: "Folder ini tempat file, bukan kumpulan ikon di layar utama.", task: "Lihat Raka memindahkan moci.jpg ke folder Kucing.",
   display: shelves([{ name: "Sekolah", files: ["jadwal.jpg", "moci.jpg"] }, { name: "Kucing", files: [] }]), says: "Eh, Raka!",
   moves: [{ label: "Pindahkan moci.jpg", next: () => ({
     feedback: "seen", mood: "Kaget", ask: "Besoknya Dini membuka folder Sekolah. moci.jpg tidak ada.", more: "Raka lupa memberi tahu.", task: "Cari nama file-nya di seluruh HP.",

@@ -136,13 +136,13 @@ const faults = [
 const faultRight = (now: Round): Experiment => ({ ask: now.found, more: "Angkanya betul. Yang keliru alamatnya, jadi data lain yang tertimpa.", display: now.after, says: "Ketahuan!",
   moves: [{ label: "Perbaiki langkahnya", next: () => quiz(repairs, "Lihat alamat yang ditulis. Alamat lain tidak ikut berubah, termasuk yang tadi keliru.", repairRight) }] });
 function repair(broken: string, before: number[], value: number, address: number, ask: string, choices: Round["choices"], found: string, says: string): Round {
-  return { ask: `${broken} Langkahnya diperbaiki jadi “Tulis ${value} ke ${address}”, lalu dijalankan.`, task: ask, says, choices, found,
+  return { ask: `${broken} Langkahnya diperbaiki jadi “Tulis ${value} ke alamat ${address}”, lalu dijalankan.`, task: ask, says, choices, found,
     before: player(before, "Sebelum diperbaiki"), after: player(before.map((was, i) => 60+i === address ? value : was), "Sesudah diperbaiki", address) };
 }
 const repairs = [
   repair("Volume 5 tadi tertimpa jadi 12.", [12, 3, 0], 12, 61, "Berapa volumenya sekarang?", [wrong("5", "Alamat 60 belum ditulis lagi, jadi tidak pulih sendiri.", undo), wrong("0", "Alamat 60 tidak disebut, jadi tidak dikosongkan.", beside), right("12")], "Lagu jadi 12. Volume masih 12.", "Sudah pelan belum?"),
   repair("Menit 2 tadi tertimpa jadi 8.", [4, 3, 8], 8, 61, "Berapa menitnya sekarang?", [right("8"), wrong("2", "Alamat 62 belum ditulis lagi, jadi tidak pulih sendiri.", undo), wrong("0", "Alamat 62 tidak disebut, jadi tidak dikosongkan.", beside)], "Lagu jadi 8. Menit masih 8.", "Menitnya gimana?"),
-  repair("Lagu 9 tadi tertimpa jadi 6.", [5, 6, 0], 6, 60, "Nomor lagunya sekarang?", [wrong("9", "Alamat 61 belum ditulis lagi, jadi tidak pulih sendiri.", undo), right("6"), wrong("0", "Alamat 61 tidak disebut, jadi tidak dikosongkan.", beside)], "Volume jadi 6. Lagu masih 6.", "Lagunya balik?"),
+  repair("Lagu 9 tadi tertimpa jadi 6.", [5, 6, 0], 6, 60, "Nomor lagunya sekarang berapa?", [wrong("9", "Alamat 61 belum ditulis lagi, jadi tidak pulih sendiri.", undo), right("6"), wrong("0", "Alamat 61 tidak disebut, jadi tidak dikosongkan.", beside)], "Volume jadi 6. Lagu masih 6.", "Lagunya balik?"),
 ];
 const repairRight = (now: Round): Experiment => ({ ask: now.found, more: "Memperbaiki alamat mencegah kesalahan berikutnya. Data yang sudah tertimpa harus ditulis lagi.", display: now.after, says: "Raka tinggal atur ulang.", complete: true });
 

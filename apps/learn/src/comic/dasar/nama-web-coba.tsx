@@ -30,7 +30,7 @@ const lookup = (): Experiment => ({
 const BOOK: [string, string][] = [["kue-bibi.contoh", "192.0.2.40"], ["kue-budi.contoh", "192.0.2.14"], ["bus-desa.contoh", "192.0.2.4"]];
 function book(at: 0 | 1 | 2, says: string, no: Round["choices"]): Round {
   const others = [...no], [name, ip] = BOOK.at(at)!;
-  return { ask: `Sekarang kamu yang jadi DNS. Sebuah HP mencari: ${name}?`, task: "IP mana yang kamu berikan?", says, found: `${name} ada di ${ip}.`, before: sheet(BOOK, [], ["Catatan DNS"]), after: sheet(BOOK, Array.of(at), ["Catatan DNS"]), choices: BOOK.map(([, one], i) => i === at ? right(one) : others.shift()!) };
+  return { ask: `Sekarang kamu yang jadi DNS. Sebuah HP mencari ${name}.`, task: "IP mana yang kamu berikan?", says, found: `${name} ada di ${ip}.`, before: sheet(BOOK, [], ["Catatan DNS"]), after: sheet(BOOK, Array.of(at), ["Catatan DNS"]), choices: BOOK.map(([, one], i) => i === at ? right(one) : others.shift()!) };
 }
 const books = [
   book(1, "Bibi atau Budi?", [wrong("192.0.2.40", "Itu kue-bibi. Yang ditanyakan kue-budi.", exact), wrong("192.0.2.4", "Itu bus-desa.", exact)]),
@@ -55,7 +55,7 @@ const moving = (): Experiment => ({
   }) }],
 });
 const whys: Round[] = [
-  { ask: "Catatan DNS diganti jam 9. Jam 10 sebagian orang masih melihat situs yang lama.", task: "Kenapa?", says: "Sudah sejam, lho.", before: moved(FIRST, SECOND), after: moved(FIRST, SECOND, [1]), found: "HP mereka masih memakai IP yang disimpan sebelum jam 9.",
+  { ask: "Catatan DNS diganti jam 9. Jam 10 sebagian orang masih melihat situs yang lama.", task: "Kenapa mereka masih melihat yang lama?", says: "Sudah sejam, lho.", before: moved(FIRST, SECOND), after: moved(FIRST, SECOND, [1]), found: "HP mereka masih memakai IP yang disimpan sebelum jam 9.",
     choices: [wrong("DNS memberi dua IP", "Catatannya cuma satu, dan sudah yang baru.", instant), wrong("Situsnya belum pindah", "HP Raka sudah sampai di server baru.", instant), right("HP-nya menyimpan IP lama")] },
   { ask: "Situsnya sudah pindah server. Dini mau membukanya besok.", task: "Apa yang harus Dini ketik?", says: "Alamat baru?", before: sheet([["Nama", SITE], ["IP lama", FIRST], ["IP baru", SECOND]], [], ["Klub Moci"]), after: sheet([["Nama", SITE], ["IP lama", FIRST], ["IP baru", SECOND]], [0], ["Klub Moci"]), found: `Tetap ${SITE}.`,
     choices: [right("Nama yang sama"), wrong("IP yang baru", "Itu tugas DNS. Dini cukup mengetik namanya.", visitor), wrong("Nama yang baru", "Pindah server tidak mengganti nama.", visitor)] },
@@ -81,7 +81,7 @@ const failing = (): Experiment => ({
 const kinds = ["Namanya tidak ada", "Server-nya mati", "Jaringannya putus"];
 function fault(at: 0 | 1 | 2, rows: [string, string, string], says: string, found: string, no: Round["choices"]): Round {
   const others = [...no], table = (look: number[] = []) => sheet([["DNS", rows[0]], ["Server situs itu", rows[1]], ["Situs lain", rows[2]]], look, ["Hasil percobaan Raka"]);
-  return { ask: "Raka gagal membuka sebuah situs. Ia mencoba beberapa hal.", task: "Apa gangguannya?", says, found, before: table(), after: table(at === 0 ? [0] : at === 1 ? [0, 1] : [0, 2]), choices: kinds.map((label, i) => i === at ? right(label) : others.shift()!) };
+  return { ask: "Raka gagal membuka sebuah situs. Ini hasil percobaannya.", task: "Kenapa situsnya gagal dibuka?", says, found, before: table(), after: table(at === 0 ? [0] : at === 1 ? [0, 1] : [0, 2]), choices: kinds.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 const faults = [
   fault(2, ["tidak terhubung", "tidak dicoba", "gagal semua"], "Semua gagal.", "Jaringan Raka putus, jadi DNS pun tidak terhubung.", [wrong(kinds.at(0)!, "DNS tidak bilang namanya tidak ada. Raka tidak bisa menghubunginya.", same), wrong(kinds.at(1)!, "Situs lain juga gagal, jadi bukan satu server.", same)]),
@@ -103,7 +103,7 @@ type Seen = [typed: string, got: string, reply: string];
 const checked = ([typed, got, reply]: Seen, look: number[] = [], who = "Nenek") => sheet([["Diketik", typed], ["IP", got], ["Server", reply]], look, [`HP ${who}`]);
 function guest(at: 0 | 1 | 2, who: string, now: Seen, says: string, found: string, no: Round["choices"]): Round {
   const others = [...no];
-  return { ask: `HP ${who} gagal membuka situs kue Bibi.`, task: "Apa sebabnya?", says, found, before: checked(now, [], who), after: checked(now, at === 0 ? [1] : at === 1 ? [0] : [1, 2], who), choices: reasons.map((label, i) => i === at ? right(label) : others.shift()!) };
+  return { ask: `HP ${who} gagal membuka situs kue Bibi.`, task: "Kenapa situsnya gagal dibuka?", says, found, before: checked(now, [], who), after: checked(now, at === 0 ? [1] : at === 1 ? [0] : [1, 2], who), choices: reasons.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 const guests = [
   guest(1, "Paman", ["kue-bibik.contoh", "nama tidak ada", "tidak dicoba"], "Ada yang lebih.", "Paman mengetik kue-bibik. Yang ada kue-bibi.", [wrong(reasons.at(0)!, "HP Paman tidak mendapat IP sama sekali.", same), wrong(reasons.at(2)!, "Belum sampai ke server mana pun.", same)]),

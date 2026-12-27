@@ -9,19 +9,20 @@ const whole = ["Kalau ada yang berubah, seluruh halaman diminta ulang.", "Browse
 type Own = Pick<Variant, "choices" | "reasons" | "found">;
 const HEAD: Block = { name: "Jadwal bus", kind: "text" }, GO: Block = { name: "Pesan kursi", kind: "button" }, MAP: Block = { name: "Peta", kind: "photo" }, FREE: Block = { name: "tempat peta", kind: "room" };
 const bus = (ask: string, says: string, from: Block[], to: Block[], own: Own): Variant => ({
-  ask: `Ibu membuka jadwal bus. ${ask}`, task: "Apa yang terjadi pada tombol Pesan kursi?", says, why: "Kenapa begitu?", before: layout(from, ["Layar HP Ibu"]), after: layout(to, ["Layar HP Ibu"], { look: "Pesan kursi" }), ...own,
+  ask: `Ibu membuka jadwal bus. ${ask}`, task: "Apa yang terjadi pada tombol Pesan kursi?", says, before: layout(from, ["Layar HP Ibu"]), after: layout(to, ["Layar HP Ibu"], { look: "Pesan kursi" }), ...own,
 });
 const moves = ["Turun", "Tetap di tempatnya", "Naik"];
 const score = (ask: string, says: string, rows: [string, string], own: Own): Variant => {
   const show = (told: boolean) => sheet([["Yang baru", rows[0]], ["Yang diminta", told ? rows[1] : "?"]], told ? [1] : [], ["Halaman skor bulu tangkis"]);
-  return { ask: `Halaman skor dibuka lewat 4 [request]. ${ask}`, task: "Apa yang dikerjakan browser?", says, why: "Apa alasannya?", before: show(false), after: show(true), ...own };
+  return { ask: `Halaman skor dibuka lewat 4 [request]. ${ask}`, task: "Apa yang dikerjakan browser?", says, before: show(false), after: show(true), ...own };
 };
 const does = ["Gambar ulang saja", "Minta sebagian kecil", "Minta semuanya lagi"];
 
 export const tulisanCases: Cases = [
   {
     hint: "Ada yang datang di atas tombol tanpa tempat? Tombolnya turun. Sudah ada tempatnya? Tombolnya diam. Ada yang hilang di atasnya? Tombolnya naik.",
-    same: { ask: "Album Moci dan jadwal bus sama-sama digambar bertahap.", more: "Lihat letak pendatang barunya, dan apakah tempatnya sudah ada.", lesson: ["Album Moci", "foto di atas,", "tombol turun"], today: ["Jadwal bus", "peta datang", "di mana?"] },
+    same: { ask: "Album Moci dan jadwal bus sama-sama digambar bertahap.", more: "Lihat di mana bagian baru itu muncul, dan apakah tempatnya sudah disediakan.", lesson: ["Album Moci", "foto di atas,", "tombol turun"], today: ["Jadwal bus", "peta datang", "di mana?"] },
+    whys: ["Kenapa tombolnya tidak bergeser?", "Kenapa tombolnya turun?", "Kenapa tombolnya naik?"],
     variants: [
       bus("Tempat peta sudah disediakan di atas tombol, lalu petanya datang.", "Petanya telat.", [HEAD, FREE, GO], [HEAD, MAP, GO], { found: "Tombolnya tetap di baris 3.",
         choices: [wrong(moves[0]!, "Tempatnya sudah ada, jadi petanya tidak mendorong.", room), right(moves[1]!), wrong(moves[2]!, "Tidak ada yang hilang di atasnya.", below)],
@@ -37,6 +38,7 @@ export const tulisanCases: Cases = [
   {
     hint: "Yang perlu ditampilkan sudah ada di HP? Gambar ulang saja. Baru sebagian? Minta bagian itu. [Refresh]? Minta halamannya lagi.",
     same: { ask: "Suka di Album Moci dan skor bulu tangkis diperbarui dengan cara yang sama.", more: "Yang diminta cukup bagian yang baru.", lesson: ["Album Moci", "Suka: satu", "request kecil"], today: ["Skor", "apa yang", "baru?"] },
+    whys: ["Kenapa cukup skornya yang diminta?", "Kenapa tidak ada yang perlu diminta?", "Kenapa halamannya diminta lagi?"],
     variants: [
       score("Lalu skornya berubah dari 14 jadi 15.", "Satu poin lagi!", ["satu angka", "itu saja"], { found: "Browser meminta skor barunya saja.",
         choices: [wrong(does[0]!, "Angka 15 belum ada di HP Raka, jadi harus diminta.", scroll), right(does[1]!), wrong(does[2]!, "Bagian lain sudah ada. Tidak perlu diminta lagi.", whole)],

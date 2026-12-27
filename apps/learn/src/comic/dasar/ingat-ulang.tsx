@@ -10,19 +10,20 @@ const every = ["Situs bisa membaca cookie milik situs lain.", "Browser hanya men
 const sizes = ["Huruf besar", "Huruf biasa", "Huruf kecil"];
 function news(at: 0 | 1 | 2, ask: string, now: [string, string, string], says: string, found: string, no: Choice[], reasons: Choice[]): Variant {
   const others = [...no], table = (look: number[] = []) => sheet([["Perangkat", now[0]], ["Browser", now[1]], ["Cookie berita", now[2]]], look, ["Yang dipakai Nenek"]);
-  return { ask, task: "Hurufnya jadi bagaimana?", says, found, why: "Apa yang menentukan?", reasons, before: table(), after: table([2]), choices: sizes.map((label, i) => i === at ? right(label) : others.shift()!) };
+  return { ask, task: "Hurufnya jadi bagaimana?", says, found, reasons, before: table(), after: table([2]), choices: sizes.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 
 const does = ["Hapus cookie resep", "Hapus semua cookie", "Hapus lewat situsnya"];
 function cook(at: 0 | 1 | 2, ask: string, says: string, found: string, no: Choice[], reasons: Choice[]): Variant {
   const others = [...no], table = (told: boolean) => sheet([["Cookie resep", told && at < 2 ? "dihapus" : "ada"], ["Cookie situs lain", told && at === 1 ? "dihapus" : "ada"], ["Ulasan di situs", told && at === 2 ? "dihapus" : "ada"]], told ? at === 1 ? [0, 1] : Array.of(at) : [], ["Tablet Paman, situs resep"]);
-  return { ask, task: "Apa yang cukup dilakukan?", says, found, why: "Kenapa itu cukup?", reasons, before: table(false), after: table(true), choices: does.map((label, i) => i === at ? right(label) : others.shift()!) };
+  return { ask, task: "Apa yang cukup dilakukan?", says, found, reasons, before: table(false), after: table(true), choices: does.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 
 export const ingatCases: Cases = [
   {
     hint: "Pilihan huruf besar disimpan di satu browser di satu perangkat. Cek apakah yang dipakai sekarang punya cookie-nya.",
     same: { ask: "Sapaan Klub Moci dan ukuran huruf berita sama-sama diingat di browser.", more: "[Browser] di satu perangkat yang ingat, lewat [cookie]. Situsnya tidak kenal orangnya.", lesson: ["Klub Moci", "nama di", "cookie"], today: ["Situs berita", "huruf di", "cookie"] },
+    whys: ["Kenapa hurufnya jadi biasa?", "Kenapa hurufnya tetap besar?", "Kenapa hurufnya jadi kecil?"],
     variants: [
       news(1, "Nenek memilih huruf besar di Jelajah. Lalu cucunya memasang browser lain di tablet itu, dan membuka situs berita di situ.", ["Tablet Nenek", "Selancar", "tidak ada"], "Tabletnya sama.", "Selancar belum punya cookie dari situs berita, jadi hurufnya biasa.",
         [wrong(sizes[0]!, "Pilihannya ada di Jelajah. Selancar menyimpan sendiri.", shared), wrong(sizes[2]!, "Belum ada yang memilih huruf kecil di sini.", person)],
@@ -38,6 +39,7 @@ export const ingatCases: Cases = [
   {
     hint: "Cari letaknya. Pilihan untuk satu situs ada di cookie situs itu. Ulasan yang sudah dikirim ada di situsnya.",
     same: { ask: "Toko buku Kakak dan situs resep Paman punya dua tempat yang sama.", more: "[Browser] menyimpan catatan, situs menyimpan kiriman. Hapus di tempat yang tepat.", lesson: ["Toko buku", "cookie atau", "akun"], today: ["Situs resep", "cookie atau", "ulasan"] },
+    whys: ["Kenapa harus dihapus lewat situsnya?", "Kenapa cukup cookie resep yang dihapus?", "Kenapa semua cookie yang dihapus?"],
     variants: [
       cook(2, "Paman mau ulasan yang pernah ia kirim ke situs resep tidak tampil lagi.", "Ulasannya galak.", "Ulasannya dihapus di situs, tempat ia disimpan.", [wrong(does[0]!, "Situsnya lupa pilihan Paman, tapi ulasannya masih tampil.", gone), wrong(does[1]!, "Semua situs lupa, tapi ulasannya masih tampil.", gone)],
         [wrong("Ulasannya pendek", "Panjangnya tidak menentukan letaknya.", gone), right("Ulasannya ada di situs"), wrong("Paman memakai tablet", "Perangkat mana pun, ulasannya tetap di situs.", person)]),

@@ -5,7 +5,7 @@ import { type House, idle, type Mission, mission, player, plays, videoCauses, vi
 const garden: Mission<House> = {
   start: { line: 40, site: 3, others: 0, need: 8, cores: ["V V V V ", "L   L   "] },
   ask: "Video berkebun di tablet Nenek macet terus.", more: "Kata AI, internetnya kurang besar. Atau [CPU]-nya?", says: "AI-nya yakin banget.",
-  view: (_, solved) => player(solved, "tablet Nenek"), clues: videoClues("tablet Nenek"), legend: "Tablet Nenek", causes: videoCauses,
+  view: (_, solved) => player(solved, "tablet Nenek"), clues: videoClues("tablet Nenek"), legend: "Tablet Nenek", causes: videoCauses, question: "Kenapa videonya macet?",
   goal: "Nenek cuma mau melihat bunganya. Gambar yang sedikit buram tidak apa-apa.",
   acts: [{ ...idle.blur, next: now => ({ ...now, need: 2 }) }, idle.close, idle.pause],
   solved: plays, hint: videoHint, done: { ask: "Dengan mutu rendah, videonya cuma perlu 2 [Mbps]. Yang datang 3 Mbps, jadi lancar.", more: "Internet Nenek 40 Mbps, jauh dari penuh. Menambahnya tidak akan menolong.", says: "Tebakan AI-nya keliru." },
@@ -14,7 +14,7 @@ const garden: Mission<House> = {
 const lesson: Mission<House> = {
   start: { line: 24, site: 60, others: 2, need: 10, cores: ["TTVTTTVT", "GGGGGGGG"] },
   ask: "Video kelas di laptop Dini macet terus.", more: "Bisa datanya, jalurnya, atau [CPU].", says: "Aku ketinggalan pelajaran!",
-  view: (_, solved) => player(solved, "laptop Dini"), clues: videoClues("laptop Dini"), legend: "Laptop Dini", causes: videoCauses,
+  view: (_, solved) => player(solved, "laptop Dini"), clues: videoClues("laptop Dini"), legend: "Laptop Dini", causes: videoCauses, question: "Kenapa videonya macet?",
   goal: "Tulisan guru di papan harus tetap terbaca.",
   acts: [
     { ...idle.pause, next: now => ({ ...now, others: 0 }), ask: "Unduhan lain dijeda, tapi videonya masih macet.", more: "Datanya sekarang cukup. Berarti ada yang lain. Unduhannya tetap dijeda." },

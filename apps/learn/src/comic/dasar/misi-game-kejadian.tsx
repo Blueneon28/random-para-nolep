@@ -31,7 +31,7 @@ function second(drawn: number, whose: string): Display {
 
 export const gameClues = (whose: string): Mission<Play>["clues"] => [
   { label: "Ukur latency", row: now => ["Latency", `${latencyOf(now)} milidetik`],
-    show: now => ({ ask: `Jarak, router dan [queue] dijumlahkan. Supaya enak, paling besar ${LATE}.`, display: sheet([["Jarak", String(now.far)], ["Banyaknya router", String(now.routers)], ["Queue di router", String(queueOf(now))], ["Latency", String(latencyOf(now))]], [], ["Dalam milidetik"]) }) },
+    show: now => ({ ask: `Jarak, router dan [queue] dijumlahkan. Supaya game mulus, jumlahnya paling besar ${LATE}.`, display: sheet([["Jarak", String(now.far)], ["Banyaknya router", String(now.routers)], ["Queue di router", String(queueOf(now))], ["Latency", String(latencyOf(now))]], [], ["Dalam milidetik"]) }) },
   { label: "Cek jalurnya", row: now => ["Sisa jalur rumah", `${now.line - now.others} Mbps`],
     show: now => ({ ask: "Game ini cuma perlu 1 [Mbps].", display: sheet([["Internet rumah", `${now.line} Mbps`], ["Unduhan lain", now.others ? `${now.others} Mbps` : "tidak ada"], ["Sisanya", `${now.line - now.others} Mbps`]], [], [`Jalur ke ${whose}`]) }) },
   { label: "Hitung gambarnya", row: now => ["Gambar tiap detik", String(now.drawn)],
@@ -60,7 +60,7 @@ export const other = {
 const film: Mission<Play> = {
   start: { far: 30, routers: 20, line: 20, others: 19, drawn: 60 },
   ask: "Game di HP Dini tersendat, padahal unduhannya cepat.", more: where, says: "Moci nabrak terus!",
-  view: (_, solved) => scene(solved, "HP Dini"), clues: gameClues("HP Dini"), legend: "HP Dini", causes: gameCauses,
+  view: (_, solved) => scene(solved, "HP Dini"), clues: gameClues("HP Dini"), legend: "HP Dini", causes: gameCauses, question: "Kenapa gamenya tersendat?",
   goal: "Raka mengunduh film di laptop. Filmnya boleh dilanjutkan sesudah Dini selesai main.",
   acts: [other.near, { ...other.pause, next: now => ({ ...now, others: 0 }) }, other.plain],
   solved: smooth, hint: gameHint, done: { ask: "Film Raka dijeda. Latency-nya turun dari 230 jadi 50 milidetik.", more: "Unduhan itu cepat karena memakai hampir seluruh jalur. Hasil lompatan Dini jadi ikut menunggu di router.", says: "Lompat tepat waktu!" },
@@ -68,7 +68,7 @@ const film: Mission<Play> = {
 const hot: Mission<Play> = {
   start: { far: 30, routers: 20, line: 20, others: 0, drawn: 12 },
   ask: "Game di HP Raka tersendat, padahal unduhannya cepat.", more: where, says: "Gejalanya sama, lho.",
-  view: (_, solved) => scene(solved, "HP Raka"), clues: gameClues("HP Raka"), legend: "HP Raka", causes: gameCauses,
+  view: (_, solved) => scene(solved, "HP Raka"), clues: gameClues("HP Raka"), legend: "HP Raka", causes: gameCauses, question: "Kenapa gamenya tersendat?",
   goal: "HP Raka panas sesudah main dua jam. Raka masih mau main satu babak lagi.",
   acts: [other.pause, other.near, { ...other.plain, next: now => ({ ...now, drawn: 40 }) }],
   solved: smooth, hint: gameHint, done: { ask: "Hiasannya dikurangi. HP Raka sekarang menggambar 40 gambar tiap detik.", more: "Latency-nya dari tadi cuma 50 milidetik, jadi internetnya tidak bersalah.", says: "Internetnya nggak salah." },

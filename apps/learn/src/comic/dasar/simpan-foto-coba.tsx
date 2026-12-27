@@ -30,7 +30,7 @@ function edit(rows: number[][], spot: Spot, changed: boolean): Experiment {
   const value = at(rows, spot), next = value === 0 ? 255 : 0;
   return {
     feedback: null, ask: changed ? `Yang berubah cuma ${place(spot)}. Bilangannya sekarang ${value}.` : `Terpilih: ${place(spot)}. Bilangannya ${value}.`,
-    task: `Dini mau mata di ${place(GOAL)} jadi hitam, bagian lainnya tetap.`, display: both(rows, undefined, spot), says: changed ? "Eh, belum itu." : "Yang mana, ya?",
+    task: `Ubah mata di ${place(GOAL)} jadi hitam, tanpa mengubah petak lain.`, display: both(rows, undefined, spot), says: changed ? "Eh, belum itu." : "Yang mana, ya?",
     moves: [
       { label: "Geser ke kanan", next: () => edit(rows, [spot[0] % 5 + 1, spot[1]], false) },
       { label: "Geser ke bawah", next: () => edit(rows, [spot[0], spot[1] % 4 + 1], false) },
@@ -39,7 +39,7 @@ function edit(rows: number[][], spot: Spot, changed: boolean): Experiment {
   };
 }
 const paint = (): Experiment => ({ ...edit(MOCI, [3, 3], false),
-  ask: "Petak gambar disebut [piksel]. Bilangan 0 hitam, 180 abu-abu, 255 putih.", task: `Dini mau mata di ${place(GOAL)} jadi hitam.` });
+  ask: "Petak gambar disebut [piksel]. Bilangan 0 hitam, 180 abu-abu, 255 putih.", task: `Geser ke mata di ${place(GOAL)}, lalu ubah jadi hitam.` });
 
 /** Marked in the picture only, so its number has to be found by column and row. */
 const alone = (rows: number[][], look: Spot) => both(rows, undefined, look, false);
@@ -121,7 +121,7 @@ function grown(wide: number, high: number, times: number): Display {
     })}
     <text x={x} y="82" fontSize="34" fontWeight="bold" stroke="none">{w} × {h}</text>
     <text x={x} y="122" fontSize="26" stroke="none">{times > 1 ? `${times*times} × ${wide*high} piksel` : `${wide*high} piksel`}</text>
-  </>, `Kisi ${w} kali ${h}, ${times > 1 ? `${times*times} bagian berisi ${wide*high} piksel` : `${wide*high} piksel`}.`), legend: [times > 1 ? "Gambar baru" : "Gambar sekarang"] };
+  </>, `Gambar ${w} kali ${h}, ${times > 1 ? `${times*times} bagian berisi ${wide*high} piksel` : `${wide*high} piksel`}.`), legend: [times > 1 ? "Gambar baru" : "Gambar sekarang"] };
 }
 function grow(wide: number, high: number, says: string, factors: [number, number, number]): Round {
   const now = wide*high;
@@ -130,7 +130,7 @@ function grow(wide: number, high: number, says: string, factors: [number, number
     choices: factors.map(times => times === 4 ? right(`${now*4} piksel`) : times === 2 ? wrong(`${now*2} piksel`, "Itu kalau cuma lebarnya atau cuma tingginya yang dua kali.", side) : wrong(`${now*8} piksel`, "Yang dua kali cuma lebar dan tinggi, jadi dua kali dua.", extra)) };
 }
 const bigger = () => quiz([grow(5, 4, "Biar lebih halus.", [2, 4, 8]), grow(3, 2, "Yang ini kecil.", [4, 8, 2]), grow(4, 4, "Yang ini persegi.", [8, 2, 4])], "Hitung lebar baru dan tinggi baru dulu. Lalu kalikan keduanya.", growRight);
-const growRight = (now: Round): Experiment => ({ ask: now.found, task: "Hitung sendiri di kisi baru: ada empat bagian, dan tiap bagian sebanyak gambar lama.", display: now.after, says: "Pas empat!", moves: [{ label: "Hitung byte-nya", next: () => quiz(sizes, "Kalikan jumlah piksel dengan banyaknya bilangan tiap piksel. Satu bilangan satu byte.", sizeRight) }] });
+const growRight = (now: Round): Experiment => ({ ask: now.found, more: "Gambar barunya bisa dibagi empat, dan tiap bagian sebanyak gambar lama.", task: "Sekarang hitung ukurannya dalam byte.", display: now.after, says: "Pas empat!", moves: [{ label: "Hitung byte-nya", next: () => quiz(sizes, "Kalikan jumlah piksel dengan banyaknya bilangan tiap piksel. Satu bilangan satu byte.", sizeRight) }] });
 function size(wide: number, high: number, each: 1 | 3, says: string, options: [number, string?, (readonly [string, string])?][]): Round {
   const count = wide*high, rows: [string, string][] = [["Jumlah piksel", String(count)], ["Bilangan tiap piksel", String(each)]];
   return { ask: `Gambar ${each === 3 ? "berwarna" : "abu-abu"} ${wide} × ${high} punya ${count} piksel. Tiap piksel menyimpan ${each === 3 ? "tiga bilangan" : "satu bilangan"}.`, more: "Satu bilangan satu byte.", task: "Berapa byte semuanya?", says,
@@ -180,7 +180,7 @@ export const brief = (line: number[]) => line.reduce<[number, number][]>((runs, 
 }, []);
 function short(rows: number[][], says: string): Round {
   const lengths = rows.map(line => brief(line).length), best = lengths.indexOf(Math.min(...lengths)), text = brief(rows[best]!).map(([times, value]) => `${times} kali ${value}`).join(", ");
-  return { ask: "Ini bilangan dari tiga baris sebuah foto abu-abu.", task: "Baris mana yang paling ringkas kalau ditulis dengan cara tadi?", says, before: lines(rows, ["Tiga baris foto"]), after: lines(rows, [`Baris ${best+1}: ${text}`], best), found: `Baris ${best+1} cukup ditulis “${text}”.`,
+  return { ask: "Ini bilangan dari tiga baris sebuah foto abu-abu.", task: "Baris mana yang paling ringkas kalau ditulis seperti “10 kali 110” tadi?", says, before: lines(rows, ["Tiga baris foto"]), after: lines(rows, [`Baris ${best+1}: ${text}`], best), found: `Baris ${best+1} cukup ditulis “${text}”.`,
     choices: rows.map((_, i) => i === best ? right(`Baris ${i+1}`) : wrong(`Baris ${i+1}`, `Di baris ${i+1} bilangannya berganti terus, jadi harus ditulis satu per satu.`, repeat)) };
 }
 const shorts = [

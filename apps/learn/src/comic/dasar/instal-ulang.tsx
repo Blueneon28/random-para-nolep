@@ -9,11 +9,11 @@ const safe = ["Data tetap ada walau aplikasinya dicopot.", "Mencopot bisa ikut m
 type Own = Pick<Variant, "choices" | "reasons" | "found">;
 const clock = (says: string, seen: [string, string], look: number[], own: Own): Variant => {
   const show = (rows: number[]) => sheet([["Unduhan", "selesai"], ["Pemeriksaan", seen[0]], ["Daftar aplikasi", seen[1]]], rows, ["Alarm di HP Kakek"]);
-  return { ask: "Kakek memasang aplikasi Alarm. Ikonnya tidak ada di layar utama.", task: "Apa yang terjadi?", says, why: "Mana buktinya?", before: show([]), after: show(look), ...own };
+  return { ask: "Kakek memasang aplikasi Alarm. Ikonnya tidak ada di layar utama.", task: "Apa yang terjadi pada Alarm?", says, before: show([]), after: show(look), ...own };
 };
 const ends = ["Masih diperiksa", "Pemasangan ditolak", "Cuma ikonnya hilang"];
 const garden = (did: string, says: string, to: [string, string], look: number[], own: Own): Variant => ({
-  ask: `Kebun versi 1 di HP Raka berisi 8 pohon. Datanya cuma di situ. ${did}`, task: "Apa yang tampak saat Kebun dibuka?", says, why: "Kenapa begitu?",
+  ask: `Kebun versi 1 di HP Raka berisi 8 pohon. Datanya cuma di situ. ${did}`, task: "Apa yang tampak saat Kebun dibuka?", says,
   before: sheet([["File Kebun", "versi 1"], ["Pohon", "8"]], [], ["Kebun di HP Raka"]), after: sheet([["File Kebun", to[0]], ["Pohon", to[1]]], look, ["Kebun di HP Raka"]), ...own,
 });
 const views = ["Versi 2, 8 pohon", "Versi 2, 0 pohon", "Versi 1, 8 pohon"];
@@ -22,6 +22,7 @@ export const instalCases: Cases = [
   {
     hint: "Unduhan yang selesai baru langkah 1. Baca baris Pemeriksaan, lalu baris Daftar aplikasi.",
     same: { ask: "Piano dan Alarm dipasang lewat langkah yang sama.", more: "Kalau ikonnya belum ada, cari langkah mana yang belum selesai.", lesson: ["Piano", "baru diunduh,", "belum ada"], today: ["Alarm", "cek langkah", "dan daftar"] },
+    whys: ["Dari mana terlihat Alarm masih diperiksa?", "Kenapa HP menolak memasangnya?", "Dari mana terlihat Alarm sudah terpasang?"],
     variants: [
       clock("Kok belum ada?", ["berjalan", "tidak ada"], [1], { found: "HP masih memeriksa file pemasang Alarm.",
         choices: [right(ends[0]!), wrong(ends[1]!, "Pemeriksaannya masih berjalan, belum ada hasilnya.", broken), wrong(ends[2]!, "Alarm belum ada di daftar aplikasi, jadi belum terpasang.", icon)],
@@ -37,6 +38,7 @@ export const instalCases: Cases = [
   {
     hint: "Pisahkan file aplikasinya dari datanya. Mana yang diganti, mana yang dihapus?",
     same: { ask: "Rekaman di Piano dan pohon di Kebun sama-sama data buatan pemakainya.", more: "Memperbarui biasanya mempertahankannya. Mencopot bisa menghapusnya.", lesson: ["Piano", "diperbarui,", "rekaman tetap"], today: ["Kebun", "cek file", "dan data"] },
+    whys: ["Kenapa pohonnya tetap 8?", "Kenapa pohonnya jadi 0?", "Kenapa yang terbuka masih versi 1?"],
     variants: [
       garden("Ia memperbaruinya ke versi 2.", "Pohonku!", ["versi 2", "8"], [0], { found: "Kebun jadi versi 2, dan pohonnya tetap 8.",
         choices: [right(views[0]!), wrong(views[1]!, "Pohonnya tidak dihapus oleh pembaruan.", wiped), wrong(views[2]!, "Pembaruannya sudah dipasang.", early)],

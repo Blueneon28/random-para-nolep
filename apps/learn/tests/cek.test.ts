@@ -27,6 +27,64 @@ test("a change in one lesson plays only that lesson", () => {
   // The test of the keys themselves runs in bun test, so it plays nothing.
   expect(lessons("tests/lessons/kunci.test.ts")).toEqual([]);
 });
+test("a comic's own test plays that comic, and their shared player plays all of them and nothing else", () => {
+  expect(lessons("tests/komik/wifi.cjs")).toEqual(["wifi"]);
+  const drawn = every.filter((id: string) => testOf(id) === "komik");
+  expect(drawn.length).toBeGreaterThan(40);
+  for (const file of ["tests/komik.cjs", "tests/main-dasar.cjs"]) expect([file, lessons(file), plan(file).screens.size]).toEqual([file, drawn, 0]);
+  // Every test in the folder plays a lesson of the list, or the runner would never be asked for it.
+  const kept = fs.readdirSync(path.join(import.meta.dir, "komik")).map((name) => name.replace(/\.cjs$/, "")).sort();
+  expect(kept).toEqual([...drawn].sort());
+});
+const lists = { index: "apps/learn/src/lessons/index.ts", words: "apps/learn/src/lib/istilah.ts" };
+/** A plan for an edit to one of the two lists, given what it held before. */
+const edited = (file: string, before: string, more: string[] = []) => planFor([file, ...more], { ...now, owned: testOf, before: (one: string) => (one === file ? before : null) });
+test("a lesson added to the list brings that lesson and every screen, not the other lessons", () => {
+  const last = every.at(-1)!, without = now.indexText.replace(new RegExp(`\\n  \\{ id: "${last}"[\\s\\S]*?(?=\\n\\];)`), "");
+  expect(without).not.toContain(`id: "${last}"`);
+  const added = edited(lists.index, without);
+  expect([[...added.lessons], added.screens.size, added.review, added.exam, added.why]).toEqual([[last], 5, true, false, []]);
+  expect(added.spared[0]).toContain(last);
+  // An entry that changed is read the same way, and a lesson the exam asks about brings the exam.
+  const renamed = edited(lists.index, now.indexText.replace('name: "Rebut halamannya"', 'name: "Nama lama"'));
+  expect([[...renamed.lessons], renamed.exam]).toEqual([["isi"], true]);
+  // Nothing changed in the entries: nothing to play.
+  expect(edited(lists.index, `${now.indexText}\n`).lessons.size).toBe(0);
+});
+test("anything else in the list of lessons still brings everything", () => {
+  const all = (before: string | null) => [...planFor([lists.index], { ...now, owned: testOf, before: () => before }).lessons];
+  // Not known what it held before, a helper that changed, an import, an entry taken out, and two entries that changed places.
+  expect(all(null)).toEqual(every);
+  expect(all(now.indexText.replace("isComputer", "isMachine"))).toEqual(every);
+  expect(all(`import { Lama } from "./lama";\n${now.indexText}`)).toEqual(every);
+  expect(all(now.indexText.replace("\n];", '\n  { id: "dihapus", code: "KOM-99", mark: "x", needs: [], name: "Lama", about: "", stages: [], load: () => import("../comic/dasar/nurut") },\n];'))).toEqual(every);
+  const rows = now.indexText.split(/(?=\n  \{ id: ")/), swapped = [rows[0], rows[2], rows[1], ...rows.slice(3)].join("");
+  expect(swapped).not.toBe(now.indexText);
+  expect(all(swapped)).toEqual(every);
+});
+test("a term brings the lessons that write its word, and the lesson that names it", () => {
+  const words = now.read(lists.words), line = (name: string) => words.split("\n").find((one: string) => one.startsWith(`  ${name}: {`))!;
+  // "bandwidth" is new: its own lesson names it, and whoever writes the word or the everyday one it replaces is held to it.
+  const added = edited(lists.words, words.replace(`${line("bandwidth")}\n`, ""));
+  expect([...added.lessons]).toContain("bandwidth");
+  expect(added.lessons.size).toBeLessThan(every.length / 2);
+  expect(added.spared[0]).toContain("kapasitas jalur");
+  // The next lesson says the word in its story. The very first lesson never does.
+  expect([added.lessons.has("ngelag"), added.lessons.has("nurut")]).toEqual([true, false]);
+  // A meaning that changed is shown wherever the term is marked, so it counts like a new term.
+  expect([...edited(lists.words, words.replace("Delapan bit yang dibaca bersama", "Delapan bit")).lessons]).toContain("byte");
+  // Nothing changed in the terms: nothing to play.
+  expect(edited(lists.words, `${words}\n`).lessons.size).toBe(0);
+});
+test("anything else in the dictionary still plays every lesson", () => {
+  const words = now.read(lists.words), all = (before: string | null) => [...planFor([lists.words], { ...now, owned: testOf, before: () => before }).lessons];
+  expect(all(null)).toEqual(every);
+  // The rule that finds a mark, parts that changed places, and a term written in a way that cannot be read line by line.
+  expect(all(words.replace("{2,}", "{3,}"))).toEqual(every);
+  const parts = words.split("\n"), at = parts.findIndex((one: string) => one.includes('{ id: "nurut/kejadian"'));
+  expect(all([...parts.slice(0, at), parts[at + 1], parts[at], ...parts.slice(at + 2)].join("\n"))).toEqual(every);
+  expect(all(words.replace("  bit: {", "  bit:\n  {"))).toEqual(every);
+});
 test("what lessons share plays every lesson that uses it", () => {
   expect(lessons("src/lib/journal.ts")).toEqual(every);
   const editor = lessons("src/toys/Editor.tsx");
@@ -98,6 +156,16 @@ test("a stylesheet is held against the old build, on the states that can show it
   // Only the gallery shows it, and the gallery is not in the built app.
   expect(plan("src/dev/Gallery.module.css").cascadeGroups).toEqual(["gallery"]);
   for (const file of ["src/lessons/isi.tsx", "src/Menu.tsx", "tests/akun.cjs", "/docs/learn-plan.md"]) expect([file, plan(file).cascade]).toEqual([file, false]);
+});
+test("a recording is named after its build and the lessons that build has, not after today's list", () => {
+  const { recordingName, CASCADE_TOOL } = require("./cek.cjs"), name = (seal: string, list: string, tools = ["t1"], browser = "Chromium 1") => recordingName(seal, list, tools, browser);
+  expect(name("d1", "31 lessons")).toBe(name("d1", "31 lessons"));
+  for (const other of [name("d2", "31 lessons"), name("d1", "58 lessons"), name("d1", "31 lessons", ["t2"])]) expect(other).not.toBe(name("d1", "31 lessons"));
+  // Another browser is the same recording under another ending, which is how a change of browser is told apart.
+  expect(name("d1", "31 lessons", ["t1"], "Chromium 2").slice(0, 17)).toBe(name("d1", "31 lessons").slice(0, 17));
+  // With today's list sealed into the tool, the recording of the build that is live would never be found again.
+  expect(CASCADE_TOOL).not.toContain("src/lessons/index.ts");
+  expect(CASCADE_TOOL).toEqual(expect.arrayContaining(["src/styles/check/states.cjs", "tests/lessons/common.cjs", "tests/lessons/kunci/isi.cjs"]));
 });
 test("a component that moves the import of a stylesheet is held against the old build too", () => {
   const moved = planFor(["apps/learn/src/lessons/isi.tsx"], { ...now, owned: testOf, reorders: (file: string) => file.endsWith("isi.tsx") });

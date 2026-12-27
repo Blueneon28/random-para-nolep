@@ -11,20 +11,21 @@ const owner = ["IP melekat pada HP atau pemiliknya selamanya.", "IP diberikan ja
 const AUNT: Device[] = [["Speaker", at(4, 7)], ["HP Tante", at(14, 7)], ["Laptop Tante", at(41, 7)]];
 function song(got: 0 | 1 | 2, text: string, says: string, no: Variant["choices"], reasons: Variant["reasons"]): Variant {
   const others = [...no], [name, address] = AUNT.at(got)!, packet: [string, string][] = [["Ke", address], ["Isi", text]];
-  return { ask: `Di rumah Tante, Dini mengirim paket berisi ${text}. [IP] tujuannya ${address}.`, task: "Perangkat mana yang menerima?", says, found: `Yang menerima ${inside(name)}.`, why: "Apa buktinya?", reasons,
+  return { ask: `Di rumah Tante, Dini mengirim paket berisi ${text}. [IP] tujuannya ${address}.`, task: "Perangkat mana yang menerima?", says, found: `Yang menerima ${inside(name)}.`, reasons,
     before: net(packet, AUNT, ["Paket Dini", "Wi-Fi Tante"]), after: net(packet, AUNT, ["Paket Dini", "Wi-Fi Tante"], got), choices: AUNT.map(([label], i) => i === got ? right(label) : others.shift()!) };
 }
 
 /** What Dini wrote down, what is true today, and where the packet goes. */
 function brother([noted, now, to]: [number, number, number], says: string, look: number[], own: Pick<Variant, "found" | "choices" | "reasons">): Variant {
   const rows = (first: number, last: number): [string, string][] => [["Catatan Dini", at(first, 3)], ["Hari ini", at(now, 3)], ["Tujuan paket", at(last, 3)]];
-  return { ask: "Dini mengajak HP Kakak main gim lewat Wi-Fi yang sama, tapi tidak tersambung. Ini [IP] HP Kakak.", task: "Apa yang perlu diganti?", says, why: "Dari mana kamu tahu?", before: sheet(rows(noted, to), [], ["IP HP Kakak"]), after: sheet(rows(now, now), look, ["Sesudah dicocokkan"]), ...own };
+  return { ask: "Dini mengajak HP Kakak main gim lewat Wi-Fi yang sama, tapi tidak tersambung. Ini [IP] HP Kakak.", task: "Apa yang perlu diganti?", says, before: sheet(rows(noted, to), [], ["IP HP Kakak"]), after: sheet(rows(now, now), look, ["Sesudah dicocokkan"]), ...own };
 }
 
 export const nyasarCases: Cases = [
   {
     hint: "Lihat bagian Ke, terutama angka terakhirnya. Cari perangkat dengan IP yang sama persis.",
     same: { ask: "Di rumah Dini dan di rumah Tante, paket diantar menurut IP tujuan.", more: "Isi pesannya tidak dipakai untuk mengantar, dan satu angka berbeda berarti perangkat lain.", lesson: ["Rumah Dini", "cocokkan IP", "tujuan"], today: ["Rumah Tante", "cocokkan IP", "tujuan"] },
+    whys: ["Kenapa sampainya di HP Tante?", "Kenapa sampainya di speaker?", "Kenapa sampainya di laptop Tante?"],
     variants: [
       song(1, "LAGU BARU", "Biar bunyi di speaker.", [wrong("Speaker", "Akhirannya 14, sedangkan speaker 4. Isinya lagu tidak mengubah tujuannya.", content), wrong("Laptop Tante", "Akhiran 14 dan 41 berbeda.", digits)],
         [wrong("Isinya lagu", "Isinya tidak dipakai untuk mengantar.", content), right("IP-nya sama persis"), wrong("Letaknya di tengah", "Letak di gambar tidak menentukan apa pun.", place)]),
@@ -37,6 +38,7 @@ export const nyasarCases: Cases = [
   {
     hint: "Bandingkan tiap baris dengan baris Hari ini. Baris yang berbeda itulah yang perlu diganti.",
     same: { ask: "Printer kelas dan HP Kakak sama-sama bisa berganti IP.", more: "Cocokkan dengan IP yang berlaku sekarang. Kalau sudah sama, sebabnya bukan alamat.", lesson: ["Printer kelas", "cek IP", "hari ini"], today: ["HP Kakak", "cek IP", "hari ini"] },
+    whys: ["Kenapa keduanya harus diganti?", "Kenapa cuma tujuannya yang diganti?", "Kenapa alamatnya tidak perlu diganti?"],
     variants: [
       brother([10, 25, 10], "Kemarin tersambung.", [0, 2], { found: "Catatan dan tujuannya diganti jadi IP hari ini.",
         choices: [wrong("Tujuan paket saja", "Paketnya sampai, tapi besok catatannya tetap keliru.", old), right("Catatan dan tujuan"), wrong("Tidak ada", "Tujuannya berakhiran 10, HP Kakak sekarang 25.", old)],

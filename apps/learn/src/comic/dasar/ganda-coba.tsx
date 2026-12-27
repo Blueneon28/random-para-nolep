@@ -52,7 +52,7 @@ const countRight = (now: Round): Experiment => ({ ask: now.found, more: "Tiap ko
 /* 2. Taking turns makes nothing shorter. */
 
 const jobs = (): Experiment => ({
-  ask: "HP Dini mengolah Foto dan Video. Tiap pekerjaan perlu 3 giliran, dan intinya cuma satu.", task: "Mulai dengan bergantian.",
+  ask: "HP Dini mengolah Foto dan Video. Tiap pekerjaan perlu 3 giliran, dan intinya cuma satu.", task: "Coba kerjakan bergantian dulu.",
   display: one("", 6), says: "Mana yang duluan?",
   moves: [{ label: "Kerjakan bergantian", next: () => ({
     feedback: "seen", ask: "Foto selesai di giliran 5, Video di giliran 6.", more: "Di HP sungguhan satu giliran singkat sekali, jadi keduanya terasa berjalan bersamaan.", task: "Sekarang coba satu per satu.",
@@ -85,7 +85,7 @@ const pair = (): Experiment => ({
 });
 function core(foto: number, video: number, says: string, picks: number[]): Round {
   const last = Math.max(foto, video), sum = foto + video;
-  return { ask: video ? `Intinya dua. Foto perlu ${foto} giliran, Video perlu ${video} giliran.` : `Intinya dua. Sekarang hanya ada Foto, dan Foto perlu ${foto} giliran.`, task: "Paling awal, di giliran berapa semuanya selesai?", says,
+  return { ask: video ? `Intinya dua. Foto perlu ${foto} giliran, Video perlu ${video} giliran.` : `Intinya dua. Sekarang hanya ada Foto, dan Foto perlu ${foto} giliran.`, task: "Paling cepat, semuanya selesai di giliran berapa?", says,
     before: two("", "", 6), after: two("F".repeat(foto), "V".repeat(video), 6, Array.of(last)), found: video ? `Semuanya selesai di giliran ${last}, saat ${foto > video ? "Foto" : "Video"} selesai.` : `Foto selesai di giliran ${last}. Inti 2 tidak punya pekerjaan.`,
     choices: picks.map(pick => pick === last ? right(`Giliran ${pick}`) : pick === sum && video ? wrong(`Giliran ${pick}`, "Itu kalau satu inti bergantian. Di sini dua inti bekerja di giliran yang sama.", summed)
       : wrong(`Giliran ${pick}`, pick < last ? "Satu proses tidak bisa dibelah ke dua inti di latihan ini." : "Inti yang menganggur tidak menambah pekerjaan.", halved)) };
@@ -117,7 +117,7 @@ const faultRight = (now: Round): Experiment => ({ ask: now.found, more: "Sama-sa
 const picks = ["Video", "Lagu", "Kosongkan dulu"];
 function next(at: 0 | 1 | 2, ask: string, says: string, video: string, song: string, found: string, no: Round["choices"]): Round {
   const others = [...no];
-  return { ask, task: "Giliran 4 paling berguna untuk siapa?", says, found, before: sheet([["Video", video], ["Lagu", song], ["Giliran 4", "?"]], [], ["Satu inti"]), after: sheet([["Video", video], ["Lagu", song], ["Giliran 4", ["Video", "Lagu", "kosong"].at(at)!]], [2], ["Satu inti"]),
+  return { ask, task: "Giliran 4 sebaiknya diberikan ke siapa?", says, found, before: sheet([["Video", video], ["Lagu", song], ["Giliran 4", "?"]], [], ["Satu inti"]), after: sheet([["Video", video], ["Lagu", song], ["Giliran 4", ["Video", "Lagu", "kosong"].at(at)!]], [2], ["Satu inti"]),
     choices: picks.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 const nexts = [

@@ -80,7 +80,7 @@ Memindahkan, menggabungkan atau menghapus aturan bisa mengubah siapa yang menang
 - untuk `::before`, `::after` dan pseudo-elemen lain,
 - dengan aturan `@container` ditaruh di depan yang dikalahkannya, jadi dua build yang rantainya sama pasti sama di ukuran container berapa pun.
 
-Build lama direkam sekali dan disimpan di `.git/rpn-kaskade/`, dipakai bersama semua worktree. Rekamannya dinamai dari isi build, jadi dua commit yang build-nya sama memakai rekaman yang sama. Kalau yang berubah CSS global, rekaman build baru ikut disimpan: begitu branch itu digabung, itulah build lama untuk branch berikutnya. Sesudah itu tiap pemeriksaan hanya memainkan build baru: 2 sampai 2,5 menit untuk 131 layar dengan tiga halaman sekaligus, lebih singkat kalau hanya modul satu materi yang berubah. Membandingkan dua rekaman butuh beberapa detik.
+Build lama direkam sekali dan disimpan di `.git/rpn-kaskade/`, dipakai bersama semua worktree. Rekamannya dinamai dari isi build, jadi dua commit yang build-nya sama memakai rekaman yang sama. Tiap build ditanya dengan daftar materinya sendiri: materi yang belum ada di build lama tidak dibuka di sana dan tidak dibandingkan, dan rekaman sebuah build tetap terpakai sesudah materi bertambah. Kalau yang berubah CSS global, rekaman build baru ikut disimpan: begitu branch itu digabung, itulah build lama untuk branch berikutnya. Sesudah itu tiap pemeriksaan hanya memainkan build baru: 2 sampai 2,5 menit untuk 131 layar dengan tiga halaman sekaligus, lebih singkat kalau hanya modul satu materi yang berubah. Membandingkan dua rekaman butuh beberapa detik.
 
 | Hasil | Artinya |
 |---|---|

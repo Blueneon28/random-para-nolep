@@ -117,7 +117,7 @@ const mother = (): Experiment => ({
 const kinds = ["Ada paket yang hilang", "Cuma datang tidak urut", "Lengkap dan urut"];
 function claim(at: 0 | 1 | 2, numbers: number[], says: string, found: string, no: Round["choices"]): Round {
   const others = [...no], missing = SHOP.flatMap((_, i) => numbers.includes(i+1) ? [] : Array.of(i));
-  return { ask: `Tidak ada paket lain yang datang lagi. Kalau dijajarkan sesuai urutan datang, terbaca ${numbers.map(one => SHOP.at(one-1)).join(" ")}.`, task: "Apa yang terjadi?", says, found, before: came(SHOP, numbers), after: placed(SHOP, numbers, "Menurut nomor", missing),
+  return { ask: `Pesannya empat paket, dan tidak ada lagi yang datang. Menurut urutan datangnya terbaca ${numbers.map(one => SHOP.at(one-1)).join(" ")}.`, task: "Apa yang terjadi pada paket-paketnya?", says, found, before: came(SHOP, numbers), after: placed(SHOP, numbers, "Menurut nomor", missing),
     choices: kinds.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 const cases = [
@@ -128,10 +128,10 @@ const cases = [
   claim(1, [2, 1, 4, 3], "Kok begini?", "Nomor 1 sampai 4 ada, tapi datangnya 2, 1, 4, 3.",
     [wrong(kinds.at(0)!, "Kalimatnya aneh, tapi keempat nomornya ada.", sense), wrong(kinds.at(2)!, "Memang lengkap, tapi nomor 2 datang sebelum nomor 1.", order)]),
 ];
-const caseRight = (now: Round): Experiment => ({ ask: now.found, more: "Yang diperiksa nomornya, bukan kalimatnya.", task: "Sekarang tentukan apa yang dikirim ulang.", display: now.after, says: "Ketahuan!",
+const caseRight = (now: Round): Experiment => ({ ask: now.found, more: "Yang diperiksa nomornya, bukan kalimatnya.", task: "Sekarang tentukan paket mana yang dikirim ulang.", display: now.after, says: "Ketahuan!",
   moves: [{ label: "Bantu HP Ibu", next: () => quiz(fixes, "Tulis nomor 1 sampai 4, lalu coret yang sudah datang. Sisanya yang dikirim ulang.", fixRight) }] });
 function fix(numbers: number[], says: string, found: string, choices: Round["choices"]): Round {
-  return { ask: `Pesan empat paket. Yang datang nomor ${numbers.join(", ")}.`, task: "Paling sedikit, apa yang dikirim ulang?", says, found, choices, before: came(SHOP, numbers), after: placed(SHOP, [1, 2, 3, 4], "Sesudah dikirim ulang", SHOP.flatMap((_, i) => numbers.includes(i+1) ? [] : Array.of(i))) };
+  return { ask: `Pesan empat paket. Yang datang nomor ${numbers.join(", ")}.`, task: "Paling sedikit, paket mana yang perlu dikirim ulang?", says, found, choices, before: came(SHOP, numbers), after: placed(SHOP, [1, 2, 3, 4], "Sesudah dikirim ulang", SHOP.flatMap((_, i) => numbers.includes(i+1) ? [] : Array.of(i))) };
 }
 const all = (miss: string) => wrong("Semua paket", miss, whole);
 const fixes = [

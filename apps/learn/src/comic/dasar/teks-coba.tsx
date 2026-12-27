@@ -37,16 +37,24 @@ const wordRight = (now: Round): Experiment => ({ ask: now.found, more: "Raka bis
 
 /* 2. The real table, and why one byte is not enough for it. */
 
+const numberOf = (sign: string) => sign.codePointAt(0)!.toLocaleString("id-ID");
+/** The whole rule. With it the question can be worked out, and nobody has to know beforehand how long an emoji is. */
+const lengthsBy = (legend: string, look: number[] = []) => sheet([["Nomor 0 sampai 127", "1 byte"], ["Sampai 2.047", "2 byte"], ["Sampai 65.535", "3 byte"], ["Lebih dari itu", "4 byte"]], look, [legend]);
 const real = (): Experiment => ({
-  ask: "HP sungguhan memakai aturan yang jauh lebih lengkap. Namanya [UTF-8].", more: `Di UTF-8, huruf A disimpan sebagai satu byte, yaitu ${listOf("A")}.`,
-  display: spelled("A", ["Aturan UTF-8"]), says: "A dapat nomor 65.", moves: [{ label: "Coba yang lain", next: () => quiz(lengths, "Nomor yang muat di satu byte cuma sedikit. Huruf A termasuk. Emoji nomornya jauh lebih besar.", lengthRight) }],
+  ask: "HP sungguhan memakai aturan yang jauh lebih lengkap. Namanya [UTF-8].", more: `Tiap huruf dan emoji punya nomor. Huruf A nomor ${numberOf("A")}, dan itu muat di satu byte.`,
+  display: spelled("A", ["Aturan UTF-8"]), says: `A dapat nomor ${numberOf("A")}.`,
+  moves: [{ label: "Lihat aturannya", next: () => ({
+    feedback: null, ask: "Makin besar nomornya, makin banyak byte yang dipakai. Satu byte cuma sampai nomor 127.", more: "Byte yang nilainya di atas 127 menandai huruf yang memakai beberapa byte.",
+    display: lengthsBy("Aturan UTF-8"), says: "Jadi tinggal lihat nomornya.",
+    moves: [{ label: "Pakai aturannya", next: () => quiz(lengths, "Cari baris yang memuat nomornya, mulai dari atas. Di sebelahnya tertulis banyaknya byte.", lengthRight) }],
+  }) }],
 });
 function length(sign: string, name: string, says: string): Round {
   const need = bytesOf(sign).length;
   return {
-    ask: `Dini mengetik ${name}.`, task: "Berapa byte yang dipakai UTF-8?", says, before: spelled(sign, ["Aturan UTF-8"], false), after: spelled(sign, ["Aturan UTF-8"]),
-    choices: [1, 2, 4].map(count => count === need ? right(`${count} byte`) : wrong(`${count} byte`, `UTF-8 menulisnya ${listOf(sign)}. Itu ${need} byte.`, count < need ? one : longest)),
-    found: `${name[0]!.toUpperCase() + name.slice(1)} memakai ${need} byte.`,
+    ask: `Dini mengetik ${name}. Nomornya ${numberOf(sign)}.`, task: "Berapa byte yang dipakai UTF-8?", says, before: lengthsBy(`${sign} nomor ${numberOf(sign)}`), after: spelled(sign, ["Aturan UTF-8"]),
+    choices: [1, 2, 4].map(count => count === need ? right(`${count} byte`) : wrong(`${count} byte`, `Di tabel, nomor ${numberOf(sign)} ada di baris ${need} byte.`, count < need ? one : longest)),
+    found: `${name[0]!.toUpperCase() + name.slice(1)} memakai ${need} byte: ${listOf(sign)}.`,
   };
 }
 const lengths = [length(CAT, "emoji kucing", "Moci!"), length("é", "huruf é", "Yang ada garisnya."), length("B", "huruf B", "Sesudah A.")];
@@ -79,7 +87,7 @@ function fault(sent: string, got: string, says: string, spot: 0 | 1 | 2): Round 
   const answer = right(same ? "Aturan bacanya beda" : "Byte-nya berubah");
   const others = [same ? wrong("Byte-nya berubah", `Dua baris itu sama persis: ${listOf(sent)}.`, changed) : wrong("Aturan bacanya beda", `Byte ketiganya tidak sama. Dikirim ${bytesOf(sent)[2]}, diterima ${bytesOf(got)[2]}.`, kept), wrong("Layarnya rusak", "Layar cuma menampilkan hasil bacaannya.", screen)];
   return {
-    ask: `Dini mengetik ${sent}. HP Raka menampilkan ${reads}.`, task: "Apa sebabnya?", says, before: bytes(sent, got, reads), after: bytes(sent, got, reads, [0, 1]), choices: [...others.slice(0, spot), answer, ...others.slice(spot)],
+    ask: `Dini mengetik ${sent}. HP Raka menampilkan ${reads}.`, task: "Kenapa tulisannya berbeda?", says, before: bytes(sent, got, reads), after: bytes(sent, got, reads, [0, 1]), choices: [...others.slice(0, spot), answer, ...others.slice(spot)],
     found: same ? "Byte yang dikirim dan diterima sama persis." : "Byte yang diterima berbeda dari yang dikirim.",
   };
 }
@@ -107,7 +115,7 @@ function pair(a: string, b: string, says: string): Round {
   const count = [...a].length, more = size(a) > size(b) ? a : b, few = more === a ? b : a;
   const choose = (text: string) => text === more ? right(text) : wrong(text, `${few} cuma ${size(few)} byte. Semua isinya satu byte.`, longest);
   return {
-    ask: `Kasus baru. Dua status ini sama-sama ${count} di layar.`, task: "Mana yang memakai lebih banyak ruang?", says, choices: [choose(a), choose(b), wrong("Sama saja", `Di layar memang sama. ${a} ${size(a)} byte, ${b} ${size(b)} byte.`, seen)],
+    ask: `Kasus baru. Di layar, panjang dua status ini sama-sama ${count}.`, task: "Mana yang memakai lebih banyak byte?", says, choices: [choose(a), choose(b), wrong("Sama saja", `Di layar memang sama. ${a} ${size(a)} byte, ${b} ${size(b)} byte.`, seen)],
     before: sheet([[a, "? byte"], [b, "? byte"]], [], [`Sama-sama ${count} di layar`]), after: sheet([[a, `${size(a)} byte`], [b, `${size(b)} byte`]], [more === a ? 0 : 1], [`Sama-sama ${count} di layar`]),
     found: `${a} ${size(a)} byte, ${b} ${size(b)} byte.`,
   };

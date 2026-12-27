@@ -4,13 +4,13 @@ import { trials } from "../../lessons/dasar";
 const SPOTS: Record<string, [x: number, y: number]> = { "Rumah Dini": [44, 90], Elang: [146, 90], Pari: [210, 30], Rusa: [210, 150], Lebah: [274, 90], "Rumah Raka": [376, 90] };
 const LINKS: [string, string][] = [["Rumah Dini", "Elang"], ["Elang", "Pari"], ["Elang", "Rusa"], ["Pari", "Lebah"], ["Rusa", "Lebah"], ["Lebah", "Rumah Raka"]];
 
-type Now = { /** The networks the packet went through. */ trail?: string[]; /** Networks that are switched off. */ off?: string[]; /** Networks nobody has looked into yet. */ hidden?: string[]; /** All of them together. */ whole?: boolean };
+type Now = { /** The networks the packet went through. */ trail?: string[]; /** Networks that are switched off. */ off?: string[]; /** Networks nobody has looked into yet. */ hidden?: string[]; /** No network reaches another one yet, only the home it serves. */ apart?: boolean; /** All of them together. */ whole?: boolean };
 /** Networks side by side, each of them many routers in truth. None of them is in the middle of all. */
-export function world({ trail = [], off = [], hidden = [], whole }: Now, legend: string[]): Display {
+export function world({ trail = [], off = [], hidden = [], apart, whole }: Now, legend: string[]): Display {
   const went = (one: string, two: string) => whole || trail.some((name, i) => i > 0 && [trail[i-1], name].includes(one) && [trail[i-1], name].includes(two));
   const shown = Object.keys(SPOTS).filter(name => !hidden.includes(name));
   return { ...picture(<>
-    {LINKS.filter(([one, two]) => shown.includes(one) && shown.includes(two)).map(([one, two]) => {
+    {LINKS.filter(([one, two]) => shown.includes(one) && shown.includes(two) && (!apart || (one + two).includes("Rumah"))).map(([one, two]) => {
       const [[x1, y1], [x2, y2]] = [SPOTS[one]!, SPOTS[two]!];
       return <path key={one + two} d={`M${x1} ${y1}L${x2} ${y2}`} strokeWidth={went(one, two) ? 11 : 4} strokeDasharray={off.includes(one) || off.includes(two) ? "4 9" : undefined} fill="none" />;
     })}

@@ -102,7 +102,7 @@ const store = (): Experiment => ({
 const causes = ["Perangkatnya beda", "Browser-nya beda", "Cookie-nya dihapus"];
 function lost(at: 0 | 1 | 2, now: [string, string, string], says: string, found: string, no: Round["choices"]): Round {
   const others = [...no];
-  return { ask: "Keranjangnya kosong. Dulu: laptop, Jelajah, isi 3 buku.", task: "Apa sebabnya?", says, found, before: cart(...now), after: cart(...now, [at]), choices: causes.map((label, i) => i === at ? right(label) : others.shift()!) };
+  return { ask: "Keranjangnya kosong. Dulu: laptop, Jelajah, isi 3 buku.", task: "Kenapa sekarang kosong?", says, found, before: cart(...now), after: cart(...now, [at]), choices: causes.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 const carts = [
   lost(1, ["Laptop", "Selancar", "belum pernah ada"], "Laptopnya sama.", "Kakak membukanya di Selancar. Cookie-nya ada di Jelajah.", [wrong(causes[0]!, "Laptopnya masih yang dulu.", shared), wrong(causes[2]!, "Tidak ada yang dihapus. Di Selancar memang belum pernah ada.", gone)]),

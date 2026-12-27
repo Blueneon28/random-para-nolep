@@ -45,7 +45,7 @@ Cek status, pemilik, aturan lingkungan dan matriks uji di [roadmap](../../roadma
 
 - **Pemilik** · Claude, sesi "Sisa tiket", branch `desain/R01` dari `9489636`, port 4780. Hasilnya commit di branch ini yang memuat bagian ini.
 - **Laporan** · [Tema Siang dan mode Baca](../../design/reader-experiment.md). 32 gambar, satu per keadaan, di `~/.local/share/rpn-bukti/R01/gambar`.
-- **Keputusan** · Berhenti, disetujui Bryan 26 Desember 2026. Laporannya digabung, kodenya tetap di `desain/R01`. Alasannya: di mode Baca contohnya terdorong ke luar layar, dan tema Siang butuh warna aksi baru serta 66 token lagi.
+- **Keputusan** · Berhenti, disetujui Bryan 26 Desember 2026. Laporannya digabung, kodenya tidak. Branch `desain/R01` (`b184206`) sudah dihapus 27 Desember 2026. Alasannya: di mode Baca contohnya terdorong ke luar layar, dan tema Siang butuh warna aksi baru serta 66 token lagi.
 
 | Yang diperiksa | Hasil |
 |---|---|

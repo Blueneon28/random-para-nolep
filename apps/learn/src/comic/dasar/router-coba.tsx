@@ -25,7 +25,7 @@ const following = (): Experiment => ({
     display: map(TOWN, { trail: [start, "A", "B"] }, ["Paket ada di B"]), says: "Cuma satu langkah?",
     moves: [{ label: "Teruskan dari B", next: () => ({
       feedback: "seen", ask: "Catatan B menyebut D, jadi paketnya diteruskan ke D.", more: "Tiap router memilih satu langkah berikutnya, bukan seluruh perjalanan.",
-      display: map(TOWN, { trail: [start, "A", "B", "D"] }, ["Paket ada di D"]), says: "Sambung-menyambung.", moves: [{ label: "Baca catatan router", next: () => quiz(notes, "Lihat tujuan paketnya, lalu cari baris dengan tujuan yang sama. Kolom kanan langkah berikutnya.", noteRight) }],
+      display: map(TOWN, { trail: [start, "A", "B", "D"] }, ["Paket ada di D"]), says: "Sambung-menyambung.", moves: [{ label: "Baca catatan router", next: () => quiz(notes, "Lihat tujuan paketnya, lalu cari baris dengan tujuan yang sama. Kolom kanan menyebut langkah berikutnya.", noteRight) }],
     }) }],
   }) }],
 });
@@ -113,7 +113,7 @@ const all: Cut[] = [["Q", "T"], ["R", "T"], ["S", "T"]];
 const ends: Round[] = [
   { ask: "Sekarang semua kabel menuju T putus.", task: "Apa yang terjadi dengan paketnya?", says: "Habis sudah.", before: map(CAMPUS, { trail: ["Kampus", "P"], cut: all }, ["Paket ada di P"]), after: map(CAMPUS, { trail: ["Kampus", "P"], cut: all }, ["Tidak ada jalan"]), found: "Paketnya tidak sampai, karena tidak ada jalan yang utuh.",
     choices: [wrong("Router mencari terus", "Paket tidak disimpan selamanya. Tanpa jalan, paketnya dibuang.", never), right("Tidak sampai dulu"), wrong("Lompat langsung ke T", "Paket cuma bisa lewat sambungan yang ada.", never)] },
-  { ask: "Kabel Q ke T putus. Jalan lewat R dan S masih utuh.", task: "Apa yang harus diganti Kakak?", says: "Repot, dong?", before: map(CAMPUS, { cut: [["Q", "T"]] }, ["Kabel yang putus"]), after: map(CAMPUS, { trail: ["Kampus", "P", "R", "T", "Rumah Nenek"], cut: [["Q", "T"]] }, ["Jalan paketnya"]), found: "Tidak ada yang perlu diganti. Router memilih jalan lain.",
+  { ask: "Kabel Q ke T putus. Jalan lewat R dan S masih utuh.", task: "Apa yang perlu diganti Kakak supaya gambarnya sampai?", says: "Repot, dong?", before: map(CAMPUS, { cut: [["Q", "T"]] }, ["Kabel yang putus"]), after: map(CAMPUS, { trail: ["Kampus", "P", "R", "T", "Rumah Nenek"], cut: [["Q", "T"]] }, ["Jalan paketnya"]), found: "Tidak ada yang perlu diganti. Router memilih jalan lain.",
     choices: [wrong("IP tujuannya", "Rumah Nenek tetap sama, jadi tujuannya juga sama.", resend), wrong("Isi gambarnya", "Isi paket tidak dipakai untuk memilih jalan.", reads), right("Tidak ada")] },
   { ask: "Tadi semua kabel ke T putus. Sekarang kabel R ke T sudah diperbaiki.", task: "Bagaimana gambarnya bisa lengkap?", says: "Akhirnya nyambung.", before: map(CAMPUS, { cut: [["Q", "T"], ["S", "T"]] }, ["Sesudah diperbaiki"]), after: map(CAMPUS, { trail: ["Kampus", "P", "R", "T", "Rumah Nenek"], cut: [["Q", "T"], ["S", "T"]] }, ["Jalan kiriman ulang"]), found: "Paket yang hilang dikirim ulang, lewat R.",
     choices: [right("Paket hilang dikirim ulang"), wrong("Router T melengkapinya", "Router cuma meneruskan. Ia tidak punya isi yang hilang.", builds), wrong("Alamatnya diganti dulu", "Tujuannya tetap rumah Nenek.", resend)] },

@@ -8,7 +8,7 @@ const more = ["Unduhan lambat selalu sembuh kalau langganannya dinaikkan.", "Car
 
 function song(mb: number, line: number, says: string, choices: Choice[], reasons: Choice[]): Variant {
   const need = `${count(seconds(mb, line))} detik`;
-  return { ask: `Raka mengunduh lagu ${mb} MB lewat jalur ${line} [Mbps]. Tidak ada yang ikut memakai.`, task: "Paling cepat berapa detik?", says, found: `Lagunya selesai dalam ${need}.`, why: "Apa langkah pertamanya?", choices, reasons,
+  return { ask: `Raka mengunduh lagu ${mb} MB lewat jalur ${line} [Mbps]. Tidak ada yang ikut memakai.`, task: "Paling cepat berapa detik?", says, found: `Lagunya selesai dalam ${need}.`, why: "Apa langkah pertama menghitungnya?", choices, reasons,
     before: sheet([["Lagu", `${mb} MB`], ["Jalur", `${line} Mbps`], ["Waktu", "?"]], [], ["Unduhan Raka"]), after: sheet([["Lagu", `${mb*8} Mb`], ["Jalur", `${line} Mbps`], ["Waktu", need]], [2], ["Unduhan Raka"]) };
 }
 
@@ -16,7 +16,7 @@ const NAMES = ["Situs foto", "Kabel desa", "Wi-Fi balai"];
 /** Which of three parts to widen. Only the narrowest one changes anything. */
 function hall(lines: [number, number, number], says: string, reasons: Choice[]): Variant {
   const least = lines.indexOf(Math.min(...lines)), parts = lines.map((line, i): Part => [NAMES.at(i)!, line]);
-  return { ask: "Unduhan di balai desa lambat. Cuma satu bagian yang bisa dilebarkan. Angkanya [Mbps].", task: "Bagian mana yang dilebarkan?", says, why: "Kenapa bagian itu?", reasons, before: tube(parts, ["Angka: Mbps"]), after: tube(parts, ["Angka: Mbps"], least), found: `Yang membatasi ${["situs fotonya", "kabel desanya", "Wi-Fi di balai"].at(least)}.`,
+  return { ask: "Unduhan di balai desa lambat. Cuma satu bagian yang bisa dilebarkan. Angkanya [Mbps].", task: "Bagian mana yang dilebarkan?", says, reasons, before: tube(parts, ["Angka: Mbps"]), after: tube(parts, ["Angka: Mbps"], least), found: `Yang membatasi ${["situs fotonya", "kabel desanya", "Wi-Fi di balai"].at(least)}.`,
     choices: NAMES.map((name, i) => i === least ? right(name) : wrong(name, `${name} sudah ${lines.at(i)} Mbps. Yang menahan bagian ${lines.at(least)} Mbps.`, lines.at(i) === Math.max(...lines) ? widest : more)) };
 }
 
@@ -36,6 +36,7 @@ export const bandwidthCases: Cases = [
   {
     hint: "Bandingkan ketiga angkanya. Yang paling kecil menahan semua yang lain.",
     same: { ask: "Di rumah Dini dan di balai desa, ada satu bagian yang menahan.", more: "Melebarkan bagian lain tidak mengubah waktunya.", lesson: ["Rumah Dini", "50, 10, 40:", "kabelnya"], today: ["Balai desa", "cari angka", "terkecil"] },
+    whys: ["Kenapa Wi-Fi balai yang dilebarkan?", "Kenapa kabel desa yang dilebarkan?", "Kenapa situs fotonya yang dilebarkan?"],
     variants: [
       hall([60, 80, 10], "Banyak yang memakai.", [wrong("Wi-Fi paling dekat", "Dekat atau jauh tidak menentukan. Lihat angkanya.", widest), right("Angkanya paling kecil"), wrong("Wi-Fi selalu lambat", "Tidak selalu. Hari ini kebetulan paling sempit.", more)]),
       hall([60, 12, 40], "Wi-Fi-nya sudah diganti.", [right("Angkanya paling kecil"), wrong("Letaknya di tengah", "Letak tidak menentukan. Lihat angkanya.", widest), wrong("Kabel selalu lambat", "Tidak selalu. Hari ini kebetulan paling sempit.", more)]),

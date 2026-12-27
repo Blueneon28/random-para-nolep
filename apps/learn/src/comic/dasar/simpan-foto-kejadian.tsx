@@ -59,7 +59,7 @@ const small = (): Experiment => ({
     <Pixels rows={MOCI.map(line => line.map(grey))} x={190} y={74} size={8} />
   </>, "Gambar kecil wajah Moci di layar HP."), legend: ["Layar HP Dini"] }, says: "Mirip, kan?",
   moves: [{ label: "Perbesar", next: () => ({
-    feedback: "seen", ask: "Gambarnya tersusun dari petak. Satu petak cuma punya satu warna.", task: "Gambar ini lebarnya 5 petak dan tingginya 4 petak.",
+    feedback: "seen", ask: "Gambarnya tersusun dari petak: 5 petak ke samping dan 4 petak ke bawah.", more: "Satu petak cuma punya satu warna.", task: "Lihat apa yang disimpan HP untuk gambar ini.",
     display: { ...picture(<Pixels rows={MOCI.map(line => line.map(grey))} x={105} y={6} size={42} />, "Wajah Moci dari 5 kali 4 petak."), legend: ["Diperbesar"] }, says: "Kotak-kotak semua!",
     moves: [{ label: "Lihat yang disimpan", next: () => ({
       feedback: "seen", mood: "Kaget", ask: "HP menyimpan bilangan, satu untuk tiap petak.", more: "Petak di kolom 1, baris 1 berwarna hitam. Bilangannya 0.",

@@ -13,6 +13,8 @@ export const TOKENS = [
   "--ink-print", "--ghost", "--wall", "--wall-0", "--wall-1", "--wall-2", "--wall-3", "--wall-4", "--mask", "--ink-8", "--ink-12", "--ink-17",
   "--ink-20", "--ink-22", "--ink-25", "--ink-30", "--ink-40", "--ink-50", "--ink-62", "--ink-80", "--ink-85", "--ink-95", "--bg-55", "--bg-72",
   "--bg-88", "--signal-70", "--accent-50", "--line-53", "--google-text",
+  "--library-wood-top", "--library-wood", "--library-wood-edge", "--library-glint",
+  "--library-paper", "--library-letters", "--library-print", "--library-crease", "--library-rule", "--library-flyleaf",
   "--comic-ink", "--comic-paper",
 ] as const;
 export type Palette = Readonly<Record<typeof TOKENS[number], string>>;

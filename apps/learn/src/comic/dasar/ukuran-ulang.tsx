@@ -12,7 +12,7 @@ const STEPS: Sound = { long: 3, per: 8, bits: 8, channels: 2 };
 function aim(goal: number, says: string, options: [label: string, change: Partial<Sound>, miss?: string, belief?: readonly [string, string]][], row: number, reasons: Choice[]): Variant {
   const made = options.map(([, change]) => ({ ...STEPS, ...change })), hit = made.find(sound => bytes(sound) === goal)!;
   return { ask: `Rekaman langkah kaki Raka ${sizeOf(STEPS)}. Raka mau ukurannya jadi ${goal} byte, dengan mengubah satu hal saja.`, task: "Apa yang diubah?", says, before: card(STEPS, [`Sekarang ${sizeOf(STEPS)}`]),
-    after: card(hit, [`Jadi ${sizeOf(hit)}`], Array.of(row)), found: `Ukurannya jadi ${sizeOf(hit)}.`, why: "Dari mana angka itu?", reasons,
+    after: card(hit, [`Jadi ${sizeOf(hit)}`], Array.of(row)), found: `Ukurannya jadi ${sizeOf(hit)}.`, reasons,
     choices: options.map(([label, , miss, belief], i) => miss && belief ? wrong(label, miss, belief, { found: `Ukurannya jadi ${sizeOf(made[i]!)}.`, after: card(made[i]!, [`Jadi ${sizeOf(made[i]!)}`]) }) : right(label)) };
 }
 
@@ -29,6 +29,7 @@ export const ukuranCases: Cases = [
   {
     hint: "Bagi ukuran yang dimau dengan ukuran sekarang. Cari angka yang bisa diubah sebanyak kelipatan itu.",
     same: { ask: "Suara Moci dan langkah kaki dihitung dengan perkalian yang sama.", more: "Kalau satu angka berubah sekian kali, ukurannya ikut berubah sekian kali.", lesson: ["Suara Moci", "2 kanal:", "dua kali"], today: ["Langkah kaki", "cari", "kelipatannya"] },
+    whys: ["Dari mana 24 byte itu?", "Dari mana 16 byte itu?", "Dari mana 96 byte itu?"],
     variants: [
       aim(24, "Harus separuhnya.", [["Lama jadi 2 detik", { long: 2 }, "Dari 3 jadi 2 detik baru berkurang sepertiga, belum separuh.", plus], ["Kanal jadi 1", { channels: 1 }], ["Bit jadi 2", { bits: 2 }, "Dari 8 jadi 2 bit itu seperempatnya, bukan separuh.", same]], 3,
         [wrong("48 dikurangi 1 kanal", "Kanal tidak dikurangkan. Semua sampelnya jadi separuh.", plus), wrong("Suaranya lebih pelan", "Kerasnya suara tidak mengubah ukurannya.", time), right("48 dibagi 2")]),

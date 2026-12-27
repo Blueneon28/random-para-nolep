@@ -11,17 +11,18 @@ const setup = ["GPU langsung bekerja tanpa disiapkan.", "CPU menyiapkan instruks
 type Own = Pick<Variant, "choices" | "reasons">;
 function clock(what: string, pixels: number, says: string, own: Own): Variant {
   const helped = shared(pixels), rows = (known: boolean) => sheet(known ? [["Yang berubah", `${pixels} piksel`], ["CPU sendiri", `${pixels} giliran`], ["Dibantu GPU", `${helped} giliran`]] : [["Yang berubah", `${pixels} piksel`], ["CPU tiap giliran", "1 piksel"], ["GPU tiap giliran", "8 piksel"], ["Persiapan GPU", "2 giliran"]], known ? pixels === helped ? [1, 2] : [pixels < helped ? 1 : 2] : [], ["Layar jam"]);
-  return { ask: `Di layar jam Raka, ${what}. Yang berubah ${pixels} piksel.`, task: "Mana yang gilirannya lebih sedikit, [CPU] atau [GPU]?", says, before: rows(false), after: rows(true), found: `CPU sendiri ${pixels} giliran, dibantu GPU ${helped}.`, why: "Apa buktinya?", ...own };
+  return { ask: `Di layar jam Raka, ${what}. Yang berubah ${pixels} piksel.`, task: "Mana yang gilirannya lebih sedikit, [CPU] atau [GPU]?", says, before: rows(false), after: rows(true), found: `CPU sendiri ${pixels} giliran, dibantu GPU ${helped}.`, ...own };
 }
 function table(rule: string, total: number, says: string, found: string, own: Own): Variant {
   const rows = (known: boolean) => sheet([["Aturan", rule], ["Persiapan GPU", `${SETUP} giliran`], ["GPU tiap giliran", "8 baris"], ...(known ? [["Semuanya", `${total} giliran`] as [string, string]] : [])], known ? [3] : [], ["Tabel di HP Dini"]);
-  return { ask: says, task: "Berapa giliran kalau tabelnya dihitung dengan [GPU]?", says: "Berapa, ya?", before: rows(false), after: rows(true), found, why: "Kenapa segitu?", ...own };
+  return { ask: says, task: "Berapa giliran kalau tabelnya dihitung dengan [GPU]?", says: "Berapa, ya?", before: rows(false), after: rows(true), found, ...own };
 }
 
 export const grafisCases: Cases = [
   {
     hint: "CPU: satu giliran tiap piksel. GPU: bagi dengan 8, bulatkan ke atas, lalu tambah 2.",
     same: { ask: "Game Moci dan layar jam sama-sama mengubah piksel.", more: "GPU membantu kalau pikselnya cukup banyak untuk menutup giliran persiapannya.", lesson: ["Mata Moci", "2 piksel", "CPU cukup"], today: ["Layar jam", "hitung", "gilirannya"] },
+    whys: ["Kenapa CPU sendiri lebih sedikit?", "Kenapa dibantu GPU lebih sedikit?", "Kenapa hasilnya sama?"],
     variants: [
       clock("titik detik berkedip", 2, "Kedip, kedip.", {
         choices: [wrong("Dibantu GPU", "Menyiapkannya saja sudah 2 giliran, ditambah 1 untuk menghitung.", always), right("CPU sendiri"), wrong("Sama saja", "CPU 2 giliran, GPU 2 + 1.", count)],
@@ -37,10 +38,11 @@ export const grafisCases: Cases = [
   {
     hint: "Lihat baris mana yang memerlukan hasil baris lain. Yang tidak menunggu bisa bersamaan. Lalu tambah 2 giliran.",
     same: { ask: "Pantulan bola dan tabungan sama-sama memerlukan hasil sebelumnya.", more: "Yang menentukan bukan banyaknya tempat di GPU, tapi apa yang harus ditunggu.", lesson: ["Bola", "pantulan", "berurutan"], today: ["Tabel", "cari yang", "menunggu"] },
+    whys: ["Kenapa perlu 10 giliran?", "Kenapa cuma 3 giliran?", "Kenapa 6 giliran, bukan 10?"],
     variants: [
       table("saldo kemarin + 5", 10, "Tabel Dini berisi tabungan 8 hari. Tiap saldo dihitung dari saldo kemarin.", "Delapan baris berurutan, jadi 2 + 8 = 10 giliran.", {
         choices: [wrong("3 giliran", "Saldo hari kedua belum bisa dihitung sebelum hari pertama selesai.", chain), wrong("8 giliran", "2 giliran persiapannya belum dihitung.", setup), right("10 giliran")],
-        reasons: [right("Tiap hari menunggu kemarin"), wrong("GPU cuma untuk gambar", "Bukan itu. GPU bisa menghitung bilangan lain, asal tidak saling menunggu.", never), wrong("Tempatnya cuma satu", "Tempatnya 8. Yang kurang bahannya.", chain)] }),
+        reasons: [right("Tiap hari menunggu kemarin"), wrong("GPU cuma untuk gambar", "Bukan itu. GPU bisa menghitung bilangan lain, asal tidak saling menunggu.", never), wrong("Tempatnya cuma satu", "GPU bisa mengerjakan 8 baris sekaligus. Yang belum ada saldo hari sebelumnya.", chain)] }),
       table("harga + 2", 3, "Tabel Dini berisi 8 barang. Tiap harga ditambah ongkos 2.", "Delapan baris sekaligus, jadi 2 + 1 = 3 giliran.", {
         choices: [right("3 giliran"), wrong("10 giliran", "Harga satu barang tidak memerlukan harga barang lain.", apart), wrong("1 giliran", "2 giliran persiapannya belum dihitung.", setup)],
         reasons: [wrong("Ongkosnya sama semua", "Ongkos boleh berbeda. Yang penting tidak ada yang ditunggu.", apart), right("Tidak saling menunggu"), wrong("Harganya kecil", "Besar bilangannya tidak menentukan gilirannya.", count)] }),

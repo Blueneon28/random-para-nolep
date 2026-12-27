@@ -13,11 +13,11 @@ type Own = Pick<Variant, "choices" | "reasons" | "found">;
 const single = (order: string, look: number[] = []) => turns([{ title: "Inti", order }], 6, look);
 const double = (a: string, b: string, look: number[] = []) => turns([{ title: "Inti 1", order: a }, { title: "Inti 2", order: b }], 6, look);
 const tablet = (ask: string, says: string, before: Display, after: Display, own: Own): Variant => ({
-  ask, task: "Paling awal, di giliran berapa semuanya selesai?", says, why: "Kenapa di giliran itu?", before, after, ...own,
+  ask, task: "Paling cepat, semuanya selesai di giliran berapa?", says, before, after, ...own,
 });
 const news = (ask: string, says: string, seen: [string, string, string], look: number, own: Own): Variant => {
   const show = (at: number[]) => sheet([["CPU", seen[0]], ["RAM", seen[1]], ["Data berita", seen[2]]], at, ["HP Paman"]);
-  return { ask, task: "Apa sebabnya?", says, why: "Mana buktinya?", before: show([]), after: show([look]), ...own };
+  return { ask, task: "Apa sebabnya?", says, before: show([]), after: show([look]), ...own };
 };
 const causes = ["Menunggu data", "RAM kurang", "Menunggu giliran"];
 
@@ -25,6 +25,7 @@ export const gandaCases: Cases = [
   {
     hint: "Satu inti bergantian, jadi gilirannya dijumlahkan. Di dua inti, tiap proses mendapat inti sendiri.",
     same: { ask: "Foto, Video, Terjemah dan Rapikan sama-sama perlu giliran.", more: "Lihat dulu berapa intinya, lalu berapa proses yang siap.", lesson: ["1 inti", "3 + 3", "giliran 6"], today: ["Tablet Kakek", "cek inti,", "cek proses"] },
+    whys: ["Kenapa selesainya di giliran 5?", "Kenapa selesainya di giliran 3?", "Kenapa selesainya di giliran 4?"],
     variants: [
       tablet("Tablet Kakek punya satu inti. Terjemah perlu 3 giliran, Rapikan perlu 2 giliran.", "Tablet Kakek.", single(""), single("TRTRT", [5]), { found: "Semuanya selesai di giliran 5.",
         choices: [wrong("Giliran 3", "Itu baru cukup untuk Terjemah.", together), right("Giliran 5"), wrong("Giliran 6", "Rapikan cuma perlu 2 giliran, bukan 3.", together)],
@@ -40,6 +41,7 @@ export const gandaCases: Cases = [
   {
     hint: "Cek tiga hal: datanya sudah datang, sisa [RAM] cukup, dan [CPU] sedang mengerjakan apa.",
     same: { ask: "Video dan Berita sama-sama diam, dan sebabnya bisa berbeda.", more: "Cocokkan CPU, RAM dan datanya sebelum menutup aplikasi lain.", lesson: ["Video Ibu", "CPU kosong,", "data belum"], today: ["Berita", "cek CPU, RAM", "dan data"] },
+    whys: ["Dari mana terlihat Berita menunggu data?", "Dari mana terlihat RAM-nya kurang?", "Dari mana terlihat Berita menunggu giliran?"],
     variants: [
       news("Paman membuka Berita. Halamannya kosong terus.", "Lama banget.", ["menganggur", "sisa 5, perlu 2", "belum datang"], 2, { found: "Berita menunggu datanya datang.",
         choices: [right(causes[0]!), wrong(causes[1]!, "Perlu 2 dan sisa 5, jadi RAM-nya cukup.", full), wrong(causes[2]!, "CPU sedang menganggur, jadi giliran selalu tersedia.", busy)],

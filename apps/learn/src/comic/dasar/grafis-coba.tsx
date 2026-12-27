@@ -82,7 +82,7 @@ const picks = () => quiz([
   choose(3, "Kumis Moci bergerak.", "Kumisnya goyang.", ["CPU 3 giliran, dan GPU juga 2 + 1.", "GPU 2 + 1 giliran, dan CPU juga 3.", ""]),
 ], "Untuk CPU, hitung satu giliran tiap piksel. Untuk GPU, bagi dengan 8, bulatkan ke atas, lalu tambah 2.", pickRight);
 const pickRight = (now: Round): Experiment => ({ ask: now.found, more: "GPU tidak selalu lebih singkat. Untuk pekerjaan kecil, menyiapkannya bisa lebih lama dari mengerjakannya.", display: now.after, says: "Tergantung, ya.",
-  moves: [{ label: "Hitung pantulan bola", next: () => quiz(balls, "Cari yang bahannya sudah ada. Pantulan kedua baru bisa dihitung sesudah pantulan pertama ketahuan.", ballRight) }] });
+  moves: [{ label: "Hitung pantulan bola", next: () => quiz(balls, "Cari pantulan yang sudah bisa dihitung. Pantulan kedua menunggu hasil pantulan pertama.", ballRight) }] });
 const HOPS = 4;
 /** Heights of balls after each hop, half of the one before. What is not known yet is a question. */
 function bounces(count: number, known: number): Display {
@@ -96,20 +96,20 @@ function bounces(count: number, known: number): Display {
   </g>)}</>, `${count} bola mulai dari tinggi 160. Tinggi yang sudah diketahui: ${Array.from({ length: known+1 }, (_, i) => 160 / 2**i).join(", ")}.`), legend: ["Awal", "Pantulan 1–4"] };
 }
 function ball(count: number, says: string, options: [number, string?][]): Round {
-  return { ask: `${count === 1 ? "Satu bola" : `${count} bola`} jatuh dari tinggi 160. Tiap pantulan setengah dari yang sebelumnya.`, task: "Berapa tinggi yang bisa dihitung GPU di giliran pertamanya?", says, before: bounces(count, 0), after: bounces(count, 1), found: `Baru ${count} tinggi yang bisa dihitung, yaitu pantulan pertama${count === 1 ? "" : " tiap bola"}.`,
-    choices: options.map(([value, miss]) => miss ? wrong(`${value} tinggi`, miss, chain) : right(`${value} tinggi`)) };
+  return { ask: `${count === 1 ? "Satu bola" : `${count} bola`} jatuh dari 160. Tinggi tiap pantulan setengah dari yang sebelumnya.`, more: `GPU menghitung ${HOPS} pantulan tiap bola.`, task: "Berapa pantulan yang bisa dihitung di giliran pertama?", says, before: bounces(count, 0), after: bounces(count, 1), found: `Baru ${count} yang bisa dihitung, yaitu pantulan pertama${count === 1 ? "" : " tiap bola"}.`,
+    choices: options.map(([value, miss]) => miss ? wrong(`${value} pantulan`, miss, chain) : right(`${value} pantulan`)) };
 }
 const balls = [
-  ball(1, "Boing!", [[1], [4, "Pantulan kedua perlu hasil pantulan pertama, dan itu belum ada."], [8, "Tempatnya memang 8, tapi bahannya baru ada untuk 1."]]),
-  ball(3, "Tiga bola!", [[12, "Pantulan kedua tiap bola perlu hasil pantulan pertamanya."], [3], [8, "Tempatnya memang 8, tapi bahannya baru ada untuk 3."]]),
-  ball(4, "Tambah lagi.", [[8, "Tempatnya memang 8, tapi bahannya baru ada untuk 4."], [1, "Tiap bola punya urutannya sendiri, jadi empat bola tidak saling menunggu."], [4]]),
+  ball(1, "Boing!", [[1], [4, "Pantulan kedua perlu hasil pantulan pertama, dan itu belum ada."], [8, "GPU memang muat 8 sekaligus, tapi baru 1 pantulan yang bisa dihitung."]]),
+  ball(3, "Tiga bola!", [[12, "Pantulan kedua tiap bola perlu hasil pantulan pertamanya."], [3], [8, "GPU memang muat 8 sekaligus, tapi baru 3 pantulan yang bisa dihitung."]]),
+  ball(4, "Tambah lagi.", [[8, "GPU memang muat 8 sekaligus, tapi baru 4 pantulan yang bisa dihitung."], [1, "Tiap bola punya urutannya sendiri, jadi empat bola tidak saling menunggu."], [4]]),
 ];
 const ballRight = (now: Round): Experiment => ({ ask: now.found, more: `Untuk satu bola, ${HOPS} pantulan tetap ${HOPS} giliran, ditambah 2 untuk menyiapkan GPU. CPU sendiri cukup ${HOPS} giliran.`, display: now.after, says: "Harus satu-satu.", complete: true });
 
 /* 4. A new case: which rule has to go in order, and what a larger GPU changes. */
 
 const effects = (): Experiment => ({
-  ask: "Kasus baru, aplikasi foto Raka. Tiap efek punya aturan untuk menghitung bilangan baru.", more: "Hasil di kiri berarti bilangan baru piksel di sebelah kirinya.",
+  ask: "Kasus baru. Di aplikasi foto Raka, tiap efek menghitung bilangan baru untuk tiap piksel.", more: "“Hasil di kiri” berarti bilangan baru milik piksel di sebelah kirinya.",
   display: sheet([["Efek terang", "bilangan + 20"], ["Efek seret", "hasil di kiri + 20"]], [], ["Aturan tiap piksel"]), says: "Efeknya banyak.",
   moves: [{ label: "Buka daftar efek", next: () => quiz(rules, "Cari aturan yang memerlukan hasil piksel lain. Aturan yang cuma memakai bilangannya sendiri tidak perlu menunggu.", ruleRight) }],
 });
@@ -124,7 +124,7 @@ const ruleRight = (now: Round): Experiment => ({ ask: now.found, more: "Dua efek
 const LABELS = ["Tidak saling menunggu", "Sudah muat sekaligus", "Harus berurutan"];
 function reason(what: string, pixels: number, chained: boolean, ask: string, misses: string[], spot: 0 | 1 | 2, found: string, says: string): Round {
   const count = (many: number) => chained ? SETUP + pixels : shared(pixels, many), rows: [string, string][] = [[what, `${pixels} piksel`], ["GPU 8 piksel", `${count(8)} giliran`], ["GPU 16 piksel", `${count(16)} giliran`]];
-  return { ask: `GPU di HP baru Raka mengerjakan 16 piksel tiap giliran, dulu 8. ${ask}`, task: count(8) === count(16) ? "Kenapa gilirannya tetap?" : "Kenapa gilirannya berkurang?", says, before: sheet(rows, [], ["Termasuk 2 giliran persiapan"]), after: sheet(rows, [2], ["Termasuk 2 giliran persiapan"]), found,
+  return { ask: `GPU di HP baru Raka mengerjakan 16 piksel tiap giliran, dulu 8. ${ask}`, task: count(8) === count(16) ? "Kenapa jumlah gilirannya tidak berkurang?" : "Kenapa jumlah gilirannya berkurang?", says, before: sheet(rows, [], ["Termasuk 2 giliran persiapan"]), after: sheet(rows, [2], ["Termasuk 2 giliran persiapan"]), found,
     choices: LABELS.map((label, i) => i === spot ? right(label) : wrong(label, misses[i]!, cause)) };
 }
 const causes = [

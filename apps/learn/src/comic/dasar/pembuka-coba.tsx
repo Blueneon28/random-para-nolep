@@ -148,7 +148,7 @@ const claims = [
   claim(0, "Kakek", ["gagal", "ada", "gagal"], "Kakek benar?", "Pesan pun tidak terkirim. Kali ini memang internetnya.",
     [wrong(causes[1]!, "Browsernya masih ada.", net), wrong(causes[2]!, "Situs lain dan pesan juga gagal.", site)]),
 ];
-const claimRight = (now: Round): Experiment => ({ ask: now.found, more: "Kalimatnya sama, sebabnya berbeda. Sesudah itu mereka masih penasaran.", display: now.after, says: "Untung dicek.",
+const claimRight = (now: Round): Experiment => ({ ask: now.found, more: "Kalimatnya sama, sebabnya berbeda. Sekarang bantu mereka sekali lagi.", display: now.after, says: "Untung dicek.",
   moves: [{ label: "Bantu mereka", next: () => quiz(asks, "Halaman ada di server. Yang sudah digambar ada di HP. Browser cuma alat untuk meminta dan menggambarnya.", askRight) }] });
 const asks: Round[] = [
   { ask: "Nenek memasang browser baru, bukan Jelajah. Ia mau membuka Klub Moci lagi.", task: "Bisakah browser lain membukanya?", says: "Ikonnya beda.", before: sheet([["Browser lama", "Jelajah"], ["Browser baru", "Kelana"]], [], ["HP Nenek"]), after: win(SITE, { text: true, style: true, photo: "there" }, ["Digambar oleh Kelana"]), found: "Bisa. Halamannya diminta ke server yang sama.",

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { journal, localDay, startLesson } from "./lib/journal";
 import { place } from "./lib/place";
 import { isOpen, resumeAt } from "./lib/progress";
@@ -15,6 +15,7 @@ import "./lib/sync";
 import { Ended } from "./Ended";
 import { Fetched } from "./Fetched";
 import { Gate, isGate } from "./Gate";
+import { Glossary } from "./Glossary";
 import { Leaving } from "./Leaving";
 import { Menu } from "./Menu";
 import { Notes } from "./Notes";
@@ -22,9 +23,11 @@ import { Done, Locked } from "./Posters";
 import { ReviewRound } from "./ReviewRound";
 import { Reviews } from "./Reviews";
 import { SkillTree } from "./SkillTree";
+import { Stuck } from "./Stuck";
 import { SettingsButton } from "./Top";
 
 void account.load();
+const Library = lazy(() => import("./Library"));
 
 const useHash = () => {
   const [hash, setHash] = useState(location.hash);
@@ -36,10 +39,10 @@ const useHash = () => {
   return hash.replace(/^#\/?/, "");
 };
 
-const NAMES: Record<string, string> = { skill: "Skill tree", peta: "Skill tree", catatan: "Catatanku", ulang: "Tes ulang", masuk: "Masuk", daftar: "Bikin akun", lupa: "Lupa kata sandi", "atur-ulang": "Kata sandi baru", kenalan: "Nama akun", akun: "Akun", proyek: "Proyek", admin: "Periksa proyek" };
+const NAMES: Record<string, string> = { library: "Perpustakaan Moci", skill: "Skill tree", peta: "Skill tree", catatan: "Catatanku", kamus: "Kamus istilah", ulang: "Tes ulang", masuk: "Masuk", daftar: "Bikin akun", lupa: "Lupa kata sandi", "atur-ulang": "Kata sandi baru", kenalan: "Nama akun", akun: "Akun", proyek: "Proyek", admin: "Periksa proyek", "admin/nyangkut": "Orang nyangkut" };
 const nameOf = (route: string) => {
   const part = Object.keys(exams).find((one) => examId(one) === route);
-  return lessons.find((one) => one.id === route)?.name ?? (part ? `Ujian ${exams[part]!.name}` : NAMES[route.split("/")[0]!] ?? "Belajar");
+  return lessons.find((one) => one.id === route)?.name ?? (part ? `Ujian ${exams[part]!.name}` : NAMES[route] ?? NAMES[route.split("/")[0]!] ?? "Belajar");
 };
 /** Names the tab, and puts the focus on the title of a screen that does not take it itself. Without that a screen reader says nothing on arrival. */
 const useArrival = (route: string) => {
@@ -58,7 +61,7 @@ const useArrival = (route: string) => {
 
 export function App() {
   const route = useHash(), playing = route.startsWith(examId("")) || route.startsWith("ulang/") || lessons.some((lesson) => lesson.id === route);
-  useArrival(route);
+  useArrival(route.startsWith("library/") ? "library" : route);
   return <>{!isGate(route) && <Ended playing={playing} />}<Screen route={route} /></>;
 }
 
@@ -90,6 +93,8 @@ function Screen({ route }: { route: string }) {
   if (part) return <Exam key={part} part={part} />;
   if (isGate(route)) return <Gate route={route} />;
   if (route === "catatan") return <Notes />;
+  if (route === "library" || route.startsWith("library/")) return <Suspense fallback={<p>Membuka perpustakaan…</p>}><Library route={route} /></Suspense>;
+  if (route === "kamus") return <Glossary />;
   if (route === "ulang") return <Reviews />;
   if (route.startsWith("ulang/")) return <ReviewRound key={route} id={route.slice("ulang/".length)} />;
   // "peta" is the old address.
@@ -136,6 +141,7 @@ function Play({ lesson, scenes }: { lesson: Lesson; scenes: Scenes }) {
         <span className="serial">{lesson.code}</span>
         {brief && Current && <button type="button" className="help" data-how="" onClick={() => setAsking(true)}>Cara main</button>}
         {lesson.theory && Current && at > 0 && stage !== "Teori" && stage !== "Ingat lagi" && <button type="button" className="help" onClick={() => setCard(0)}>Teori</button>}
+        <Stuck key={at} lesson={lesson} at={at} />
         {stage && <span className="stage">{stage}</span>}
         <Steps lesson={lesson} at={at} shots={shots} counts={run.review} onHelp={run.help} onHow={brief && (() => setAsking(true))}
           replay={(i, done) => { const Earlier = scenes[i]!; return <Theory.Provider value={theory}><Earlier lesson={lesson.id} onNext={done} /></Theory.Provider>; }} />

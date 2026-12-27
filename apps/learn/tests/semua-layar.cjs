@@ -22,6 +22,16 @@ const sent = (status, remark = null, id = "p1") => ({ id, trunk: "frontend", liv
 const json = (body) => (to) => to.fulfill({ json: body });
 const project = (list, saved = [...known, ...passed(...exams)]) => ["proyek/frontend", { user: me, saved, api: { projects: json(list) } }];
 const admin = (list) => ["admin", { user: boss, api: { "admin/projects": json(list) } }];
+/** Two lessons with every kind of trouble, one that is gone, and a long text from a learner. */
+const stuck = [
+  { lesson: "http", started: 9, finished: 4, stopped: [{ part: 1, people: 3 }, { part: 0, people: 1 }], hints: [{ scene: "coba", people: 5 }],
+    missed: [{ scene: "coba", thought: "404 berarti servernya mati", truth: "Servernya menjawab, halamannya yang tidak ada", people: 4 }, { scene: "kejadian", thought: "Internetnya putus", truth: null, people: 2 }],
+    reports: [{ part: 1, stage: "Coba sendiri", times: 6 }, { part: 0, stage: "Kejadian", times: 1 }],
+    notes: [{ part: 1, stage: "Coba sendiri", note: "kenapa 404 dibilang berhasil dijawab?\n<b>bingung</b> https://contoh.test/alamat-yang-panjang-sekali-dan-tidak-ada-spasinya", sent_at: days(1) }, { part: 0, stage: "Kejadian", note: "request itu apa", sent_at: days(4) }] },
+  { lesson: "isi", started: 3, finished: 3, stopped: [], hints: [{ scene: "cari-judul", people: 1 }], missed: [{ scene: "cari-judul", thought: "Baris foto bikin tulisan besar", truth: "Baris itu bikin gambar", people: 1 }], reports: [], notes: [] },
+  { lesson: "materi-yang-sudah-tidak-ada", started: 1, finished: 0, stopped: [{ part: 7, people: 1 }], hints: [], missed: [], reports: [{ part: 2, stage: null, times: 1 }], notes: [] },
+];
+const trouble = (list) => ["admin/nyangkut", { user: boss, api: { "admin/stuck": json(list) } }];
 const press = (...names) => async (page) => { for (const name of names) await page.getByRole("button", { name, exact: true }).first().click(); };
 const begin = press("Mulai ujian");
 const REMARK = "Di HP kecil menunya keluar layar.\nCek lebar gambarnya.";
@@ -32,6 +42,7 @@ const SCREENS = {
   "menu pengaturan": ["", {}, press("Pengaturan tampilan")],
   "skill tree": ["skill", { saved: known }], "skill tree baru": ["skill"], "skill daftar": ["skill", { saved: known }, press("Versi teks")],
   "catatan kosong": ["catatan"], "catatan": ["catatan", { saved: [...known, note("isi", "judul", "guess", { ok: false, thought: "Judul ditulis pakai p", truth: "Judul utama pakai h1" })] }],
+  "kamus kosong": ["kamus"], kamus: ["kamus", { saved: known }],
   "ulang kosong": ["ulang"], ulang: ["ulang", { saved: [...known, { ...passed("ramai")[0], at: days(0) }], places: at("isi", 3) }],
   "putaran ulang": ["ulang/memori", { saved: passed("memori") }],
   "putaran ulang selesai": ["ulang/memori", { saved: passed("memori") }, press("Tutup cerita (C)", "Cari sebabnya", "2 kosong + 2 dilepas", "Lanjut")],
@@ -41,6 +52,7 @@ const SCREENS = {
   akun: ["akun", { user: boss, saved: known }],
   "admin kosong": admin([]), admin: admin([sent("waiting"), sent("waiting", null, "p2")]),
   "admin ditanya": [...admin([sent("waiting")]), press("Terima")], "admin minta perbaikan": [...admin([sent("waiting")]), press("Minta perbaikan")],
+  "nyangkut kosong": trouble([]), nyangkut: trouble(stuck), "nyangkut gagal": ["admin/nyangkut", { user: boss, api: { "admin/stuck": (to) => to.fulfill({ status: 503, json: {} }) } }],
   "proyek belum bisa": project([], known), "proyek siap": project([]), "proyek menunggu": project([sent("waiting")]), "proyek perlu perbaikan": project([sent("returned", REMARK)]), "proyek diterima": project([sent("accepted", "Rapi.")], [...known, ...passed(...exams, "proyek-frontend")]),
   terkunci: ["bengkel"], "ujian terkunci": ["ujian-tampilan"],
   "cara main": ["isi", { saved: passed("penjawab") }],

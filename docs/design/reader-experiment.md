@@ -1,12 +1,12 @@
 # Tema Siang dan mode Baca
 
-Percobaan [R01](../tickets/research/R01-reader-theme.md), 25 Desember 2026, di atas `9489636`. Satu kartu asli, "Tag itu bungkus" dari `teori-isi.tsx`, dalam dua tema (Malam, Siang) dan dua tampilan (Papan, Baca). Kodenya ada di branch `desain/R01` (`b184206`), tidak digabung.
+Percobaan [R01](../tickets/research/R01-reader-theme.md), 25 Desember 2026, di atas `9489636`. Satu kartu asli, "Tag itu bungkus" dari `teori-isi.tsx`, dalam dua tema (Malam, Siang) dan dua tampilan (Papan, Baca). Kodenya tidak digabung, dan branch-nya, `desain/R01` (`b184206`), sudah dihapus 27 Desember 2026.
 
 **Keputusan: berhenti di sini,** disetujui Bryan 26 Desember 2026. Jangan dijadikan fitur sebelum ada pelajar yang mengeluh susah membaca. Alasannya di bawah.
 
 ## Mencobanya
 
-Dari `apps/learn` di branch `desain/R01`, buka `http://127.0.0.1:4780/?kartu=baca#/gaya`, atau tekan "Mode baca" di galeri.
+Hanya bisa selama branch-nya masih ada. Dari `apps/learn` di `desain/R01`, buka `http://127.0.0.1:4780/?kartu=baca#/gaya`, atau tekan "Mode baca" di galeri.
 
 ```sh
 RPN_API=http://127.0.0.1:4789 bunx vite --host 127.0.0.1 --port 4780 --strictPort

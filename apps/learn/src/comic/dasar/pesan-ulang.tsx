@@ -12,14 +12,14 @@ const NEWS = ["LATIHAN", "PINDAH", "JAM 5"];
 /** What came in decides what fits: only putting it in order, or asking for the one that is not there. */
 function coach(numbers: number[], says: string, own: Pick<Variant, "found" | "choices" | "reasons">): Variant {
   const missing = NEWS.flatMap((_, i) => numbers.includes(i+1) ? [] : Array.of(i));
-  return { ask: `Pelatih mengirim pesan tiga paket. Di HP Dini datang nomor ${numbers.join(", ")}, lalu tidak ada lagi.`, task: "Apa yang dilakukan HP Dini?", says, why: "Apa buktinya?",
+  return { ask: `Pelatih mengirim pesan tiga paket. Di HP Dini datang nomor ${numbers.join(", ")}, lalu tidak ada lagi.`, task: "Apa yang dilakukan HP Dini?", says,
     before: pieces(numbers.map(one => ({ text: NEWS.at(one-1)!, number: one })), ["Datang pertama", "Datang terakhir"]),
     after: pieces(NEWS.map((text, i) => ({ text, number: i+1 })), ["Sesudah itu"], missing), ...own };
 }
 
 function photo(total: number, size: number, says: string, own: Pick<Variant, "choices" | "reasons">): Variant {
   const need = Math.ceil(total/size), left = total % size;
-  return { ask: `Dini mengirim foto kecil, ${total} byte. Di latihan ini satu paket memuat paling banyak ${size} byte isi.`, task: "Paling sedikit berapa paket?", says, why: "Dari mana angka itu?",
+  return { ask: `Dini mengirim foto kecil, ${total} byte. Di latihan ini satu paket memuat paling banyak ${size} byte isi.`, task: "Paling sedikit berapa paket?", says,
     before: sheet([["Foto", `${total} byte`], ["Satu paket", `sampai ${size} byte`]], [], ["Foto kecil Dini"]),
     after: sheet([["Paket penuh", String(left ? need-1 : need)], ["Sisa", `${left} byte`], ["Jumlah paket", String(need)]], [2], ["Foto kecil Dini"]), found: `Fotonya jadi ${need} paket.`, ...own };
 }
@@ -28,6 +28,7 @@ export const pesanCases: Cases = [
   {
     hint: "Cek dulu nomor 1 sampai 3. Kalau semuanya ada, tinggal disusun. Kalau ada yang tidak ada, minta nomor itu saja.",
     same: { ask: "Pesan tentang Moci dan pesan pelatih disusun dengan cara yang sama.", more: "Nomor urut memberi tahu letak isinya, dan mana yang belum datang.", lesson: ["Pesan Moci", "cek nomor,", "lalu susun"], today: ["Pesan pelatih", "cek nomor,", "lalu susun"] },
+    whys: ["Kenapa tidak perlu minta kiriman ulang?", "Kenapa nomor 2 yang diminta?", "Kenapa nomor 1 yang diminta?"],
     variants: [
       coach([3, 1, 2], "Jam lima apanya?", { found: "Ketiganya ada, lalu disusun menurut nomornya.",
         choices: [wrong("Minta nomor 1", "Nomor 1 sudah ada. Ia cuma datang sesudah nomor 3.", late), right("Susun saja"), wrong("Minta semua paket", "Datang tidak urut bukan berarti rusak. Ketiganya bisa dipakai.", late)],
@@ -43,6 +44,7 @@ export const pesanCases: Cases = [
   {
     hint: "Kurangi ukuran fotonya dengan isi satu paket, berkali-kali. Sisa sekecil apa pun tetap perlu satu paket.",
     same: { ask: "Foto juga data, jadi dipotong seperti pesan teks.", more: "Paket terakhir boleh tidak penuh. Kalau pas, tidak perlu paket tambahan.", lesson: ["Pesan 12 byte", "per 5 byte:", "3 paket"], today: ["Foto kecil", "bagi per", "paket"] },
+    whys: ["Dari mana 4 paket itu?", "Dari mana 3 paket itu?", "Dari mana 5 paket itu?"],
     variants: [
       photo(70, 20, "Foto Moci kecil.", { choices: [wrong("3 paket", "Tiga paket baru 60 byte. Sisa 10 byte belum terkirim.", rest), right("4 paket"), wrong("5 paket", "Empat paket sudah memuat semuanya.", extra)],
         reasons: [right("3 paket penuh, sisa 10"), wrong("Sisa 10 boleh dibuang", "Kalau dibuang, fotonya tidak lengkap.", rest), wrong("Selalu ditambah satu", "Ditambah karena ada sisa. Kalau pas, tidak perlu.", extra)] }),

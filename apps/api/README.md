@@ -1,6 +1,6 @@
 # Server `learn.`
 
-Rust (axum, sqlx) dan PostgreSQL. Mengurus akun, foto, dan progres.
+Rust (axum, sqlx) dan PostgreSQL. Mengurus akun, foto, progres, dan kiriman "bagian ini bikin bingung".
 
 ## Menjalankan di laptop
 
@@ -50,3 +50,13 @@ Untuk coba-coba bebas: `admin@admin.com`, kata sandi `admin123`. `api:contoh` ng
 - Posisi di tengah materi: yang paling baru menang.
 - Keluar dari akun mengosongkan browser itu, setelah semuanya tersimpan.
 - Tipe di `apps/learn/src/lib/api/` dibuat oleh `cargo test`. Jangan diedit tangan.
+
+## Kiriman "bagian ini bikin bingung"
+
+- `POST /api/stuck` menerima kiriman dari siapa saja, juga tamu tanpa akun. Aturannya di `src/stuck.rs`.
+- Tabel `stuck` berisi ID kiriman, kode materi, langkah (mulai dari 0), nama langkah, tulisan yang boleh kosong, dan waktu dari server.
+- **Isinya tanpa identitas.** Akun, IP, dan perangkat pengirim nggak disimpan, juga kalau orangnya sedang masuk. IP cuma dipakai menghitung batas kiriman, di memori. Kolom baru di tabel ini harus ditimbang terhadap janji itu, dan tesnya gagal kalau ada yang bertambah.
+- ID-nya dari browser, jadi kirim dua kali aman.
+- Batasnya 30 kali sejam per alamat, dan 1.000 sehari untuk semuanya. Hitungannya mulai dari nol lagi kalau server dinyalakan ulang.
+- `GET /api/admin/stuck` merekapnya untuk admin di `#/admin/nyangkut`, bersama tebakan meleset, petunjuk, dan posisi berhenti dari progres akun. Yang dihitung orang, sampai pertama kali lulus. Akun admin nggak ikut, dan nggak ada identitas di jawabannya.
+- Posisi baru disebut berhenti kalau sudah sehari nggak dilanjutkan.

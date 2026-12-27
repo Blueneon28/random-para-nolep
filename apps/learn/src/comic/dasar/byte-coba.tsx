@@ -33,7 +33,7 @@ const rule = (): Experiment => ({
   }) }],
 });
 function read(dini: number, raka: number, whose: "Dini" | "Raka", says: string, choices: Round["choices"]): Round {
-  return { ask: "Byte 1 stiker Dini, byte 2 stiker Raka.", task: `Berapa stiker ${whose}?`, says, choices, before: row([{ bits: eight(dini), name: "Byte 1" }, { bits: eight(raka), name: "Byte 2" }], ["Yang tersimpan"]),
+  return { ask: "Byte 1 mencatat jumlah stiker Dini, byte 2 jumlah stiker Raka.", more: "Arti bitnya, dari kanan: 1, 2, 4, 8.", task: `Berapa stiker ${whose}?`, says, choices, before: row([{ bits: eight(dini), name: "Byte 1" }, { bits: eight(raka), name: "Byte 2" }], ["Yang tersimpan"]),
     after: row([{ bits: eight(dini), says: `Dini ${dini}` }, { bits: eight(raka), says: `Raka ${raka}` }], ["Satu baris, satu byte"]), found: `Stiker ${whose} ${whose === "Dini" ? dini : raka}.` };
 }
 const reads = [
@@ -88,7 +88,7 @@ const limits = [255, 65535, 16777215];
 function size(goal: number, says: string): Round {
   const need = limits.findIndex(limit => goal <= limit) + 1;
   return {
-    ask: `Dua byte yang dibaca bersama sampai ${thousands(limits[1]!)}. Stikernya sekarang ${thousands(goal)}.`, task: "Paling sedikit berapa byte?", says,
+    ask: `Satu byte mencatat sampai 255, dua byte sampai ${thousands(limits[1]!)}. Sekarang ada ${thousands(goal)} stiker.`, task: "Paling sedikit perlu berapa byte?", says,
     before: sheet([["1 byte", "sampai 255"], ["2 byte", "sampai 65.535"], ["3 byte", "sampai 16.777.215"]], [], [`${thousands(goal)} stiker`]),
     after: sheet([["1 byte", "sampai 255"], ["2 byte", "sampai 65.535"], ["3 byte", "sampai 16.777.215"]], [need-1], [`${thousands(goal)} stiker`]),
     choices: limits.map((limit, i) => i+1 === need ? right(`${i+1} byte`) : i+1 < need ? wrong(`${i+1} byte`, `${i+1} byte cuma sampai ${thousands(limit)}.`, few) : wrong(`${i+1} byte`, `Muat, tapi ${need} byte sudah cukup.`, many)),
@@ -109,12 +109,12 @@ function fault(from: number, more: number, says: string, spot: 0 | 1 | 2): Round
   const answer = right(fits ? "Masih muat" : "Byte-nya tidak muat");
   const others = [wrong(fits ? "Byte-nya tidak muat" : "Masih muat", fits ? `${real} tepat bilangan terbesar satu byte, jadi masih muat.` : `Seharusnya ${real}, lebih besar dari 255.`, full), wrong("Tayangannya berkurang", `Tidak ada tayangan yang ditarik. Seharusnya ${from} + ${more} = ${real}.`, gone)];
   return {
-    ask: `Tadi ${from} tayangan, lalu bertambah ${more}. Aplikasi menulis ${shown}.`, task: "Apa yang terjadi?", says, before: group(shown, `Tertulis ${shown}`, ["Sesudah bertambah"]), after: group(real, fits ? `${real} tayangan` : `${real} terbaca ${shown}`, ["Yang terjadi"]),
+    ask: `Tadi ${from} tayangan, lalu bertambah ${more}. Aplikasi menulis ${shown}.`, task: "Apa yang terjadi pada catatannya?", says, before: group(shown, `Tertulis ${shown}`, ["Sesudah bertambah"]), after: group(real, fits ? `${real} tayangan` : `${real} terbaca ${shown}`, ["Yang terjadi"]),
     choices: [...others.slice(0, spot), answer, ...others.slice(spot)], found: `Seharusnya ${from} + ${more} = ${real}. ${fits ? "Satu byte masih muat." : `${real} − 256 = ${shown}.`}`,
   };
 }
 const faults = [fault(250, 16, "Kok malah sedikit?", 1), fault(250, 5, "Yang ini?", 0), fault(240, 20, "Turun lagi?", 2)];
-const faultRight = (now: Round): Experiment => ({ ask: now.found, more: "Angka yang tiba-tiba kecil belum tentu berarti datanya hilang.", task: "Cek dulu batas tempatnya.", display: now.after, says: "Ketahuan!",
+const faultRight = (now: Round): Experiment => ({ ask: now.found, more: "Angka yang tiba-tiba kecil belum tentu berarti datanya hilang.", task: "Cek dulu berapa angka terbesar yang muat.", display: now.after, says: "Ketahuan!",
   moves: [{ label: "Perbaiki tempatnya", next: () => quiz(grows, "Sembilan bit sampai 511. Tiap bit tambahan menggandakan, jadi berikutnya 1.023, lalu 2.047.", growRight) }] });
 function grow(goal: number, need: number, says: string): Round {
   const last = (more: number) => 2 ** (8+more) - 1;

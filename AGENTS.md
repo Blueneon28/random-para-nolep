@@ -2,15 +2,15 @@
 
 - Untuk audit performa, bedakan inspeksi kode, simulasi, pengukuran browser dan HP fisik. Tetapkan prioritas setelah reproduksi di browser dengan kondisi, satuan dan bukti yang jelas. Jika belum diukur, catat sebagai hipotesis.
 
-- Sebelum commit terakhir, jalankan `bun run cek` dari akar worktree. Perintah ini memilih tes dari berkas yang berubah dan menulis apa yang belum dijalankan. Salin hasil dan daftar itu ke tiket. Jangan menjalankan seluruh alat satu per satu.
-- `bun run cek --semua` hanya dijalankan koordinator, sekali, di hasil gabungan. Tiket yang mengubah alat tesnya sendiri juga boleh.
-- Selama mengerjakan, cukup `bun test` dan layar yang sedang diubah. Kalau ada tes yang gagal, ulangi tes itu saja setelah diperbaiki, baru `bun run cek` sekali lagi.
+- **Per tiket:** `bun test`, lalu tes tiap layar yang tersentuh, termasuk layar yang cuma ditambahi link atau satu baris. `bun run cek --rencana` menyebut tes mana saja itu tanpa menjalankannya, dan cara menjalankan satu tes ada di [tests/README.md](apps/learn/tests/README.md). Kalau `apps/api` berubah, tambah `bun run api:tes`. Tulis di tiket apa yang dijalankan, hasilnya, dan apa yang belum.
+- **Akhir batch:** koordinator menjalankan `bun run cek --semua` sekali di hasil gabungan semua tiket, lalu menyalin hasil dan daftar yang belum dijalankan ke tiketnya. Tiket yang dikerjakan sendirian adalah batch berisi satu.
+- **Kalau ada yang gagal:** perbaiki, lalu ulangi tes itu dan tes layar yang memakai berkas yang diperbaiki. Cek akhir batch diulang penuh hanya kalau perbaikannya menyentuh berkas bersama, seperti gaya di `src/styles`, `lib/progress.ts`, atau kerangka materi. Tulis di tiket apa yang diulang.
 - Sebelum menambah tes, baca [docs/testing-efisien.md](docs/testing-efisien.md). Tes baru hanya untuk bug nyata yang lolos atau akibat yang besar.
 
 ## Tampilan dan kode
 
 - Menyusun layar atau materi baru: baca "Putting a screen together" di [DESIGN.md](DESIGN.md). Pakai komponen yang sudah ada. Warna baru harus jadi token.
-- Mengubah, memindahkan atau menghapus CSS: `bun run cek` membandingkan aturan yang menang dengan versi asal branch. Jelaskan tiap baris `BEDA`. Jangan membuat pembanding sendiri. Caranya di [styles/README.md](apps/learn/src/styles/README.md).
+- Mengubah, memindahkan atau menghapus CSS: cek akhir batch membandingkan aturan yang menang dengan versi asal. Tulis di tiket apa yang sengaja diubah, supaya koordinator bisa menjelaskan tiap baris `BEDA`. Jangan membuat pembanding sendiri. Caranya di [styles/README.md](apps/learn/src/styles/README.md).
 - Mencari bagian kode, atau bingung di mana menaruh sesuatu: mulai dari [docs/frontend-architecture.md](docs/frontend-architecture.md).
 
 ## Istilah teknis

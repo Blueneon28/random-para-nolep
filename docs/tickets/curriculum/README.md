@@ -77,7 +77,7 @@ K12 menghitung jadwal untuk materi yang sudah memiliki tes ulang, K25 menampilka
 - Satu pemilik per berkas bersama. K02 memegang kerangka dan tes bersama sebelum gelombang episode. K12 memegang aturan waktu. K25 lalu K10 bergantian mengubah peta. K11 membaca jurnal. K24 menyatukan usulan lintas tiket. Hindari mengedit indeks ini di setiap cabang.
 - Pertahankan ID pelajaran, progres, urutan istilah dan akses web. Kenalkan benda dulu lalu istilah lewat kamus. Untuk materi komik, pertahankan empat tantangan yang menguji kemampuan berbeda dan Recap empat panel. Enam fase belajar bisa berbagi adegan. Gunakan simulasi yang dapat diulang, gerakan yang memperjelas sebab, teks setara, dan tanpa hukuman atau hadiah wajib.
 - Untuk layar yang disentuh, cek jalur salah dan benar, keyboard, sentuhan, huruf besar, layar kecil tegak dan mendatar, serta gerak mati. Hanya klaim pengukuran yang dilakukan. Pada tiket dokumentasi, periksa tautan, kelengkapan dan dependensi.
-- Salin hasil `bun run cek` dan daftar yang belum dijalankan ke tiket sebelum commit lokal. Jelaskan tiap BEDA. Paket lengkap hanya sekali oleh koordinator pada hasil gabungan. Hindari data pribadi dan rahasia. Tidak ada push, publikasi, kontak peserta atau pengiriman eksternal dalam penugasan ini.
+- Kapan menjalankan tes apa ada di [AGENTS.md](../../../AGENTS.md). Hindari data pribadi dan rahasia. Tidak ada push, publikasi, kontak peserta atau pengiriman eksternal dalam penugasan ini.
 
 ## Pelajaran dari gelombang pertama
 
@@ -102,7 +102,7 @@ Diambil dari review K02, K25 dan K27. Berlaku untuk K03 sampai K08 dan semua mat
 **Berkas dan tes**
 
 - Berkas bersama tidak diubah dari tiket episode: `lessons/dasar.tsx`, `lessons/Experiment.tsx`, `lessons/index.ts`, `lib/istilah.ts`, `comic/Frame.tsx`, `comic/*.css`, `tests/main-dasar.cjs`. Kalau memang perlu, minta koordinator lebih dulu dengan alasan dan potongan perubahannya. Gambar khusus episode ditaruh di berkas episodenya.
-- `bun run cek --dari main` cukup, karena hanya memilih materi yang disentuh. Kalau rencananya memuat semua layar, ada berkas bersama yang ikut berubah. `--semua` hanya koordinator.
+- `bun run cek --rencana` menyebut tes untuk tiket ini. Untuk satu baris di daftar materi dan istilah barunya ia memilih materi itu, layar yang menampilkan daftar, dan materi lain yang menulis kata istilahnya. Kalau rencananya memuat semua materi, ada berkas bersama yang berubah di luar entri.
 - Commit di cabang tiket, jangan merge. Koordinator mereview, lalu menggabungkan.
 
 ## Standar sesudah dicoba Bryan
@@ -166,7 +166,7 @@ Yang ditambahkan untuk tiap materi. Untuk paket ini berkas bersama di bawah bole
 3. `lib/istilah.ts`: istilah baru dan empat `parts`. `ulang` ditaruh sesudah `kesimpulan`.
 4. `lib/tree.ts`: ganti rencananya dengan ID materi, tambah `labels`, dan tulis `reasons` untuk tiap `needs` baru.
 5. `dev/MenuExample.tsx`: jumlah `made`.
-6. `tests/<id>.cjs` lewat `main-dasar.cjs`: jalur benar, satu jalur salah, dan petunjuk.
+6. `tests/komik/<id>.cjs` lewat `main-dasar.cjs`: jalur benar, satu jalur salah, dan petunjuk.
 
 Kalau butuh perubahan lain di berkas bersama, misalnya `Experiment.tsx`, kirim usulnya ke koordinator dulu. Hanya buka node yang bisa dimainkan sampai tamat. Topik lain tetap Segera hadir.
 

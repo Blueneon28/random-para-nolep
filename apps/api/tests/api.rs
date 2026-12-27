@@ -6,6 +6,7 @@ use rpn_api::{Settings, app, google::Google, mail, router, samples};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
+use uuid::Uuid;
 
 const PASS: &str = "kucing suka ngoding";
 
@@ -541,4 +542,112 @@ async fn guessing_through_a_join_is_slowed_down(db: PgPool) {
         last = post(&app, "/api/google/join", Some(&waiting), json!({ "password": "tebakan ngawur" })).await.status;
     }
     assert_eq!(last, 429);
+}
+
+// ---------------------------------------------------------------- where learners get stuck
+/// Reports from one address, as our own proxy passes it on.
+async fn stuck(app: &Router, from: &str, body: &Value) -> StatusCode {
+    let request = Request::builder().method("POST").uri("/api/stuck").header(header::CONTENT_TYPE, "application/json").header("x-forwarded-for", from);
+    app.clone().oneshot(request.body(Body::from(body.to_string())).unwrap()).await.unwrap().status()
+}
+fn confused(id: Uuid) -> Value { json!({ "id": id.to_string(), "lesson": "http", "part": 2, "stage": "Coba sendiri", "note": "kenapa 404?" }) }
+async fn reports(db: &PgPool) -> i64 { sqlx::query_scalar("SELECT count(*) FROM stuck").fetch_one(db).await.unwrap() }
+
+#[sqlx::test]
+async fn a_guest_says_where_it_got_confusing_and_nobody_can_tell_who(db: PgPool) {
+    let app = server(&db, 1);
+    let id = Uuid::new_v4();
+    assert_eq!(stuck(&app, "10.0.0.1", &confused(id)).await, 204);
+    // Again after a lost answer, also twice at the same moment.
+    let again = confused(id);
+    let (a, b) = tokio::join!(stuck(&app, "10.0.0.1", &again), stuck(&app, "10.0.0.1", &again));
+    assert_eq!((a.as_u16(), b.as_u16(), reports(&db).await), (204, 204, 1));
+    let kept: (String, i32, Option<String>, Option<String>, bool) = sqlx::query_as("SELECT lesson, part, stage, note, sent_at > now() - interval '1 minute' FROM stuck").fetch_one(&db).await.unwrap();
+    assert_eq!(kept, ("http".into(), 2, Some("Coba sendiri".into()), Some("kenapa 404?".into()), true));
+
+    // The whole row. A new column has to be weighed against the promise that nobody can be traced.
+    let columns: Vec<String> = sqlx::query_scalar("SELECT column_name::text FROM information_schema.columns WHERE table_name = 'stuck' ORDER BY ordinal_position").fetch_all(&db).await.unwrap();
+    assert_eq!(columns, ["id", "lesson", "part", "stage", "note", "sent_at"]);
+}
+
+#[sqlx::test]
+async fn a_report_stays_within_its_limits(db: PgPool) {
+    let app = server(&db, 100);
+    let with = |key: &str, value: Value| { let mut one = confused(Uuid::new_v4()); one[key] = value; one };
+    // Characters count, not bytes.
+    for fine in [with("lesson", json!("é".repeat(64))), with("part", json!(0)), with("part", json!(1000)), with("stage", json!("é".repeat(64))), with("note", json!("é".repeat(300)))] {
+        assert_eq!(stuck(&app, "10.0.0.1", &fine).await, 204, "{fine}");
+    }
+    let full = reports(&db).await;
+    for bad in [with("id", json!("bukan-uuid")), with("lesson", json!("")), with("lesson", json!("  ")), with("lesson", json!("a".repeat(65))), with("part", json!(-1)), with("part", json!(1001)), with("stage", json!("a".repeat(65))), with("note", json!("a".repeat(301)))] {
+        assert_eq!(stuck(&app, "10.0.0.1", &bad).await, 400, "{bad}");
+    }
+    assert_eq!(reports(&db).await, full);
+    for blank in [json!(null), json!(""), json!(" \n ")] {
+        let mut one = with("note", blank.clone());
+        one["stage"] = blank;
+        assert_eq!(stuck(&app, "10.0.0.1", &one).await, 204);
+        let kept: (Option<String>, Option<String>) = sqlx::query_as("SELECT stage, note FROM stuck WHERE id = $1").bind(one["id"].as_str().unwrap().parse::<Uuid>().unwrap()).fetch_one(&db).await.unwrap();
+        assert_eq!(kept, (None, None));
+    }
+}
+
+#[sqlx::test]
+async fn reports_are_slowed_down_per_address_and_for_everyone(db: PgPool) {
+    let app = server(&db, 1);
+    let mut nonsense = confused(Uuid::new_v4());
+    nonsense["part"] = json!(-1);
+    for _ in 0..30 { assert_eq!(stuck(&app, "10.0.9.9", &nonsense).await, 400); }
+    assert_eq!(stuck(&app, "10.0.9.9", &confused(Uuid::new_v4())).await, 429);
+    // Refused ones do not use up the day, so all 1000 are still there for the others.
+    for i in 0..1000 { assert_eq!(stuck(&app, &format!("10.0.0.{}", i / 30), &confused(Uuid::new_v4())).await, 204, "{i}"); }
+    assert_eq!(stuck(&app, "10.0.8.8", &confused(Uuid::new_v4())).await, 429);
+    assert_eq!(reports(&db).await, 1000);
+}
+
+#[sqlx::test]
+async fn an_admin_sees_where_people_get_stuck_but_not_who(db: PgPool) {
+    let app = server(&db, 100);
+    let (moci, raka, admin) = (join(&app, "moci@contoh.test").await, join(&app, "raka@contoh.test").await, join(&app, "admin@contoh.test").await);
+    sqlx::query("UPDATE users SET admin = true WHERE email = 'admin@contoh.test'").execute(&db).await.unwrap();
+    let one = |lesson: &str, kind: &str, day: u32, thought: &str| {
+        let mut one = json!({ "id": Uuid::new_v4().to_string(), "v": 1, "at": format!("2026-12-{day}T10:00:00Z"), "lesson": lesson, "scene": "coba", "kind": kind });
+        if kind == "guess" { one["ok"] = json!(false); one["thought"] = json!(thought); one["truth"] = json!("Ternyata begini"); }
+        one
+    };
+    let stop = |lesson: &str, part: i32, changed: &str| json!({ "lesson": lesson, "at": part, "changed": changed });
+    let now = chrono::Utc::now().to_rfc3339();
+    for (who, events, places) in [
+        // Pressed the same three times, finished, and went wrong again in a review.
+        (&moci, vec![one("http", "guess", 10, "A"), one("http", "guess", 10, "A"), one("http", "guess", 10, "A"), one("http", "hint", 10, ""), one("http", "hint", 10, ""), one("http", "passed", 11, ""), one("http", "guess", 12, "B"), one("ujian-tampilan", "guess", 12, "C")],
+            // Playing again after finishing is not giving up, and today's is still going on.
+            vec![stop("http", 2, "2026-12-12T10:00:00Z"), stop("wifi", 1, &now)]),
+        (&raka, vec![one("http", "guess", 10, "A")], vec![stop("http", 2, "2026-12-10T10:00:00Z")]),
+        (&admin, vec![one("http", "guess", 10, "D"), one("cache", "hint", 10, "")], vec![stop("http", 1, "2026-12-10T10:00:00Z")]),
+    ] {
+        assert_eq!(post(&app, "/api/sync", Some(who), json!({ "since": 0, "events": events, "places": places })).await.status, 200);
+    }
+    for i in 0..21 {
+        let mut report = confused(Uuid::new_v4());
+        report["note"] = json!(format!("tulisan {i}"));
+        assert_eq!(stuck(&app, "10.0.0.1", &report).await, 204);
+    }
+
+    for (who, status) in [(None, 401), (Some(&moci), 404)] { assert_eq!(get(&app, "/api/admin/stuck", who.map(String::as_str)).await.status, status); }
+    let answer = get(&app, "/api/admin/stuck", Some(&admin)).await;
+    let all = answer.json();
+    assert_eq!(all.as_array().unwrap().iter().map(|one| one["lesson"].as_str().unwrap()).collect::<Vec<_>>(), ["http", "wifi"]);
+    let http = &all[0];
+    assert_eq!((&http["started"], &http["finished"]), (&json!(2), &json!(1)));
+    assert_eq!(http["stopped"], json!([{ "part": 2, "people": 1 }]));
+    assert_eq!(http["missed"], json!([{ "scene": "coba", "thought": "A", "truth": "Ternyata begini", "people": 2 }]));
+    assert_eq!(http["hints"], json!([{ "scene": "coba", "people": 1 }]));
+    assert_eq!(http["reports"], json!([{ "part": 2, "stage": "Coba sendiri", "times": 21 }]));
+    let notes = http["notes"].as_array().unwrap();
+    assert_eq!((notes.len(), &notes[0]["note"], &notes[19]["note"]), (20, &json!("tulisan 20"), &json!("tulisan 1")));
+    assert_eq!((&all[1]["started"], &all[1]["stopped"]), (&json!(1), &json!([])));
+
+    let text = String::from_utf8(answer.bytes).unwrap();
+    let ids: Vec<Uuid> = sqlx::query_scalar("SELECT id FROM users").fetch_all(&db).await.unwrap();
+    for secret in ids.iter().map(Uuid::to_string).chain(["contoh.test", "user", "email"].map(String::from)) { assert!(!text.contains(&secret), "{secret}"); }
 }

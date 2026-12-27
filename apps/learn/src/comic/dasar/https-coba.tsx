@@ -31,12 +31,12 @@ const closing = (): Experiment => ({
 const parts = ["Cuma nama situsnya", "Semuanya", "Tidak ada sama sekali"];
 function view(at: 0 | 1 | 2, ask: string, says: string, found: string, after: [page: string, inside: string, who: string, site?: string], no: Round["choices"]): Round {
   const others = [...no];
-  return { ask, task: "Apa yang bisa dibaca?", says, found, before: passing("?", "?", after[2], [], "?"), after: passing(after[0], after[1], after[2], at === 0 ? [0] : [0, 1, 2], after[3]), choices: parts.map((label, i) => i === at ? right(label) : others.shift()!) };
+  return { ask, task: "Apa yang bisa dibaca dari sisi kafe?", says, found, before: passing("?", "?", after[2], [], "?"), after: passing(after[0], after[1], after[2], at === 0 ? [0] : [0, 1, 2], after[3]), choices: parts.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 const views = [
-  view(0, "Raka membuka halaman /foto lewat HTTPS di Wi-Fi kafe. Lihat dari sisi kafe.", "Giliran Raka.", "Kafe cuma bisa tahu Raka membuka Klub Moci, bukan halaman mana.", ["teracak", MIXED, "Dilihat dari kafe"], [wrong(parts.at(1)!, "Halaman dan isinya sudah teracak.", plain), wrong(parts.at(2)!, "Paketnya harus sampai ke Klub Moci, jadi nama situsnya masih terlihat.", cover)]),
-  view(1, "Situs lama masih memakai HTTP. Raka menulis SAMPAI NANTI di situ. Lihat dari sisi kafe.", "Situsnya sudah tua.", "Tanpa HTTPS, halaman dan isinya terbaca.", ["/tamu", "SAMPAI NANTI", "Dilihat dari kafe", "situs-lama.contoh"], [wrong(parts.at(0)!, "Itu kalau memakai HTTPS. Situs ini masih HTTP.", plain), wrong(parts.at(2)!, "HTTP tidak menutup apa pun.", plain)]),
-  view(2, "Raka mengetik pesan panjang di HP, tapi belum menekan kirim. Lihat dari sisi kafe.", "Masih mikir.", "Belum ada paket yang lewat, jadi tidak ada yang bisa dibaca.", ["tidak ada", "tidak ada", "Dilihat dari kafe", "tidak ada"], [wrong(parts.at(0)!, "Raka belum mengirim apa pun ke situs mana pun.", stored), wrong(parts.at(1)!, "Pesannya masih di HP Raka.", stored)]),
+  view(0, "Raka membuka halaman /foto lewat HTTPS di Wi-Fi kafe.", "Giliran Raka.", "Kafe cuma bisa tahu Raka membuka Klub Moci, bukan halaman mana.", ["teracak", MIXED, "Dilihat dari kafe"], [wrong(parts.at(1)!, "Halaman dan isinya sudah teracak.", plain), wrong(parts.at(2)!, "Paketnya harus sampai ke Klub Moci, jadi nama situsnya masih terlihat.", cover)]),
+  view(1, "Situs lama masih memakai HTTP. Raka menulis SAMPAI NANTI di situ.", "Situsnya sudah tua.", "Tanpa HTTPS, halaman dan isinya terbaca.", ["/tamu", "SAMPAI NANTI", "Dilihat dari kafe", "situs-lama.contoh"], [wrong(parts.at(0)!, "Itu kalau memakai HTTPS. Situs ini masih HTTP.", plain), wrong(parts.at(2)!, "HTTP tidak menutup apa pun.", plain)]),
+  view(2, "Raka mengetik pesan panjang di HP, tapi belum menekan kirim.", "Masih mikir.", "Belum ada paket yang lewat, jadi tidak ada yang bisa dibaca.", ["tidak ada", "tidak ada", "Dilihat dari kafe", "tidak ada"], [wrong(parts.at(0)!, "Raka belum mengirim apa pun ke situs mana pun.", stored), wrong(parts.at(1)!, "Pesannya masih di HP Raka.", stored)]),
 ];
 const viewRight = (now: Round): Experiment => ({ ask: now.found, more: "HTTPS menutup isi di jalan. Situs tujuannya tetap tahu apa yang kamu kirim.", display: now.after, says: "Tertutup di jalan saja.", complete: true });
 
@@ -86,7 +86,7 @@ type Address = [address: string, miss?: string, belief?: readonly [string, strin
 /** Three addresses, all of them with a lock. Only one is the name on the card. */
 function name(real: string, all: Address[], says: string, where: string): Round {
   const at = all.findIndex(([, miss]) => !miss), table = (look: number[] = []) => sheet(all.map(([address], i) => [`${i+1}`, address]), look, ["Semuanya punya gembok"]);
-  return { ask: `Di ${where} tertulis alamat aslinya: ${real}.`, task: "Mana yang sama persis?", says, found: `Yang asli nomor ${at+1}.`, before: table(), after: table(Array.of(at)), choices: all.map(([, miss, belief], i) => miss && belief ? wrong(`Nomor ${i+1}`, miss, belief) : right(`Nomor ${i+1}`)) };
+  return { ask: `Di ${where} tertulis alamat aslinya: ${real}.`, task: "Alamat mana yang sama persis?", says, found: `Yang asli nomor ${at+1}.`, before: table(), after: table(Array.of(at)), choices: all.map(([, miss, belief], i) => miss && belief ? wrong(`Nomor ${i+1}`, miss, belief) : right(`Nomor ${i+1}`)) };
 }
 const names = [
   name("koperasi.contoh", [["koperasi.hadiah.contoh", "Baca dari kanan: ini milik hadiah.contoh. Kata koperasi cuma ditaruh di depannya.", last], ["kopersi.contoh", "Huruf a-nya hilang satu.", near], ["koperasi.contoh"]], "Gembok semua.", "kartu anggota Ibu"),

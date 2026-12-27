@@ -13,14 +13,14 @@ const count = ["Banyaknya putaran bisa dikira-kira saja.", "Hitung petak yang ha
 /** What a run came to, in words: where it ended, by which squares, and whether an edge was in the way. */
 const ended = (world: World, program: Token[]) => {
   const now = run(world, steps(program));
-  return `Moci berhenti di petak ${now.at}. Jejaknya ${trace(now)}.` + (now.bumps ? " Di tepi kisi ia diam di tempat." : "");
+  return `Moci berhenti di petak ${now.at}. Jejaknya ${trace(now)}.` + (now.bumps ? " Di tepi papan ia diam di tempat." : "");
 };
 
 /* 1/4. Reading a program: where does it end? */
 
 const empty: World = { cols: 4, rows: 2, start: 1, things: [] };
 const read = (program: Token[], says: string, choices: Round["choices"]): Round => ({
-  ask: `Moci di petak 1. Programnya: ${told(program)}.`, task: "Pilih petak tempat Moci berhenti.", says,
+  ask: `Moci di petak 1. Programnya: ${told(program)}.`, task: "Di petak mana Moci berhenti?", says,
   before: board(empty, program), after: board(empty, program, steps(program).length), choices, found: ended(empty, program),
 });
 const reads = [
@@ -116,7 +116,7 @@ function finish(times: number, at: number, ask: string): Experiment {
 }
 function round(times: number, at: number): Experiment {
   const program: Token[] = [{ times, step: "R" }], all = steps(program), now = run(lined, all, at), before = run(lined, all, at - 1);
-  const what = now.at === before.at ? `Moci sudah di tepi kisi dan diam di petak ${now.at}.`
+  const what = now.at === before.at ? `Moci sudah di tepi papan dan diam di petak ${now.at}.`
     : `Moci pindah ke petak ${now.at}` + (now.got.length > before.got.length ? ` dan mengambil ikan. Ikan ${now.got.length}.` : ".");
   if (at === times) return done(lined, now) ? finish(times, at, `Putaran ${at} dari ${times}: ${what} Semua ikan terambil.`) : stopped(times, at);
   return {
@@ -139,7 +139,7 @@ const fix = (world: World, program: Token[], says: string, changes: [label: stri
   const kept = changes.filter(([, to]) => works(to)).map(([label]) => "“" + label + "”");
   return {
     ask: `Moci di petak ${world.start}, ikan di petak ${world.things[0]}. Programnya: ${told(program)}. ` + ended(world, program).split(".")[0] + ".",
-    task: "Pilih perubahan yang membuat ikannya terambil.", says,
+    task: "Perubahan mana yang membuat ikannya terambil?", says,
     before: board(world, program, steps(program).length), after: board(world, changes.find(([, to]) => done(world, run(world, steps(to))))![1], 99),
     choices: changes.map(([label, to, miss]) => {
       const now = run(world, steps(to));
@@ -159,11 +159,11 @@ const fixes = [
 /** A grid of another shape with two fish. Four of the six ways to the corner pass the middle, the two along the edges do not. */
 const square: World = { cols: 3, rows: 3, start: 1, things: [5, 9] };
 const fixed = (now: Round): Experiment => ({
-  ask: now.found, more: "Di sana kamu menyusun programnya sendiri.", task: "Tekan “Kisi baru”.",
+  ask: now.found, more: "Berikutnya papan petaknya lain, dan kamu menyusun programnya sendiri.", task: "Tekan “Papan baru”.",
   display: now.after, says: "Sampai!",
-  moves: [{ label: "Kisi baru", next: () => build(square, [], program => ({
+  moves: [{ label: "Papan baru", next: () => build(square, [], program => ({
     ask: `Dua ikan terambil. Jejaknya ${trace(run(square, program))}.`,
-    more: "Kisinya lain, aturannya tetap: instruksi dijalankan berurutan dari petak awal. Program lain yang hasilnya sama juga benar.",
+    more: "Papannya lain, aturannya tetap: instruksi dijalankan berurutan dari petak awal. Program lain yang hasilnya sama juga benar.",
     display: board(square, program, program.length), says: "Kenyang!", complete: true,
   })) }],
 });

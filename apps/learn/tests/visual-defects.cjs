@@ -81,6 +81,13 @@ async function main() {
     job(`proyek menunggu ${view}`, () => visit(view, "/#/proyek/frontend", { signedIn: true }, async (page) => ((await page.getByRole("heading", { name: "Lagi diperiksa" }).count()) === 1 ? [] : ["U3 status harus tampil sekali"])));
     job(`atur ulang ${view}`, () => visit(view, "/#/atur-ulang/contoh", {}, async (page) => ((await page.getByRole("heading", { name: "Semua perangkat keluar" }).count()) === 1 ? [] : ["U3 peringatan harus tampil sekali"])));
   }
+  // The menu has five lines once there is something to review. Every line and the heading have to be within reach.
+  const due = STATES.going.map((one) => ({ ...one, at: new Date(Date.now() - 20 * 864e5).toISOString() }));
+  for (const view of [...VIEWS, [740, 360], [1280, 600], [1366, 650], [1536, 730]]) for (const size of ["normal", "big"]) job(`menu lima baris ${view} ${size}`, () => visit(view, "/#/", { journal: due, size }, (page) => page.evaluate(() => {
+    const lines = [...document.querySelectorAll("nav li a")], bar = document.querySelector("header").getBoundingClientRect().bottom, title = document.querySelector("h1").getBoundingClientRect().top;
+    const end = lines.at(-1).getBoundingClientRect().bottom, reach = document.documentElement.scrollHeight;
+    return [...(lines.length === 5 ? [] : [`${lines.length} baris`]), ...(title < bar ? [`judul ${Math.round(bar - title)} px di bawah bar`] : []), ...(end > reach ? [`${lines.at(-1).textContent} terpotong ${Math.round(end - reach)} px`] : [])];
+  })));
   job("pilihan sendiri", () => visit([1395, 700], "/#/skill", { signedIn: true, late: STATES.exam, tap: "Layanan web" }, async (page) => {
     // Someone who already chose keeps that choice when their progress arrives.
     await page.waitForFunction(() => localStorage.getItem("rpn.learn.journal.v1")?.includes("alamat"));

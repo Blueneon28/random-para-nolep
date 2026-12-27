@@ -10,7 +10,7 @@ const exact = ["Tinggi yang tercatat selalu tepat.", "Tingginya dibulatkan ke ti
 const WHISTLE = [2, 4, 6, 6, 5, 3, 1, 1, 2, 4, 6, 7, 6, 4, 2, 1, 2];
 function whistle(now: [per: number, bits: number, long: number], says: string, own: Pick<Variant, "choices" | "found" | "why" | "reasons">, row: number): Variant {
   const [per, bits, long] = now;
-  return { ask: "Peluit wasit yang sama direkam dua kali. Rekaman pertama 8 sampel per detik, 4 bit per sampel, 1 detik.", more: "Lihat rekaman kedua.", task: "Apa yang diganti?", says,
+  return { ask: "Peluit wasit yang sama direkam dua kali. Rekaman pertama 8 sampel per detik, 4 bit per sampel, 1 detik.", task: "Apa yang diganti di rekaman kedua?", says,
     before: plot(long > 1 ? [...WHISTLE, ...WHISTLE.slice(1)] : WHISTLE, { per: per*long, bits, played: true, legend: ["Rekaman kedua", `${long} detik`] }),
     after: sheet([["Sampel per detik", `8, lalu ${per}`], ["Bit per sampel", `4, lalu ${bits}`], ["Lama", `1, lalu ${long} detik`]], [row], ["Rekaman 1 dan 2"]), ...own };
 }
@@ -30,15 +30,15 @@ export const audioCases: Cases = [
     variants: [
       whistle([4, 4, 1], "Yang kedua lebih kasar.", {
         choices: [right("Sampel per detik"), wrong("Bit per sampel", "Tinggi titiknya masih tepat. Titiknya yang berkurang.", mixed), wrong("Lama rekaman", "Lamanya tetap 1 detik.", longer)],
-        found: "Dalam 1 detik cuma ada 4 titik, dulu 8.", why: "Apa buktinya?",
+        found: "Dalam 1 detik cuma ada 4 titik, dulu 8.", why: "Dari mana kamu tahu sampelnya berkurang?",
         reasons: [wrong("Titiknya meleset", "Titiknya masih menempel di gelombang asli.", mixed), wrong("Peluitnya lebih pelan", "Peluitnya sama.", loud), right("Titiknya tinggal 4")] }, 0),
       whistle([8, 1, 1], "Bentuknya aneh.", {
         choices: [wrong("Sampel per detik", "Titiknya masih 8 dalam 1 detik.", mixed), right("Bit per sampel"), wrong("Lama rekaman", "Lamanya tetap 1 detik.", longer)],
-        found: "Titiknya tetap 8, tapi tingginya cuma 0 atau 7.", why: "Apa buktinya?",
+        found: "Titiknya tetap 8, tapi tingginya cuma 0 atau 7.", why: "Dari mana kamu tahu bitnya berkurang?",
         reasons: [right("Cuma ada 2 tingkat"), wrong("Titiknya berkurang", "Titiknya tetap 8.", mixed), wrong("Peluitnya lebih keras", "Peluitnya sama.", loud)] }, 1),
       whistle([8, 4, 2], "Lebih panjang?", {
         choices: [wrong("Sampel per detik", "16 titik itu untuk 2 detik. Tiap detiknya tetap 8.", longer), wrong("Bit per sampel", "Tinggi titiknya masih tepat.", mixed), right("Lama rekaman")],
-        found: "Ada 16 titik untuk 2 detik, jadi tiap detik tetap 8.", why: "Kenapa bukan sampel per detiknya?",
+        found: "Ada 16 titik untuk 2 detik, jadi tiap detik tetap 8.", why: "Kenapa bukan sampel per detiknya yang diganti?",
         reasons: [wrong("16 lebih banyak dari 8", "Bandingkan untuk satu detik yang sama.", longer), right("16 dibagi 2 detik = 8"), wrong("Peluitnya dua kali", "Yang kedua memang lebih lama direkam.", loud)] }, 2),
     ],
   },
@@ -48,15 +48,15 @@ export const audioCases: Cases = [
     variants: [
       clock(3, 6, 4, "Tik!", {
         choices: [right("Tidak tercatat"), wrong("Tercatat tepat", "Tidak ada titik di puncaknya.", between), wrong("Tercatat, tapi bergeser", "Semua titiknya di 0. Detaknya sama sekali tidak ada.", exact)],
-        found: "Keempat sampelnya 0. Detaknya tidak ada di rekaman.", why: "Kenapa hilang?",
+        found: "Keempat sampelnya 0. Detaknya tidak ada di rekaman.", why: "Kenapa detaknya hilang?",
         reasons: [wrong("Detaknya terlalu pelan", "Tingginya 6, cukup tinggi.", loud), right("Jatuh di antara sampel"), wrong("Bitnya kurang", "Bit mengatur tingginya. Di sini titiknya yang tidak ada.", mixed)] }),
       clock(4, 6, 4, "Tik lagi!", {
         choices: [wrong("Tidak tercatat", "Sampel ke-3 tepat di puncaknya.", between), right("Tercatat tepat"), wrong("Tercatat, tapi bergeser", "Tinggi 6 tersedia, jadi tidak dibulatkan.", exact)],
-        found: "Sampel ke-3 mencatat 6, sama dengan aslinya.", why: "Kenapa bisa tepat?",
+        found: "Sampel ke-3 mencatat 6, sama dengan aslinya.", why: "Kenapa tingginya tercatat tepat?",
         reasons: [right("Sampel jatuh di puncak"), wrong("Detak selalu tercatat", "Kalau detaknya sedikit lebih awal, ia terlewat.", between), wrong("Jamnya lebih keras", "Tingginya sama dengan detak tadi.", loud)] }),
       clock(4, 4, 2, "Yang ini?", {
         choices: [wrong("Tidak tercatat", "Sampel ke-3 tepat di puncaknya.", between), wrong("Tercatat tepat", "Tingkat 4 tidak ada, jadi harus dibulatkan.", exact), right("Tercatat, tapi bergeser")],
-        found: "Tinggi 4 dicatat jadi 5, tingkat yang paling dekat.", why: "Kenapa bergeser?",
+        found: "Tinggi 4 dicatat jadi 5, tingkat yang paling dekat.", why: "Kenapa tingginya bergeser?",
         reasons: [wrong("Sampelnya terlambat", "Sampelnya tepat di puncak.", between), wrong("Jamnya berdetak 5", "Tinggi aslinya 4.", loud), right("Tingkat 4 tidak ada")] }),
     ],
   },

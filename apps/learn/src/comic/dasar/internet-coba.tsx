@@ -19,7 +19,7 @@ const three = (rows: [string, string][], look: number[] = [], legend = "Hasil pe
 
 const joining = (): Experiment => ({
   ask: "Elang, Pari, Rusa dan Lebah adalah perusahaan penyedia sambungan. Sebutannya [ISP].", more: "Rumah Dini tersambung ke Elang, rumah Raka ke Lebah.", task: "Sambungkan jaringan mereka.",
-  display: world({ hidden: ["Pari", "Rusa"] }, ["Belum saling tersambung"]), says: "Masih terpisah.",
+  display: world({ apart: true }, ["Belum saling tersambung"]), says: "Masih terpisah.",
   moves: [{ label: "Sambungkan", next: () => ({
     feedback: "seen", mood: "Senang", ask: "Sekarang semuanya tersambung. Gabungan semua jaringan ini yang disebut internet.", more: "Jaringan di rumah Dini juga ikut jadi bagiannya.",
     display: world({ whole: true }, ["Semuanya internet"]), says: "Rumahku juga?", moves: [{ label: "Tebak batasnya", next: () => quiz(borders, "Internet itu gabungan jaringan yang saling tersambung. Tanya: jaringan ini tersambung ke yang lain atau tidak?", borderRight) }],
@@ -73,7 +73,7 @@ const using = (): Experiment => ({
 const kinds = ["Web, lewat internet", "Internet, bukan web", "Tanpa internet"];
 function use(at: 0 | 1 | 2, ask: string, says: string, found: string, no: Round["choices"]): Round {
   const others = [...no];
-  return { ask, task: "Termasuk yang mana?", says, found, before: three([["Lewat internet", "?"], ["Halaman web", "?"]], [], "Kegiatan ini"), after: three([["Lewat internet", at === 2 ? "tidak" : "ya"], ["Halaman web", at ? "tidak" : "ya"]], at === 2 ? [0] : [0, 1], "Kegiatan ini"), choices: kinds.map((label, i) => i === at ? right(label) : others.shift()!) };
+  return { ask, task: "Kegiatan ini termasuk yang mana?", says, found, before: three([["Lewat internet", "?"], ["Halaman web", "?"]], [], "Kegiatan ini"), after: three([["Lewat internet", at === 2 ? "tidak" : "ya"], ["Halaman web", at ? "tidak" : "ya"]], at === 2 ? [0] : [0, 1], "Kegiatan ini"), choices: kinds.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 const uses = [
   use(1, "Dini menelepon Raka di pulau lain lewat aplikasi obrolan.", "Halo, Raka!", "Suaranya lewat internet, tapi tidak ada halaman web.", [wrong(kinds.at(0)!, "Dini tidak membuka halaman web. Ia memakai aplikasi obrolan.", web), wrong(kinds.at(2)!, "Raka di pulau lain, jadi suaranya harus keluar dari HP.", inside)]),
@@ -106,13 +106,13 @@ const seaRight = (now: Round): Experiment => ({ ask: now.found, more: "Dua jalan
   moves: [{ label: "Periksa gangguan", next: () => quiz(faults, "Yang lancar menunjukkan bagian yang masih baik. Cari bagian yang cuma dilewati oleh yang gagal.", faultRight) }] });
 const spots = ["ISP rumah Dini", "Jalan ke luar negeri", "Satu aplikasi"];
 function fault(at: 0 | 1 | 2, [near, far, other]: [string, string, string], says: string, no: Round["choices"]): Round {
-  const others = [...no], rows: [string, string][] = [["Dalam negeri", near], ["Luar negeri", far], ["Tetangga, ISP lain", other]];
-  return { ask: "Beberapa hal gagal di rumah Dini. Ini hasil pemeriksaannya.", task: "Di mana gangguannya?", says, found: `Gangguannya di ${["ISP rumah Dini", "jalan ke luar negeri", "satu aplikasi itu"].at(at)}.`, before: three(rows), after: three(rows, at === 0 ? [0, 2] : at === 1 ? [0, 1] : [1]), choices: spots.map((label, i) => i === at ? right(label) : others.shift()!) };
+  const others = [...no], rows: [string, string][] = [["Dalam negeri", near], ["Luar negeri", far], ["Tetangga", other]];
+  return { ask: "Beberapa hal gagal di rumah Dini. Ini hasil pemeriksaannya, juga di tetangga yang ISP-nya lain.", task: "Di mana letak gangguannya?", says, found: `Gangguannya di ${["ISP rumah Dini", "jalan ke luar negeri", "satu aplikasi itu"].at(at)}.`, before: three(rows), after: three(rows, at === 0 ? [0, 2] : at === 1 ? [0, 1] : [1]), choices: spots.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 const faults = [
-  fault(2, ["lancar", "satu game gagal", "sama"], "Cuma game itu.", [wrong(spots.at(0)!, "Yang lain lancar lewat ISP yang sama.", blame), wrong(spots.at(1)!, "Cuma satu game yang gagal. Yang lain ke luar negeri lancar.", blame)]),
+  fault(2, ["lancar", "satu game gagal", "game itu gagal juga"], "Cuma game itu.", [wrong(spots.at(0)!, "Yang lain lancar lewat ISP yang sama.", blame), wrong(spots.at(1)!, "Cuma satu game yang gagal. Yang lain ke luar negeri lancar.", blame)]),
   fault(0, ["gagal", "gagal", "lancar"], "Tetangga lancar.", [wrong(spots.at(1)!, "Yang di dalam negeri juga gagal, padahal tidak lewat situ.", blame), wrong(spots.at(2)!, "Semuanya gagal, bukan cuma satu aplikasi.", blame)]),
-  fault(1, ["lancar", "gagal", "sama"], "Tante nggak bisa ditelepon.", [wrong(spots.at(0)!, "Yang di dalam negeri lancar lewat ISP yang sama.", blame), wrong(spots.at(2)!, "Semua yang ke luar negeri gagal, bukan cuma satu aplikasi.", blame)]),
+  fault(1, ["lancar", "gagal", "luar negeri gagal"], "Tante nggak bisa ditelepon.", [wrong(spots.at(0)!, "Yang di dalam negeri lancar lewat ISP yang sama.", blame), wrong(spots.at(2)!, "Semua yang ke luar negeri gagal, bukan cuma satu aplikasi.", blame)]),
 ];
 const faultRight = (now: Round): Experiment => ({ ask: now.found, more: "Internet terdiri dari banyak bagian. Gangguan di satu bagian belum tentu terasa di bagian lain.", display: now.after, says: "Ketahuan letaknya!", complete: true });
 

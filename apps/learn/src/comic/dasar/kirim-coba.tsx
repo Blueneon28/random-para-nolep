@@ -31,7 +31,7 @@ const naming = (): Experiment => ({
 const arrows = ["Naik, POST", "Turun, GET", "Tanpa request"];
 function flow(at: 0 | 1 | 2, ask: string, says: string, found: string, no: Round["choices"]): Round {
   const others = [...no], rows = (up: string, down: string): [string, string][] => [["Dari HP ke server", up], ["Dari server ke HP", down]];
-  return { ask, task: "Ke mana isinya bergerak?", says, found, before: sheet(rows("?", "?"), [], ["Isi yang lewat"]), after: sheet(rows(at === 0 ? "ada isi" : "tidak", at === 1 ? "ada isi" : "tidak"), at === 2 ? [0, 1] : Array.of(at), ["Isi yang lewat"]),
+  return { ask, task: "Ke mana datanya bergerak?", says, found, before: sheet(rows("?", "?"), [], ["Isi yang lewat"]), after: sheet(rows(at === 0 ? "ada isi" : "tidak", at === 1 ? "ada isi" : "tidak"), at === 2 ? [0, 1] : Array.of(at), ["Isi yang lewat"]),
     choices: arrows.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 const ways = [
@@ -84,7 +84,7 @@ const uphill = (): Experiment => ({
 });
 function time(up: boolean, now: Line, ask: string, says: string, choices: Choice[]): Round {
   const [size, rise, fall] = now, by = up ? rise : fall;
-  return { ask, task: "Berapa detik?", says, choices, before: line(now, "?"), after: line(now, `${size/by} detik`, [up ? 1 : 2, 3]), found: `${up ? "Naik" : "Turun"}: ${count(size)} : ${count(by)} = ${size/by} detik.` };
+  return { ask, task: "Paling cepat berapa detik?", says, choices, before: line(now, "?"), after: line(now, `${size/by} detik`, [up ? 1 : 2, 3]), found: `${up ? "Naik" : "Turun"}: ${count(size)} : ${count(by)} = ${size/by} detik.` };
 }
 const times = [
   time(true, [1200, 200, 600], "Dini mengirim foto kedua ke situs.", "Fotonya lebih besar.", [wrong("2 detik", "Itu memakai angka turun. Mengirim memakai arah naik.", same), right("6 detik"), wrong("1.000 detik", "1.200 dikurangi 200 bukan lamanya. Ukurannya dibagi.", minus)]),

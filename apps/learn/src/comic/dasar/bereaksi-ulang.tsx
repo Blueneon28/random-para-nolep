@@ -10,20 +10,21 @@ const form = ["Tombol yang menunggu isian berarti rusak.", "Program boleh menaha
 const kinds = ["Programnya belum datang", "Isiannya belum lengkap", "Internetnya terputus"];
 function parcel(at: 0 | 1 | 2, seen: string, now: [string, string, string], says: string, found: string, no: Choice[], reasons: Choice[]): Variant {
   const others = [...no], table = (look: number[] = []) => sheet([["Program", now[0]], ["Isian", now[1]], ["Internet", now[2]]], look, ["Halaman kirim barang"]);
-  return { ask: `Paman mau memesan kurir lewat halaman web. Ia menekan Pesan. ${seen}`, task: "Apa sebabnya?", says, found, why: "Apa petunjuknya?", reasons, before: table(), after: table([at]), choices: kinds.map((label, i) => i === at ? right(label) : others.shift()!) };
+  return { ask: `Paman mau memesan kurir lewat halaman web. Ia menekan Pesan. ${seen}`, task: "Kenapa pesanannya tidak terkirim?", says, found, reasons, before: table(), after: table([at]), choices: kinds.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 
 const ways = ["Tetap jalan", "Tidak bisa", "Berubah di layar saja"];
 /** The page stays open and the internet is gone. What a button needs decides how far it gets. */
 function map(at: 0 | 1 | 2, ask: string, rows: [string, string], says: string, found: string, no: Choice[], reasons: Choice[]): Variant {
   const others = [...no], table = (told: boolean) => sheet([["Di layar", told ? rows[0] : "?"], ["Di server", told ? rows[1] : "?"]], told ? [at === 0 ? 0 : 1] : [], ["Peta desa, internet mati"]);
-  return { ask: `Halaman peta desa sudah terbuka di HP Kakak, lalu internetnya mati. ${ask}`, task: "Apa yang terjadi?", says, found, why: "Apa yang menentukan?", reasons, before: table(false), after: table(true), choices: ways.map((label, i) => i === at ? right(label) : others.shift()!) };
+  return { ask: `Halaman peta desa sudah terbuka di HP Kakak, lalu internetnya mati. ${ask}`, task: "Apa yang terjadi?", says, found, reasons, before: table(false), after: table(true), choices: ways.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 
 export const bereaksiCases: Cases = [
   {
     hint: "Baca dari atas: program, isian, internet. Kalau muncul pesan di layar, programnya sudah jalan.",
     same: { ask: "Formulir lomba dan formulir kurir sama-sama digerakkan program di halaman.", more: "[Browser] menjalankan programnya. Tanpa program, tombolnya cuma gambar.", lesson: ["Lomba", "baca dari", "atas"], today: ["Pesan kurir", "baca dari", "atas"] },
+    whys: ["Dari mana kamu tahu isiannya belum lengkap?", "Dari mana kamu tahu internetnya terputus?", "Dari mana kamu tahu programnya belum datang?"],
     variants: [
       parcel(1, "Kolom alamat jadi merah.", ["sudah jalan", "alamat kosong", "tersambung"], "Yang merah itu apa?", "Alamatnya kosong, jadi programnya menolak mengirim.", [wrong(kinds[0]!, "Yang memerahkan kolomnya programnya. Jadi ia sudah jalan.", picture), wrong(kinds[2]!, "Internetnya tersambung.", same)],
         [wrong("Tombolnya tampil", "Tombol tampil di ketiga keadaan.", picture), right("Kolom alamatnya merah"), wrong("Paman menekan pelan", "Pelan atau keras, tekanannya sama.", same)]),
@@ -36,6 +37,7 @@ export const bereaksiCases: Cases = [
   {
     hint: "Tanya: hasilnya cuma untuk layar ini, atau harus sampai ke server? Dan apakah layarnya berubah lebih dulu?",
     same: { ask: "Album Moci dan peta desa diuji dengan cara yang sama.", more: "Tanpa internet, yang tetap jalan berarti selesai di HP. Yang gagal perlu mengirim [request].", lesson: ["Album Moci", "internet", "dimatikan"], today: ["Peta desa", "internet", "mati"] },
+    whys: ["Kenapa tetap jalan tanpa internet?", "Kenapa tidak bisa tanpa internet?", "Kenapa cuma berubah di layar Kakak?"],
     variants: [
       map(0, "Ia menekan Sembunyikan nama jalan.", ["namanya hilang", "tidak perlu"], "Biar rapi.", "Nama jalannya sudah ada di HP, jadi bisa disembunyikan.", [wrong(ways[1]!, "Tidak ada yang perlu diminta dari server.", server), wrong(ways[2]!, "Memang cuma di layar, dan itu sudah selesai. Server tidak perlu tahu.", server)],
         [wrong("Tombolnya besar", "Ukuran tombol tidak menentukan.", same), right("Petanya sudah di HP"), wrong("Kakak pernah ke sana", "Pernah atau belum, tombolnya sama.", same)]),

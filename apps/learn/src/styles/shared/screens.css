@@ -62,6 +62,6 @@
   .gate .side { display:none; }
 }
 @media (max-width:479px) {
-  .home .top:has(.me,[href="#/catatan"]) .brand span { display:none; }
+  :is(.home,[data-page]) .top:has(.me,[href="#/catatan"]) .brand span { display:none; }
   .home .me span { max-width:12rem; }
 }

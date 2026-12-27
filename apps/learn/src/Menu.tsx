@@ -70,6 +70,11 @@ export function Menu() {
       ? <><h2>Kukira, ternyata</h2><p className={css.guessed}><b>Kukira</b> {wrong[0]!.thought}</p><p className={css.guessed}><b>Ternyata</b> {wrong[0]!.truth}</p></>
       : <><h2>Kukira, ternyata</h2><p>Belum ada tebakan yang meleset. Simpan progres ke file juga dari sini.</p></>,
   });
+  items.push({
+    id: "library", word: "Library", href: "#/library", mark: "06", pose: "tanya",
+    tape: { front: "Perpustakaan Moci", back: "Pilih bacaanmu", label: "BUKU" },
+    detail: <><h2>Perpustakaan Moci</h2><p>Buka buku pengetahuan, komik, atau novel.</p></>,
+  });
   // Put off for today: still there, but last and without a count.
   if (review && quiet) items.push(review);
 

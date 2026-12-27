@@ -1,0 +1,8 @@
+.panel canvas,.city,.video iframe {
+  display:block; width:100%; height:auto; margin:12px 0;
+  border:2px solid var(--library-letters);
+}
+.panel canvas { image-rendering:pixelated; max-width:max(270px,calc(75dvh - 155px)); margin:0 auto; }
+.panel canvas[hidden] { display:none; }
+.video { padding-top:14px; border-top:1px solid var(--library-rule); }
+.video iframe { aspect-ratio:16/9; min-height:200px; }

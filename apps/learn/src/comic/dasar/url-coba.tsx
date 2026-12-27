@@ -39,7 +39,7 @@ const read = (): Experiment => ({
 const kinds = ["Cara membuka", "Nama situs", "Letak halaman"];
 function name(at: 0 | 1 | 2, lines: Part[][], says: string, found: string, no: Round["choices"]): Round {
   const rest = [...no], look = lines.flat()[at]!.text;
-  return { ask: "Ini alamat lain, tanpa nama bagiannya.", task: "Bagian yang kuning namanya apa?", says, found, before: address(lines, legend("Bibi"), { look, named: false }), after: address(lines, legend("Bibi"), { look }), choices: kinds.map((label, i) => i === at ? right(label) : rest.shift()!) };
+  return { ask: "Ini alamat lain, tanpa nama bagiannya.", task: "Bagian yang ditandai namanya apa?", says, found, before: address(lines, legend("Bibi"), { look, named: false }), after: address(lines, legend("Bibi"), { look }), choices: kinds.map((label, i) => i === at ? right(label) : rest.shift()!) };
 }
 const names = [
   name(2, full("kebun-bibi.contoh", "/bunga/mawar"), "Bunga mawar!", "/bunga/mawar menunjukkan halamannya.",

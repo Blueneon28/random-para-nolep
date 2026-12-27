@@ -18,7 +18,7 @@ function sign(row: 0 | 1 | 2, inside: string, says: string, no: Variant["choices
 const OFFICE = three("Kantor Ayah", "Rumah Dini", ["V", "W", "X", "Y", "Z"]), middle = ["W", "X", "Y"];
 function drive(at: 0 | 1 | 2, cut: [string, string][], says: string, reasons: Variant["reasons"]): Variant {
   const via = middle.at(at)!;
-  return { ask: "Ayah mengirim pesan dari kantor ke rumah Dini. Tanda silang berarti kabelnya putus.", task: "Dari router V, lewat mana paketnya bisa sampai?", says, found: `Paketnya sampai lewat ${via}.`, why: "Kenapa bukan jalan yang lain?", reasons,
+  return { ask: "Ayah mengirim pesan dari kantor ke rumah Dini. Tanda silang berarti kabelnya putus.", task: "Dari router V, lewat mana paketnya bisa sampai?", says, found: `Paketnya sampai lewat ${via}.`, reasons,
     before: map(OFFICE, { trail: ["Kantor Ayah", "V"], cut }, ["Paket ada di V"]), after: map(OFFICE, { trail: ["Kantor Ayah", "V", via, "Z", "Rumah Dini"], cut }, ["Jalan paketnya"]),
     choices: middle.map((name, i) => i === at ? right(`Lewat ${name}`) : wrong(`Lewat ${name}`, cut.some(pair => pair[0] === "V" && pair[1] === name) ? `Kabel dari V ke ${name} sudah putus.` : `V ke ${name} tersambung, tapi kabel ${name} ke Z putus.`, ahead)) };
 }
@@ -39,6 +39,7 @@ export const routerCases: Cases = [
   {
     hint: "Ikuti tiap jalan dari V sampai Z. Satu tanda silang saja sudah membuat jalan itu tidak bisa dipakai.",
     same: { ask: "Kampus Kakak dan kantor Ayah sama-sama punya tiga jalan.", more: "Selama satu jalan utuh, router bisa memilihnya tanpa mengganti alamat tujuan.", lesson: ["Dari kampus", "cari jalan", "yang utuh"], today: ["Dari kantor", "cari jalan", "yang utuh"] },
+    whys: ["Kenapa tidak lewat W atau X?", "Kenapa tidak lewat X atau Y?", "Kenapa tidak lewat W atau Y?"],
     variants: [
       drive(2, [["W", "Z"], ["V", "X"]], "Atas dulu, coba.", [wrong("Jalan atas lebih jauh", "Bukan soal jauh. Kabel W ke Z putus.", ahead), wrong("Router W mati", "Router W masih tersambung ke V. Yang putus kabelnya ke Z.", never), right("Ada kabel yang putus")]),
       drive(0, [["X", "Z"], ["Y", "Z"]], "Tengah kelihatannya bisa.", [right("Keduanya putus sebelum Z"), wrong("Paket harus lewat atas", "Tidak ada aturan begitu. Hari ini cuma itu yang utuh.", target), wrong("Ayah memilih W", "Yang memilih router V, bukan Ayah.", whole)]),

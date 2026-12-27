@@ -19,8 +19,14 @@ const tree = (only) => ["pohon.cjs", "--only", only];
 const poster = (only) => ["poster.cjs", "--only", only];
 const LAYOUT = ["responsive/run.cjs", "--screens", "menu,lesson,tree", "--viewports", "360x740", "--no-screenshots", "--skip-cls", "--skip-textures"];
 const ACCESS = ["accessibility/run.cjs", "--viewports", "360x740", "--screen", "#/,#/penjawab,#/skill"];
+/** The first press already writes the lesson down as finished, as if the last panel no longer mattered. */
+const early = `<script>addEventListener('click',()=>{const k='rpn.learn.journal.v1',all=JSON.parse(localStorage.getItem(k)||'[]');if(!all.some(e=>e.id==='terlalu-cepat')){all.push({id:'terlalu-cepat',v:1,at:new Date().toISOString(),lesson:'nurut',scene:'akhir',kind:'passed'});localStorage.setItem(k,JSON.stringify(all))}},true)</script>`;
+const COMIC = ["komik.cjs", "--only", "nurut"];
 /** [what is broken, what goes into the page, tool, what its output must mention or "" for a clean pass] */
 const CASES = [
+  ["nothing, comic", "", COMIC, ""],
+  ["a comic that counts as finished before its last panel", early, COMIC, /fail +nurut/],
+  ["a comic whose buttons cannot be pressed", "<style>[data-comic] button{pointer-events:none!important}</style>", COMIC, /fail +nurut/],
   ["nothing, layout", "", LAYOUT, ""],
   ["nothing, access", "", ACCESS, ""],
   ["a layered heading sized by the screen", "", ["responsive/run.cjs", "--screens", "notes", "--viewports", "landscape-short", "--no-screenshots", "--skip-cls", "--skip-textures"], ""],

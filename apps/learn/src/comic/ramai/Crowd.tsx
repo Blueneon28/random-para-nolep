@@ -1,6 +1,7 @@
 import { type RefObject, useLayoutEffect, useRef } from "react";
 import { palette, watchPalette } from "../../lib/palette";
 import { isCalm, useSettings } from "../../lib/settings";
+import { sharpness } from "../draw";
 
 /** In this game one guard answers ten requests a second. */
 export const PACE = 10;
@@ -25,7 +26,7 @@ export function Crowd({people,guards,phase,clock,onDone}:{people:number;guards:n
     const wait=waitOf(people,guards), length=Math.min(5200,900+wait*45);
     let served=phase==="done"?people:0, frame=0, before=0, spent=0;
     const draw=()=>{
-      const sharp=Math.min(devicePixelRatio,2), w=canvas.clientWidth, h=canvas.clientHeight;
+      const sharp=sharpness(canvas), w=canvas.clientWidth, h=canvas.clientHeight;
       if(!w || !h) return;
       const [wide,high]=[Math.round(w*sharp),Math.round(h*sharp)];
       if(canvas.width!==wide || canvas.height!==high) { canvas.width=wide; canvas.height=high; }
@@ -49,9 +50,11 @@ export function Crowd({people,guards,phase,clock,onDone}:{people:number;guards:n
     };
     const observer=new ResizeObserver(draw);
     observer.observe(canvas);
+    // A larger zoom leaves the size that is observed as it was.
+    addEventListener("resize",draw);
     draw();
     // Outside React, so a new theme does not send everyone back to the start of the line.
-    const unwatch=watchPalette(draw), leave=()=>{ observer.disconnect(); unwatch(); };
+    const unwatch=watchPalette(draw), leave=()=>{ observer.disconnect(); removeEventListener("resize",draw); unwatch(); };
     if(phase!=="running") return leave;
     const finish=()=>{ cancelAnimationFrame(frame); frame=0; served=people; draw(); done.current(); };
     if(isCalm()) { finish(); return leave; }

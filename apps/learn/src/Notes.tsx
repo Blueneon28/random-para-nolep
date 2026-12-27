@@ -47,22 +47,23 @@ export function Notes() {
       {groups.length ? <>
         <p className={css.lead}>Tebakanmu yang meleset. Ini bagian paling berguna buat dibaca lagi.</p>
         {groups.some((group) => group.nol) && <p className={css.lead}>Tebakan yang sama persis dijadikan satu. Yang berulang dan belum beres ada di atas. Yang cuma sekali bisa jadi salah tekan.</p>}
-        {groups.map((group) => (
-          <Block key={group.id} id={`n-${group.id}`} title={group.name} aside={group.name !== "Materi lama" && <NavLink href={`#/${group.id}`}>Main lagi<span className="sr"> {group.name}</span></NavLink>}>
-            {group.nol && <p className={css.about}>{group.nol.code}. {group.nol.about}{resumeAt(group.nol) > 0 && ` Kamu berhenti di bagian ${group.nol.stages?.[resumeAt(group.nol)]}.`}</p>}
-            <ul className={css.guesses}>{group.guesses.map((one) => (
-              <li key={JSON.stringify([one.trace?.scene, one.thought, one.truth])}>
-                <p><b>Kukira</b>{one.thought}{one.times > 1 && <small>{one.times} kali</small>}</p>
-                {one.truth && <p><b>Ternyata</b>{one.truth}</p>}
-                {one.trace && <Facts times={one.times} trace={one.trace} />}
-              </li>
-            ))}</ul>
-          </Block>
-        ))}
       </> : <Empty pose="tanya">
         <p>Belum ada tebakan yang meleset. Kalau nanti ada, isinya muncul di sini. Nggak usah takut salah tebak.</p>
           {next && <NavLink variant="primary" href={`#/${next.id}`}>{all.length ? "Lanjut main" : "Mulai main"}</NavLink>}
       </Empty>}
+      <p className={css.lead}>Lupa arti istilah? <NavLink href="#/kamus">Buka kamus</NavLink></p>
+      {groups.map((group) => (
+        <Block key={group.id} id={`n-${group.id}`} title={group.name} aside={group.name !== "Materi lama" && <NavLink href={`#/${group.id}`}>Main lagi<span className="sr"> {group.name}</span></NavLink>}>
+          {group.nol && <p className={css.about}>{group.nol.code}. {group.nol.about}{resumeAt(group.nol) > 0 && ` Kamu berhenti di bagian ${group.nol.stages?.[resumeAt(group.nol)]}.`}</p>}
+          <ul className={css.guesses}>{group.guesses.map((one) => (
+            <li key={JSON.stringify([one.trace?.scene, one.thought, one.truth])}>
+              <p><b>Kukira</b>{one.thought}{one.times > 1 && <small>{one.times} kali</small>}</p>
+              {one.truth && <p><b>Ternyata</b>{one.truth}</p>}
+              {one.trace && <Facts times={one.times} trace={one.trace} />}
+            </li>
+          ))}</ul>
+        </Block>
+      ))}
       <section className={css.file} aria-labelledby="pindah">
         <h2 id="pindah">Pindah perangkat</h2>
         <p>{user ? "Progresmu ikut akun, jadi cukup masuk di perangkat lain. File ini cadangan tambahan." : "Progres cuma ada di browser ini. Simpan sebagai file kalau mau dibawa."}</p>

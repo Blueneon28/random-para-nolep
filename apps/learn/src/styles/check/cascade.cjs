@@ -2,15 +2,15 @@
  * Proves that a change to the CSS leaves every element with the same winning declarations, at every screen size a
  * media query can tell apart, with and without hover, focus and press. Nothing is drawn, so one build is recorded
  * once and what is not measured here is layout itself: wrapping, overflow and the size a container ends up with.
- *   node src/styles/check/cascade.cjs record --url http://127.0.0.1:4701 --out <file> [--only menu,isi-1] [--pages 3]
+ *   node src/styles/check/cascade.cjs record --url http://127.0.0.1:4701 --out <file> [--only menu,isi-1] [--pages 3] [--registry <index.ts of that build>]
  *   node src/styles/check/cascade.cjs compare <file> <file> [--show 60] [--out <list.txt>]
- *   node src/styles/check/cascade.cjs check --url <new build> --base <file> [--base-url <old build>] [--groups menu,lesson:isi] [--save <file>]
+ *   node src/styles/check/cascade.cjs check --url <new build> --base <file> [--base-url <old build>] [--base-registry <its index.ts>] [--groups menu,lesson:isi] [--save <file>]
  * `check` records the old build only when its file is missing, and ends with 2 when something differs.
  */
 const fs = require("node:fs"), path = require("node:path"), zlib = require("node:zlib");
 const { safeUrl, loadPlaywright, chromiumPath } = require("../../../tests/browser.cjs");
 const { compare } = require("./winners.cjs");
-const { SHOWN, open, rest, settle, pick } = require("./states.cjs");
+const { SHOWN, open, rest, settle, pick, statesFor } = require("./states.cjs");
 
 /** The DOM can differ between a wide and a narrow window, and with each preference. Sizes in between are worked out. */
 const WINDOWS = [
@@ -160,8 +160,9 @@ function inPage() {
 const look = (page, [texture, motion, size]) => page.evaluate((values) => Object.assign(document.documentElement.dataset, values), { texture, motion, size });
 
 /** Plays every state on one build and writes down which rules fit which element. A state that fails is tried once more. */
-async function record({ url, out, only, groups, pages = 3, quiet = false }) {
-  const states = pick({ only, groups }), tables = {}, views = [], started = Date.now();
+async function record({ url, out, only, groups, pages = 3, quiet = false, registry }) {
+  // A build is asked for the lessons it has. Without its list, for those of this checkout.
+  const states = (registry == null ? pick : statesFor(registry).pick)({ only, groups }), tables = {}, views = [], started = Date.now();
   const browser = await loadPlaywright().chromium.launch({ executablePath: chromiumPath(), args: ["--disable-gpu", "--num-raster-threads=1"] });
   const play = async (state) => {
     const seen = [], still = [];
@@ -285,7 +286,7 @@ async function main() {
   const [task, ...args] = process.argv.slice(2), has = (name) => args.includes(name), option = (name, otherwise) => (has(name) ? args[args.indexOf(name) + 1] : otherwise), list = (name) => (has(name) ? option(name).split(",") : undefined);
   const common = { only: list("--only"), groups: list("--groups"), pages: Number(option("--pages", 3)) }, shown = { show: Number(option("--show", 40)), out: option("--list", task === "compare" ? option("--out") : undefined) };
   if (task === "record") {
-    const made = await record({ ...common, url: safeUrl(option("--url")), out: option("--out") });
+    const made = await record({ ...common, url: safeUrl(option("--url")), out: option("--out"), registry: has("--registry") ? fs.readFileSync(option("--registry"), "utf8") : undefined });
     console.log(`${made.views.length} tampilan dari ${made.states} layar direkam ke ${option("--out")}`);
     made.problems.forEach((one) => console.log(`GAGAL ${one}`));
     if (made.idle.length) console.log(`${made.idle.length} langkah nggak mengubah apa pun: ${made.idle.join("; ")}`);
@@ -293,18 +294,18 @@ async function main() {
   }
   if (task === "compare") return report(load(args[0]), load(args[1]), shown);
   if (task === "check") {
-    const base = option("--base");
+    const base = option("--base"), registry = has("--base-registry") ? fs.readFileSync(option("--base-registry"), "utf8") : undefined;
     // The old build is recorded whole, so the next check of any part of it finds the file ready.
     if (!fs.existsSync(base)) {
       if (!has("--base-url")) throw new Error(`${base} belum ada, dan tanpa --base-url build lama nggak bisa direkam`);
-      const made = await record({ pages: common.pages, url: safeUrl(option("--base-url")), out: `${base}.${process.pid}`, quiet: true });
+      const made = await record({ pages: common.pages, url: safeUrl(option("--base-url")), out: `${base}.${process.pid}`, quiet: true, registry });
       fs.renameSync(`${base}.${process.pid}`, base);
       console.log(`  Build lama direkam: ${made.views.length} tampilan dari ${made.states} layar`);
     }
     let before = load(base);
     // Screens that would not open last time are tried again, so a hiccup is not handed on to every worktree.
     if (before.failed.length && has("--base-url")) {
-      const again = await record({ pages: common.pages, url: safeUrl(option("--base-url")), only: before.failed.map((id) => `${id}=`), quiet: true }), tried = new Set(before.failed);
+      const again = await record({ pages: common.pages, url: safeUrl(option("--base-url")), only: before.failed.map((id) => `${id}=`), quiet: true, registry }), tried = new Set(before.failed);
       before = { ...before, tables: { ...before.tables, ...again.tables }, views: [...before.views.filter((view) => !tried.has(view.id.split(" / ")[0])), ...again.views], problems: again.problems, failed: again.failed };
       fs.writeFileSync(`${base}.${process.pid}`, zlib.gzipSync(JSON.stringify(before))); fs.renameSync(`${base}.${process.pid}`, base);
     }
@@ -313,6 +314,9 @@ async function main() {
     // A screen the old build cannot open has nothing to be held against. That is said, and is no fault of the new build.
     const gone = new Set(before.failed);
     if (gone.size) console.log(`  Nggak bisa dibuka di build lama, jadi nggak dibandingkan: ${[...gone].join(", ")}`);
+    // A screen the old build never had, such as a lesson added since, has nothing to be held against either.
+    const had = new Set(before.views.map((view) => view.id.split(" / ")[0])), added = [...new Set(after.views.map((view) => view.id.split(" / ")[0]))].filter((id) => !had.has(id) && !gone.has(id));
+    if (added.length) console.log(`  Belum ada di build lama, jadi nggak dibandingkan: ${added.length} layar (${added.slice(0, 6).join(", ")}${added.length > 6 ? `, dan ${added.length - 6} lagi` : ""})`);
     return report({ ...before, problems: [] }, { ...after, problems: after.problems.filter((one) => !gone.has(one.split(": ")[0])), views: after.views.filter((view) => !gone.has(view.id.split(" / ")[0])) }, { ...shown, part: true });
   }
   console.error("record, compare atau check");

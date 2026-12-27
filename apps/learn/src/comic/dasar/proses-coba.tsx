@@ -42,7 +42,7 @@ const inside = (): Experiment => ({
 });
 function idle(whose: string, at: 0 | 1 | 2, screen: string | null, says: string): Round {
   const state: Phone = { screen, run: apps.filter((_, i) => i !== at), files: apps };
-  return { ask: `HP ${whose} menyimpan file tiga aplikasi.`, task: "Aplikasi mana yang tidak punya proses?", says, before: phone(state, [], whose), after: phone(state, ["run"], whose), found: `${apps.at(at)} tidak ada di RAM, jadi tidak punya proses.`,
+  return { ask: `HP ${whose} menyimpan file tiga aplikasi. Proses yang berjalan ada di baris RAM.`, task: "Aplikasi mana yang tidak punya proses?", says, before: phone(state, [], whose), after: phone(state, ["run"], whose), found: `${apps.at(at)} tidak ada di RAM, jadi tidak punya proses.`,
     choices: apps.map((app, i) => i === at ? right(app) : wrong(app, app === screen ? `${app} tampil di layar, dan prosesnya ada di RAM.` : `${app} memang tidak tampil di layar, tapi prosesnya ada di RAM.`, app === screen ? stored : seen)) };
 }
 const idles = [idle("Raka", 2, "Piano", "Ini HP Raka."), idle("Ibu", 0, "Kamera", "Kalau HP Ibu?"), idle("Kakek", 1, null, "HP Kakek juga.")];
@@ -52,7 +52,7 @@ const idleRight = (now: Round): Experiment => ({ ask: now.found, more: "File-nya
 
 const only = (state: Partial<Phone>): Phone => ({ screen: null, run: [], files: ["Lagu"], ...state });
 const three = (): Experiment => ({
-  ask: "Di latihan RAM, menutup aplikasi langsung mengosongkan ruangnya.", more: "Di HP sungguhan, itu dua tindakan.", task: "Pertama, tutup tampilan Lagu.",
+  ask: "Di latihan RAM dulu, menutup aplikasi langsung mengosongkan ruangnya.", more: "Di HP sungguhan, menutup dan menghentikan itu dua tindakan.", task: "Pertama, tutup tampilan Lagu.",
   display: phone(only({ screen: "Lagu", run: ["Lagu"] })), says: "Dua tindakan?",
   moves: [{ label: "Tutup tampilan", next: () => ({
     feedback: "seen", ask: "Layar kembali ke layar utama. Proses Lagu masih di RAM, jadi lagunya tetap bunyi.", more: "Yang berubah cuma baris Layar.", task: "Sekarang hentikan prosesnya.",
@@ -103,7 +103,7 @@ const goals = [
   goal(2, "Penyimpanan hampir penuh. Piano tidak dipakai lagi, dan prosesnya sudah berhenti.", "Butuh ruang.", { screen: null, run: [], files: both }, { screen: null, run: [], files: ["Lagu"] }, ["files"], "Piano dicopot. Ruang yang dipakai file-nya jadi kosong.",
     [wrong(acts[0]!, "Piano memang tidak tampil, dan file-nya tetap memakai ruang.", gone), wrong(acts[1]!, "Prosesnya sudah berhenti. Yang memakai penyimpanan adalah file-nya.", gone)]),
 ];
-const goalRight = (now: Round): Experiment => ({ ask: now.found, task: "Tentukan dulu baris mana yang perlu berubah: Layar, RAM atau File.", display: now.after, says: "Pas!", complete: true });
+const goalRight = (now: Round): Experiment => ({ ask: now.found, more: "Cara memilihnya: tentukan dulu baris mana yang perlu berubah, yaitu Layar, RAM atau File.", display: now.after, says: "Pas!", complete: true });
 
 /* 4. A new case: the phone itself stops something, and nobody can promise when. */
 
@@ -132,7 +132,7 @@ const faultRight = (now: Round): Experiment => ({ ask: now.found, more: "Saat RA
 const safes: Round[] = [
   { ask: "Dini menggambar Moci sekali lagi di Lukis. Sebentar lagi ia mau membuka game.", task: "Apa yang dilakukan sebelum pindah?", says: "Jangan hilang lagi.", before: phone({ screen: "Lukis", run: ["Lukis"], files: drawn }), after: phone({ screen: "Lukis", run: ["Lukis"], files: drawn }, ["files"]),
     choices: [wrong("Biarkan saja", "Tadi proses Lukis dihentikan waktu Dini main game.", forever), wrong("Tutup tampilan Lukis", "Itu tidak menyimpan gambarnya.", forever), right("Simpan gambarnya")], found: "Gambarnya disimpan di penyimpanan, jadi tetap ada walau prosesnya dihentikan." },
-  { ask: "Raka mengunduh video, lalu membuka Kamera. Unduhannya belum selesai.", task: "Sikap mana yang aman?", says: "Unduhan Raka jalan?", before: phone({ screen: "Kamera", run: ["Unduh", "Kamera"], files: ["Unduh", "Kamera"] }, [], "Raka"), after: phone({ screen: "Kamera", run: ["Unduh", "Kamera"], files: ["Unduh", "Kamera"] }, ["run"], "Raka"),
+  { ask: "Raka mengunduh video, lalu membuka Kamera. Unduhannya belum selesai.", task: "Apa yang sebaiknya Raka lakukan?", says: "Unduhan Raka jalan?", before: phone({ screen: "Kamera", run: ["Unduh", "Kamera"], files: ["Unduh", "Kamera"] }, [], "Raka"), after: phone({ screen: "Kamera", run: ["Unduh", "Kamera"], files: ["Unduh", "Kamera"] }, ["run"], "Raka"),
     choices: [right("Cek lagi nanti"), wrong("Anggap pasti selesai", "Sekarang prosesnya masih ada, tapi HP bisa menghentikannya.", forever), wrong("Anggap pasti gagal", "Prosesnya masih ada di RAM, jadi bisa saja selesai.", always)], found: "Unduhan bisa selesai, bisa juga terhenti. Hasilnya perlu dicek." },
   { ask: "Gambar Dini sudah disimpan. Proses Lukis dihentikan oleh HP.", task: "Bagaimana melanjutkan gambarnya?", says: "Yang ini aman?", before: phone({ screen: "Game", run: ["Game"], files: drawn }), after: phone({ screen: "Lukis", run: ["Game", "Lukis"], files: drawn }, ["run"]),
     choices: [wrong("Pasang ulang Lukis", "File Lukis masih ada, jadi tidak perlu dipasang ulang.", gone), right("Buka gambar yang disimpan"), wrong("Gambar dari awal", "Gambarnya sudah disimpan, jadi masih ada.", gone)], found: "Lukis dibuka lagi, lalu membaca gambar yang tersimpan." },

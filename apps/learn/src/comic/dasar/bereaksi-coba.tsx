@@ -54,7 +54,7 @@ const silent = (): Experiment => ({
 const kinds = ["Programnya belum datang", "Programnya berhenti di tengah", "Aturannya belum ditulis"];
 function cause(at: 0 | 1 | 2, code: string, rules: string, says: string, found: string, no: Round["choices"]): Round {
   const others = [...no];
-  return { ask: "Raka menekan sebuah tombol di halaman lain, dan tombolnya diam.", task: "Apa sebabnya?", says, found, before: state(code, rules), after: state(code, rules, [at === 2 ? 2 : 1]), choices: kinds.map((label, i) => i === at ? right(label) : others.shift()!) };
+  return { ask: "Raka menekan sebuah tombol di halaman lain, dan tombolnya diam.", task: "Kenapa tombolnya diam?", says, found, before: state(code, rules), after: state(code, rules, [at === 2 ? 2 : 1]), choices: kinds.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 const causes = [
   cause(1, "salah di baris 9", "di baris 20", "Ada yang salah.", "Programnya berhenti di baris 9, jadi aturan di baris 20 tidak pernah terpasang.", [wrong(kinds[0]!, "Programnya sudah datang. Kalau belum, barisnya tidak bisa dibaca.", same), wrong(kinds[2]!, "Aturannya ada, di baris 20.", same)]),
@@ -101,19 +101,19 @@ const contest = (): Experiment => ({
 const faults = ["Programnya belum datang", "Kirimannya tidak berangkat", "Isiannya belum lengkap"];
 function person(at: 0 | 1 | 2, who: string, now: [string, string, string], seen: string, says: string, found: string, no: Round["choices"]): Round {
   const others = [...no];
-  return { ask: `${who} menekan Daftar. ${seen}`, task: "Apa sebabnya?", says, found, before: entry(...now, [], who), after: entry(...now, [at], who), choices: faults.map((label, i) => i === at ? right(label) : others.shift()!) };
+  return { ask: `${who} menekan Daftar. ${seen}`, task: "Kenapa pendaftarannya tidak jalan?", says, found, before: entry(...now, [], who), after: entry(...now, [at], who), choices: faults.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 const people = [
   person(2, "Kakak", ["sudah jalan", "tersambung", "umur kosong"], "Muncul tulisan merah di sebelah umur.", "Ada tulisan merah.", "Umurnya belum diisi. Tombolnya memang disuruh menolak.", [wrong(faults[0]!, "Tulisan merah itu dibuat programnya, jadi programnya sudah jalan.", form), wrong(faults[1]!, "Programnya belum mencoba mengirim apa pun.", form)]),
   person(0, "Raka", ["terunduh 60%", "lambat", "lengkap"], "Tidak ada yang berubah sama sekali.", "Diam total.", "Programnya belum lengkap, jadi belum ada yang menanggapi tekanan.", [wrong(faults[1]!, "Belum ada program yang bisa mengirimnya.", picture), wrong(faults[2]!, "Isiannya sudah lengkap.", form)]),
   person(1, "Tante", ["sudah jalan", "terputus", "lengkap"], "Muncul tulisan: gagal, coba lagi.", "Ada pesannya.", "Programnya jalan dan isiannya lengkap, tapi internetnya terputus.", [wrong(faults[0]!, "Pesan itu dibuat programnya, jadi programnya sudah jalan.", picture), wrong(faults[2]!, "Isiannya sudah lengkap.", form)]),
 ];
-const personRight = (now: Round): Experiment => ({ ask: now.found, more: "Kalau muncul pesan, programnya sudah bekerja.", task: "Sekarang bedakan tempat kejadiannya.", display: now.after, says: "Tombolnya nggak rusak.",
+const personRight = (now: Round): Experiment => ({ ask: now.found, more: "Kalau muncul pesan, programnya sudah bekerja.", task: "Sekarang bedakan yang terjadi di HP dan di server.", display: now.after, says: "Tombolnya nggak rusak.",
   moves: [{ label: "Bedakan tempatnya", next: () => quiz(places, "Bisa terjadi tanpa internet? Di HP. Cuma server yang tahu atau yang memberi? Di server.", placeRight) }] });
 const sides = ["Di HP saja", "Di server saja", "Di HP, lalu di server"];
 function side(at: 0 | 1 | 2, ask: string, rows: [string, string], says: string, found: string, no: Round["choices"]): Round {
   const others = [...no], table = (told: boolean) => sheet([["Di HP", told ? rows[0] : "?"], ["Di server", told ? rows[1] : "?"]], told ? at === 2 ? [0, 1] : Array.of(at) : [], ["Formulir lomba"]);
-  return { ask, task: "Di mana pekerjaannya terjadi?", says, found, before: table(false), after: table(true), choices: sides.map((label, i) => i === at ? right(label) : others.shift()!) };
+  return { ask, task: "Di mana pekerjaan ini dilakukan?", says, found, before: table(false), after: table(true), choices: sides.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 const places = [
   side(1, "Pendaftaran Kakak mendapat nomor 118, sesudah 117 orang lain.", ["tidak tahu", "menghitung"], "Seratus delapan belas!", "Cuma server yang tahu sudah ada berapa pendaftar.", [wrong(sides[0]!, "HP Kakak tidak tahu pendaftar lain.", need), wrong(sides[2]!, "Nomornya ditentukan server. HP cuma menampilkannya.", need)]),

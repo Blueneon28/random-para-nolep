@@ -73,6 +73,15 @@
 :global(.play):has(.comic) { height:100dvh; min-height:0; grid-template-rows:auto minmax(0,1fr); }
 :global(.play) > main:has(.comic) { overflow:auto; padding:10px 0; }
 :global(.play) .comic { height:100%; max-height:680px; grid-template-rows:minmax(150px,1fr) auto; }
+/* On a large screen the whole page of the comic grows, words and all. Each step needs room for 680px times its zoom, plus 80px for the bar and the edges. */
+@media(min-width:1420px) and (min-height:900px) {
+  :global(.play) > main:has(.comic) { align-content:safe center; }
+  :global(.play) .comic { zoom:1.2; }
+}
+@media(min-width:1600px) and (min-height:1000px) { :global(.play) .comic { zoom:1.35; } }
+@media(min-width:1900px) and (min-height:1170px) { :global(.play) .comic { zoom:1.6; } }
+@media(min-width:2360px) and (min-height:1440px) { :global(.play) .comic { zoom:2; } }
+@media(min-width:2950px) and (min-height:1780px) { :global(.play) .comic { zoom:2.5; } }
 
 /* On short landscape phones, leave room for the actors below their balloons. */
 @media(min-width:520px) and (max-width:700px) and (max-height:440px) {

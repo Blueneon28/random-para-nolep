@@ -11,6 +11,7 @@ import { Profile } from "./Profile";
 import css from "./Profile.module.css";
 import { ProjectPage } from "./Proyek";
 import { Steps } from "./Side";
+import { StuckList } from "./StuckList";
 
 const ROUTES = ["masuk", "daftar", "lupa", "atur-ulang", "kenalan", "akun", "proyek", "admin"] as const;
 type Name = (typeof ROUTES)[number];
@@ -35,7 +36,7 @@ export function Gate({ route }: { route: string }) {
   if (name === "atur-ulang") return <Reset token={route.split("/")[1] ?? ""} />;
   if (name === "kenalan") return <Meet />;
   if (name === "proyek") return <ProjectPage key={user!.id} trunk={route.split("/")[1] ?? ""} />;
-  if (name === "admin") return <AdminPage key={user!.id} />;
+  if (name === "admin") return route === "admin/nyangkut" ? <StuckList key={user!.id} /> : <AdminPage key={user!.id} />;
   if (name === "akun") return <Mine />;
   const came = route.split("/")[1] ?? "";
   return came === "google-sambung" ? <Join /> : <Login came={came} />;
@@ -217,7 +218,7 @@ function Mine() {
     <Screen name="akun" tone="peta" mark={`${passed.size}/${made.length}`} pose="keren" title={user!.username!} bar={<a href="#/">Menu</a>} told
       head="Progresmu" detail={<><p>{passed.size} dari {made.length} materi lulus</p><Steps at={passed.size} of={made.length} /></>}>
       <div className={css.card} data-board>
-        <div><PhotoPicker />{user!.admin && <a className="textlink" href="#/admin">Periksa kiriman proyek</a>}</div>
+        <div><PhotoPicker />{user!.admin && <><a className="textlink" href="#/admin">Periksa kiriman proyek</a><a className="textlink" href="#/admin/nyangkut">Lihat orang nyangkut</a></>}</div>
         <Profile />
         <section aria-labelledby="p-akun">
           <h2 id="p-akun">Akun</h2>

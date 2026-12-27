@@ -2,7 +2,7 @@
 
 Semua alat memakai `playwright-core` dan `axe-core` dari `bun install` di repo ini, dan menolak port 4500 dan 4600 yang dipakai Bryan. Tidak ikut `bun test`.
 
-Seberapa ketat, dan kapan berhenti: [docs/testing-efisien.md](../../../docs/testing-efisien.md).
+Kapan menjalankannya, per tiket dan di akhir batch: [AGENTS.md](../../../AGENTS.md). Seberapa ketat, dan kapan berhenti: [docs/testing-efisien.md](../../../docs/testing-efisien.md).
 
 ## Pakai yang ini
 
@@ -18,10 +18,14 @@ Perintah ini melihat berkas yang berubah sejak branch terpisah dari `main`, lalu
 | Kode apa pun | `tsc` dan `bun test` |
 | Satu materi atau bagian yang dipakainya | Materi yang memakainya dimainkan utuh, dengan lebar halaman dilihat di tiap frame, dan letak tugas diperiksa di materi itu saja. Kerangka latihan ikut diperiksa kalau yang tersentuh `isi` atau `online`, dua materi yang dipakainya |
 | Satu layar atau bagian yang dipakainya | Tata letak dan aksesibilitas layar itu |
+| Entri materi ditambah atau diubah di `lessons/index.ts` | Materi itu dan kelima layar. Materi lain tidak: tiap materi hanya mencari entrinya sendiri. Ujian ikut kalau ia menyebut materi itu |
+| Istilah ditambah atau diubah di `lib/istilah.ts` | Materi yang menamainya, ditambah materi, layar, ujian dan tes ulang yang menulis katanya atau kata sehari-hari yang digantikannya |
 | CSS global, token, konfigurasi, atau berkas yang tidak dikenali | Semua layar dan semua materi |
 | Token, tema, atau canvas yang memakainya | Ditambah ganti tema saat app dipakai |
 | Berkas CSS apa pun, `main.tsx` atau `styles/index.ts` | Ditambah [aturan yang menang](../src/styles/README.md#mengubah-css-tanpa-mengubah-tampilan) dibanding build sebelum branch ini, di layar yang bisa menampilkannya |
 | `glitch.ts`, `motion.ts`, skill tree, atau gambar karakter | Ditambah delapan skenario performa beserta angkanya, sendirian di akhir |
+
+Dua daftar itu dibaca per entri, dibanding isinya di awal branch. Perubahan lain di berkasnya tetap memicu semuanya: tipe, fungsi, impor, entri yang dihapus atau pindah tempat, `parts` yang bertukar urutan, atau istilah yang tidak ditulis satu baris. Yang tidak ikut dimainkan ditulis di baris "Belum dijalankan" dan tetap jalan di `--semua` hasil gabungan.
 
 - `--rencana` menunjukkan rencananya tanpa menjalankan apa pun.
 - `--dari <ref>` membandingkan dengan branch atau commit lain.
@@ -36,6 +40,8 @@ Baris `BEDA` bukan gagal. Artinya ada elemen yang sekarang diatur deklarasi lain
 ### Urutan dan berapa lama
 
 Selama mengerjakan, yang gagal di putaran sebelumnya dijalankan paling dulu, lalu yang paling cepat. Begitu satu gagal, sisanya dihentikan dan disebut di baris penutup. Yang sudah lolos tersimpan, jadi putaran sesudah perbaikan hanya menjalankan yang belum. `--semua` dan `--terus` menjalankan semuanya, yang paling lama dulu.
+
+Semua komik yang terpilih dimainkan satu pemeriksaan, `tests/komik.cjs`: satu browser, empat komik sekaligus, tiap komik di jendela sendiri. Diukur 27 Desember 2026 dengan 48 komik: 29 detik dan puncak 1.059 MB. Dengan satu browser per komik, 48 komik itu butuh 131 detik kalau memori hanya cukup untuk satu pemeriksaan, dan tiap komik memegang 557 MB.
 
 Jumlah pemeriksaan browser yang jalan bersama mengikuti memori yang benar-benar kosong saat itu: tiap pemeriksaan dihitung 1.350 MB, 2,5 GB disisakan untuk aplikasi lain, paling sedikit satu dan paling banyak lima. Batas memori pada putarannya sendiri ikut dihitung, jadi di bawah `systemd-run -p MemoryMax=5G` hasilnya tiga. `cek` mencetak angkanya. Prosesor tidak dibatasi. Papan latihan dan aturan CSS membuka banyak halaman sendiri, jadi dihitung dua. Tes akun dan dua tab menunggu jam, jadi tidak pernah ditemani yang berat. Performa dan selftest jalan sendirian di akhir.
 
@@ -65,11 +71,12 @@ Sebelum antre, `cek` membuat build lalu menyegel tiap pemeriksaan: isi build (at
 - Simpanannya di `.git/rpn-cek-lolos/` dan berlaku 14 hari.
 - Alat baru yang membaca berkas app sendiri harus menambahkannya ke `READS` di `cek.cjs`. `cek.test.ts` gagal kalau ada yang terlewat, atau kalau ada `require` yang jalurnya dihitung saat jalan.
 - Baris penutup memisahkan waktu antre dari waktu tes.
+- Build lama ditanya dengan daftar materinya sendiri, bukan daftar hari ini. Jadi rekamannya tetap terpakai sesudah materi bertambah, dan materi yang belum ada di sana tidak dibandingkan. `cek` menyebut jumlahnya. Rekaman yang dipakai lagi disimpan dua minggu lagi.
 - Build lama tidak dites, hanya dibaca dari rekamannya. Ia dimainkan lagi hanya kalau rekamannya belum ada, belum lengkap, atau versi Chromium berganti, dan `cek` mencetak alasannya dalam satu baris.
 
 Kalau agen lain sedang menjalankan `cek`, perintah ini menunggu giliran. Port 4740–4759 miliknya. Yang belum dijalankan ditulis di baris terakhir, misalnya alur akun yang butuh API.
 
-Aturan pemilihannya diuji di `cek.test.ts`. Materi baru dikenali dari `src/lessons/index.ts`. Materi web cukup punya kunci jawaban di `tests/lessons/kunci/<id>.cjs`. Komik punya tes sendiri di `tests/<id>.cjs`, yang membaca port dari variabel berakhiran `_PORT`.
+Aturan pemilihannya diuji di `cek.test.ts`. Materi baru dikenali dari `src/lessons/index.ts`. Materi web cukup punya kunci jawaban di `tests/lessons/kunci/<id>.cjs`. Komik punya tes di `tests/komik/<id>.cjs`, dan `cek` memainkan semua yang terpilih dalam satu browser lewat `tests/komik.cjs`. Dua materi manga punya tes sendiri di `tests/<id>.cjs`, yang membaca port dari variabel berakhiran `_PORT`.
 
 ## Kunci jawaban materi web
 
@@ -147,10 +154,13 @@ Vite hanya mengizinkan satu server dev dan satu preview per folder. Yang kedua m
 | Ujian dimainkan sampai nilai keluar di HP dan laptop. Dengan `--selftest`, bukti bahwa tesnya bisa gagal, di server dev | `node tests/ujian.cjs --url http://127.0.0.1:4651` |
 | Melihat lagi langkah yang sudah selesai: ikut diperiksa di tiap langkah semua materi web | `node tests/lessons/run.cjs --url http://127.0.0.1:4710` |
 | Materi manga dimainkan utuh | `V03B_PORT=4651 node tests/penjawab.cjs` |
+| Komik dimainkan utuh dalam satu browser, empat sekaligus. Tanpa `--only` semuanya | `node tests/komik.cjs --url http://127.0.0.1:4651 --only wifi,byte` |
+| Satu komik sendirian, selama menulisnya | `DASAR_PORT=4651 node tests/komik/wifi.cjs` |
 | “Seribu orang bareng” dimainkan utuh | `RAMAI_PORT=4651 node tests/ramai.cjs` |
 | Poster akun, terkunci dan tamat: aksi terlihat, mengetik di atas keyboard HP, pengalihan | `node tests/poster.cjs --url http://127.0.0.1:4651` |
 | Materi komputer diunduh saat dibuka, tetap jalan tanpa internet, dan bisa dicoba lagi kalau gagal | `node tests/muat.cjs --url http://127.0.0.1:4651` |
 | Tombol kembali di tengah materi, tes ulang dan ujian bertanya dulu, dan tidak bertanya kalau tidak ada yang hilang | `node tests/kembali.cjs --url http://127.0.0.1:4651` |
+| Library dari menu sampai halaman terakhir semua buku, cuplikan mengaku sejak pratinjau, axe bersih, tidak meminta situs lain | `node tests/library.cjs --url http://127.0.0.1:4651` |
 | Tes ulang pendek NOL: yang mandiri dihitung, yang dibantu atau ditinggal tidak, dan kasusnya berganti | `node tests/ulang.cjs --url http://127.0.0.1:4651` |
 | Akun, foto, antrean admin, catatan, pengaturan dan sesi yang habis: gagal bisa diulang, fokus kembali, daftar panjang dan kosong muat, axe bersih | `node tests/akun.cjs --url http://127.0.0.1:4651` |
 | Semua layar di HP rebah, laptop di-zoom 200%, 280 px dan huruf browser 150%, axe, ujian lewat keyboard, dan warna paksa Windows. Sekitar satu menit | `node tests/semua-layar.cjs --url http://127.0.0.1:4651` |

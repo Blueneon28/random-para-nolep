@@ -11,7 +11,9 @@ export type Variant = {
   ask: string; more?: string; task: string; says: string; before: Display;
   choices: Choice[];
   /** What came of it, asked about while it is still in sight. */
-  found: string; after: Display; why: string;
+  found: string; after: Display;
+  /** Left out when the variants come from one function: the case then has a question for each. */
+  why?: string;
   /** What comes of a wrong action that has no result of its own. The picture then stays as it was. */
   stuck?: string;
   reasons: Choice[];
@@ -19,6 +21,8 @@ export type Variant = {
 export type Case = {
   /** One situation in three states. Neighbours have different answers. */
   variants: [Variant, Variant, Variant];
+  /** What is asked about each result, in the order of the variants. It names the result, since “why is that” leaves a learner guessing. */
+  whys?: [string, string, string];
   hint: string;
   /** What this has in common with the lesson. */
   same: { ask: string; more: string; lesson: string[]; today: string[] };
@@ -41,7 +45,7 @@ export function play(one: Case, turn: number): Experiment {
         ? { ask: found, more: choice.miss, display, says: "Lho, kok begitu?", moves: again }
         // The verdict has a screen of its own, or it reads as one on the question below it.
         : { ask: found, more: "Hasilnya terlihat di gambar.", task: "Sekarang cari sebabnya.", display, says: "Tepat!", moves: [{ label: "Cari sebabnya", next: () => ({
-          ask: found, task: now.why, display, says: "Kenapa, ya?", moves: now.reasons.map((reason) => ({
+          ask: found, task: now.why ?? one.whys?.[turn % one.variants.length] ?? "", display, says: "Kenapa, ya?", moves: now.reasons.map((reason) => ({
             label: reason.label, assessment: judge(reason), next: (): Experiment => reason.miss
               ? { ask: "Hasilnya tepat, sebabnya belum.", more: reason.miss, display, says: "Bukan itu.", moves: again }
               : { ask: one.same.ask, more: one.same.more, display: beside(one.same.lesson, one.same.today), says: "Mirip, ya!", complete: true },

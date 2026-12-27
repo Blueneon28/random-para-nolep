@@ -22,6 +22,6 @@ export function HardwareKesimpulan({ lesson, onNext }: SceneProps) {
   return <>
     <h1 className="sr">Yang bisa dipegang di dalam HP</h1>
     <Recap part="kesimpulan" next="Selesai" onNext={onNext} onDone={() => finish(true)} beats={beats}
-      line="Yang bisa dipegang disebut [hardware]. Listriknya ditulis 1 dan 0. Kalau semua aplikasi bermasalah, periksa hardware." />
+      line="Yang bisa dipegang disebut [hardware]. Ada listrik ditulis 1, tidak ada ditulis 0. Kalau semua aplikasi bermasalah, periksa hardware." />
   </>;
 }

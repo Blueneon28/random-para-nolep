@@ -13,6 +13,7 @@ const fs = require("node:fs"), os = require("node:os"), path = require("node:pat
 const { chromiumPath } = require("./browser.cjs");
 const { TOOLS: PROVED } = require("./selftest.cjs");
 const { TOOLS: PROVED_LESSONS } = require("./lessons/selftest.cjs");
+const { readsWhole } = require("./lessons/common.cjs");
 const { spawn, execFileSync } = require("node:child_process");
 const { pathToFileURL } = require("node:url");
 
@@ -52,8 +53,8 @@ const MOVES = /^apps\/learn\/src\/(lib\/(glitch|motion)\.ts|SkillTree\.tsx|comic
 /** What reads the theme for a canvas. */
 /** Which rule wins can change with any stylesheet, and with the file that puts them in order. */
 const CASCADES = /^(packages\/.*\.css|apps\/learn\/src\/(.*\.css|main\.tsx|styles\/index\.ts))$/;
-/** What the cascade check runs on. A change to one of these makes the old build's recording stale. */
-const CASCADE_TOOL = ["src/styles/check/cascade.cjs", "src/styles/check/winners.cjs", "src/styles/check/states.cjs", "tests/lessons/main.cjs", "tests/lessons/gerak.cjs", "tests/lessons/common.cjs", "tests/browser.cjs", "src/lessons/index.ts",
+/** What the cascade check runs on. A change to one of these makes every recording stale. The list of lessons is not one of them: a build is recorded with its own. */
+const CASCADE_TOOL = ["src/styles/check/cascade.cjs", "src/styles/check/winners.cjs", "src/styles/check/states.cjs", "tests/lessons/main.cjs", "tests/lessons/gerak.cjs", "tests/lessons/common.cjs", "tests/browser.cjs",
   ...fs.readdirSync(path.join(__dirname, "lessons/kunci")).sort().map((name) => `tests/lessons/kunci/${name}`)];
 
 /** Files of the app that a test tool opens by itself, besides what the browser gets from the build. */
@@ -103,12 +104,62 @@ function lessonsOf(graph, index, text) {
   return lessons;
 }
 
+/** The list of lessons as entries: each lesson with the text of its own entry, and whatever else the file holds. */
+function entriesOf(text) {
+  const [head, ...rows] = text.split(/(?=\{\s*id:\s*")/), end = rows.length ? rows.at(-1).search(/\n\];/) : -1;
+  if (end < 0) return null;
+  const tail = rows.at(-1).slice(end), tidy = (part) => part.replace(/\s+/g, " ").trim().replace(/,$/, "");
+  rows[rows.length - 1] = rows.at(-1).slice(0, end);
+  const entries = new Map(rows.map((row) => [row.match(/id:\s*"([^"]+)"/)[1], tidy(row)]));
+  return entries.size === rows.length ? { entries, rest: tidy(`${head}\n${tail}`) } : null;
+}
+/** The lessons whose entry was added or changed, when that is all an edit did. Nothing when an entry went or moved, or anything else differs. */
+function entriesChanged(before, now) {
+  const [old, fresh] = [before, now].map((text) => (text == null ? null : entriesOf(text)));
+  if (!old || !fresh || old.rest !== fresh.rest) return null;
+  if ([...fresh.entries.keys()].filter((id) => old.entries.has(id)).join() !== [...old.entries.keys()].join()) return null;
+  return [...fresh.entries].filter(([id, text]) => old.entries.get(id) !== text).map(([id]) => id);
+}
+/** The dictionary as data: each term with the line that defines it, the parts in their order, and whatever else the file holds. */
+function dictionaryOf(text) {
+  const terms = text.match(/export const terms[^\n]*=\s*\{\n([\s\S]*?)\n\};/), parts = text.match(/export const parts[^\n]*=\s*\[\n([\s\S]*?)\n\];/), found = new Map();
+  if (!terms || !parts) return null;
+  for (const line of terms[1].split("\n").filter((one) => one.trim())) {
+    const entry = line.match(/^\s*(?:"([^"]+)"|([\w-]+)):\s*(\{.*\}),?\s*$/), instead = entry?.[3].match(/\binstead:\s*\[([^\]]*)\]/), from = entry?.[3].match(/\bfrom:\s*"([^"/]+)/);
+    // A term written another way than the rest cannot be read here, and then the whole file counts.
+    if (!instead || !from) return null;
+    found.set(entry[1] ?? entry[2], { line: entry[3].replace(/\s+/g, " "), from: from[1], instead: [...instead[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]) });
+  }
+  return { terms: found, parts: [...parts[1].matchAll(/\bid:\s*"([^"]+)"/g)].map((match) => match[1]), rest: text.replace(terms[0], "").replace(parts[0], "").replace(/\s+/g, " ").trim() };
+}
+/**
+ * The words an edit to the dictionary can put on a screen or forbid there, and the lessons that name them.
+ * Nothing when anything but a term differs, or when parts changed places: a term binds every part after the one that names it.
+ */
+function termsChanged(before, now) {
+  const [old, fresh] = [before, now].map((text) => (text == null ? null : dictionaryOf(text)));
+  if (!old || !fresh || old.rest !== fresh.rest) return null;
+  if (fresh.parts.filter((id) => old.parts.includes(id)).join() !== old.parts.join()) return null;
+  const words = new Set(), from = new Set();
+  for (const name of new Set([...old.terms.keys(), ...fresh.terms.keys()])) {
+    const sides = [old.terms.get(name), fresh.terms.get(name)];
+    if (sides[0]?.line === sides[1]?.line) continue;
+    for (const term of sides.filter(Boolean)) { words.add(name); from.add(term.from); term.instead.forEach((word) => words.add(word)); }
+  }
+  return { words: [...words], from: [...from] };
+}
+/** A word as the play-throughs look for it on a screen: whole, in any case. In source a phrase may be broken over two lines. */
+const asWord = (word) => new RegExp(`(?<![\\w-])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+")}(?!\\w)`, "i");
+
 /** Turns changed files into checks. Pure, so it can be tested without a browser. */
-function planFor(changed, { graph, indexText, all = false, owned = () => false, reorders = () => false }) {
-  const index = `${SRC}lessons/index.ts`, lessons = lessonsOf(graph, index, indexText);
+function planFor(changed, { graph, indexText, all = false, owned = () => false, reorders = () => false, read = () => "", before = () => null }) {
+  const index = `${SRC}lessons/index.ts`, dictionary = `${SRC}lib/istilah.ts`, lessons = lessonsOf(graph, index, indexText);
+  // The two lists reach a screen through the entry that is looked up, so their own text says nothing about who shows a word.
+  const texts = new Map(), textOf = (file) => { if (!texts.has(file)) texts.set(file, read(file)); return texts.get(file); };
+  const says = (files, find, own = "") => find.some((one) => one.test(own) || [...files].some((file) => file !== index && file !== dictionary && one.test(textOf(file))));
   const root = (name) => reach(graph, [`${SRC}${name}`], index);
   const pages = { menu: root("Menu.tsx"), tree: root("SkillTree.tsx"), notes: root("Notes.tsx"), gate: root("Gate.tsx"), gallery: root("dev/Gallery.tsx") }, app = root("App.tsx"), styles = root("styles/index.ts"), exam = root("lessons/Ujian.tsx"), review = reach(graph, [`${SRC}ReviewRound.tsx`, ...[...graph.keys()].filter((file) => REVIEWS.test(file))], index);
-  const plan = { code: all, screens: new Set(), lessons: new Set(), layers: all, tools: all, moves: all, palette: all, account: all, tabs: all, exam: all, review: all, looks: all, cascade: false, docs: [], landing: all, api: all, why: [] };
+  const plan = { code: all, screens: new Set(), lessons: new Set(), layers: all, tools: all, moves: all, palette: all, account: all, tabs: all, exam: all, review: all, looks: all, cascade: false, docs: [], landing: all, api: all, why: [], spared: [] };
   const everything = (why) => { SCREENS.forEach((one) => plan.screens.add(one)); lessons.forEach((_, id) => plan.lessons.add(id)); plan.exam = plan.review = true; plan.why.push(why); };
   if (all) everything("--semua");
   for (const file of changed) {
@@ -121,7 +172,7 @@ function planFor(changed, { graph, indexText, all = false, owned = () => false, 
     if (EVERYWHERE.test(file)) { plan.code = true; if (file.startsWith("packages/") || file.startsWith("apps/landing/")) plan.landing = true; if (/\.css$/.test(file)) plan.layers = plan.looks = true; everything(file); continue; }
     if (file.startsWith("apps/landing/")) { plan.landing = true; continue; }
     if (file.startsWith(TESTS)) {
-      const name = file.slice(TESTS.length), own = name.match(/^(?:lessons\/kunci\/)?([\w-]+)\.cjs$/)?.[1];
+      const name = file.slice(TESTS.length), own = name.match(/^(?:lessons\/kunci\/|komik\/)?([\w-]+)\.cjs$/)?.[1];
       plan.code = true;
       // A test of the tools themselves runs without a browser, in bun test.
       if (["cek.cjs", "palet.cjs"].includes(name) || name.endsWith(".test.ts")) continue;
@@ -129,6 +180,8 @@ function planFor(changed, { graph, indexText, all = false, owned = () => false, 
       else if (["ulang.cjs", "kembali.cjs", "muat.cjs"].includes(name)) plan.review = true;
       else if (name === "dua-tab.cjs") plan.tabs = true;
       else if (lessons.has(own)) plan.lessons.add(own);
+      // The player of the comics is shared by every comic in the folder, and by nothing else.
+      else if (["komik.cjs", "main-dasar.cjs"].includes(name)) lessons.forEach((_, id) => { if (owned(id) === "komik") plan.lessons.add(id); });
       else if (name.startsWith("lessons/")) lessons.forEach((_, id) => plan.lessons.add(id));
       else if (name.startsWith("account/") || name === "api.sh") plan.account = true;
       else if (name.startsWith("performance/")) plan.moves = true;
@@ -142,7 +195,29 @@ function planFor(changed, { graph, indexText, all = false, owned = () => false, 
     if (file.startsWith(`${SRC}styles/check/`)) { plan.layers = true; continue; }
     if (/\.test\.ts$|\.cjs$/.test(file)) continue;
     if (styles.has(file) || file.startsWith(`${SRC}styles/`) || file === `${SRC}main.tsx`) { plan.layers = plan.looks = true; everything(file); continue; }
-    if (file === index) { everything(file); continue; }
+    if (file === index) {
+      const ids = entriesChanged(before(file), indexText);
+      if (!ids) { everything(file); continue; }
+      if (!ids.length) continue;
+      // Every screen shows the list or counts from it. Another lesson only looks up its own entry, and the exam the lessons it names.
+      SCREENS.forEach((one) => plan.screens.add(one));
+      ids.forEach((id) => plan.lessons.add(id));
+      plan.review = true;
+      if (says(exam, ids.map((id) => new RegExp(`["'\`]${id}["'\`]`)))) plan.exam = true;
+      plan.spared.push(`entri ${ids.join(", ")} di daftar materi`);
+      continue;
+    }
+    const edit = file === dictionary ? termsChanged(before(file), read(file)) : null;
+    if (edit) {
+      // A term reaches a screen where its word is written, or where the lesson that names it says so.
+      const find = edit.words.map(asWord), own = entriesOf(indexText)?.entries ?? new Map();
+      lessons.forEach((files, id) => { if (edit.from.includes(id) || says(files, find, own.get(id))) plan.lessons.add(id); });
+      for (const [name, files] of Object.entries(pages)) if (says(files, find)) plan.screens.add(name);
+      if (says(exam, find)) plan.exam = true;
+      if (says(review, find)) plan.review = true;
+      if (edit.words.length) plan.spared.push(`istilah ${edit.words.join(", ")}`);
+      continue;
+    }
     let found = false;
     if (!REVIEWS.test(file)) lessons.forEach((files, id) => { if (files.has(file)) { plan.lessons.add(id); found = true; } });
     for (const [name, files] of Object.entries(pages)) if (files.has(file)) { plan.screens.add(name); found = true; }
@@ -162,11 +237,12 @@ function planFor(changed, { graph, indexText, all = false, owned = () => false, 
 const context = () => {
   const files = [...new Set(lines(git("ls-files", "-co", "--exclude-standard", "apps/learn/src")))].filter((file) => fs.existsSync(path.join(REPO, file)));
   const read = (file) => (/\.(tsx?|css)$/.test(file) ? fs.readFileSync(path.join(REPO, file), "utf8") : "");
-  return { graph: graphOf(files, read), indexText: read(`${SRC}lessons/index.ts`) };
+  return { graph: graphOf(files, read), indexText: read(`${SRC}lessons/index.ts`), read };
 };
-/** A web lesson has an answer key in lessons/kunci/, a comic has a file of its own that takes its port from the environment. */
+/** A web lesson has an answer key in lessons/kunci/, a comic a test in komik/. The two manga have a file of their own that takes its port from the environment. */
 const testOf = (id) => {
   if (fs.existsSync(path.join(__dirname, "lessons/kunci", `${id}.cjs`))) return "web";
+  if (fs.existsSync(path.join(__dirname, "komik", `${id}.cjs`))) return "komik";
   const own = path.join(__dirname, `${id}.cjs`);
   return fs.existsSync(own) ? fs.readFileSync(own, "utf8").match(/process\.env\.(\w+_PORT)/)?.[1] ?? null : null;
 };
@@ -255,6 +331,8 @@ function provedAgain(changed, tools, read, all = false, dir = "") {
 }
 
 const sha = (text) => crypto.createHash("sha256").update(text).digest("hex");
+/** A recording belongs to one build with the lessons it has, one version of the tool, and one browser. Two commits that build the same share it. */
+const recordingName = (seal, list, tools, browser) => `${sha([seal, list, ...tools].join("\0")).slice(0, 16)}-${sha(browser).slice(0, 6)}.json.gz`;
 /** One seal for a set of files: their names and what is in them. */
 const sealOf = (files, read) => sha([...files].sort().map((file) => `${file}\0${sha(read(file))}`).join("\n"));
 /** Every file of this repo that a tool loads, itself included. `read` lets the tests of this tool use made-up files. */
@@ -357,10 +435,12 @@ async function main() {
   const unknown = args.find((one, i) => one.startsWith("--") ? !["--semua", "--rencana", "--dari", "--tanpa-performa", "--pindah", "--ulang", "--terus"].includes(one) : args[i - 1] !== "--dari");
   if (unknown) throw new Error(`Nggak kenal ${unknown}. Pilihannya --rencana, --semua, --tanpa-performa, --pindah, --ulang, --terus, --dari <ref>.`);
   const { base, from, files } = changedSince(has("--dari") ? args[args.indexOf("--dari") + 1] : undefined);
-  const plan = planFor(files, { ...context(), all, owned: testOf, reorders: importsStyle(from) });
+  // What a file held where this branch left, to see which entries of a list changed.
+  const before = (file) => { try { return execFileSync("git", ["show", `${from}:${file}`], { cwd: REPO, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 1 << 26 }); } catch { return null; } };
+  const plan = planFor(files, { ...context(), all, owned: testOf, reorders: importsStyle(from), before });
   const later = plan.moves && has("--tanpa-performa");
   if (later) plan.moves = false;
-  const web = [...plan.lessons].filter((id) => testOf(id) === "web"), comics = [...plan.lessons].filter((id) => testOf(id) && testOf(id) !== "web");
+  const web = [...plan.lessons].filter((id) => testOf(id) === "web"), drawn = [...plan.lessons].filter((id) => testOf(id) === "komik"), comics = [...plan.lessons].filter((id) => testOf(id) && !["web", "komik"].includes(testOf(id)));
   const presets = ["menu", "tree", "notes", "gallery"].filter((one) => plan.screens.has(one)), routes = plan.screens.has("gate") ? ["/#/masuk"] : [];
   if (comics.includes("penjawab")) presets.push("lesson");
   const hashes = { menu: "#/", tree: "#/skill", notes: "#/catatan", lesson: "#/penjawab" }, pages = [...presets.map((one) => hashes[one]).filter(Boolean), ...(routes.length ? ["#/masuk"] : [])];
@@ -382,6 +462,8 @@ async function main() {
   const everyWeb = all || [...context().indexText.matchAll(/\{ id: "([\w-]+)", code: "WEB-/g)].every((match) => web.includes(match[1]));
   if (web.length) shown.push({ name: `instruksi di atas jawaban${everyWeb ? "" : `: ${web.join(", ")}`}`, run: [node, tool("lessons/susunan.cjs"), "--url", prod, ...(everyWeb ? [] : ["--only", [...web, ...(plan.exam ? ["ujian"] : [])].join(",")])] });
   for (const id of comics) shown.push({ name: `main materi: ${id}`, run: [node, tool(`${id}.cjs`)], env: { [testOf(id)]: String(prodPort) } });
+  // One browser for all of them, four at a time. A browser each took a place in the queue each.
+  if (drawn.length) shown.push({ name: `main komik: ${drawn.length > 6 ? `${drawn.length} materi` : drawn.join(", ")}`, run: [node, tool("komik.cjs"), "--url", prod, "--only", drawn.join(",")] });
   // These run after the others, so they do not add one more browser when memory is tightest.
   if (web.length) alone.push({ name: "papan latihan: terjangkau, terbaca, axe", weight: 2, run: [node, tool("lessons/papan.cjs"), "--url", prod, ...(all ? [] : ["--board", web.join(",")])] });
   if (FRAME_ON.some((id) => web.includes(id))) alone.push({ name: "keadaan latihan", run: [node, tool("lessons/keadaan.cjs"), "--url", prod] });
@@ -394,6 +476,7 @@ async function main() {
   if (plan.screens.has("tree") || plan.screens.has("gate")) shown.push({ name: "cacat audit visual", run: [node, tool("visual-defects.cjs"), "--url", prod] });
   if (plan.screens.has("gate")) shown.push({ name: "formulir akun", run: [node, tool("formulir.cjs"), "--url", prod] });
   if (plan.review) shown.push({ name: "materi diunduh saat dibuka", run: [node, tool("muat.cjs"), "--url", prod] });
+  if (all || files.some((file) => /library/i.test(file))) shown.push({ name: "library: semua buku dari menu sampai halaman terakhir", run: [node, tool("library.cjs"), "--url", prod] });
   if (plan.review || plan.exam) shown.push({ name: "tombol kembali di tengah materi, tes ulang dan ujian", run: [node, tool("kembali.cjs"), "--url", prod] });
   if (plan.review) shown.push({ name: "tes ulang pendek: dihitung, dibantu, ditinggal", run: [node, tool("ulang.cjs"), "--url", prod] });
   if (plan.tabs) shown.push({ name: "dua tab: progres nggak tertukar dan nggak hilang", timed: true, run: [node, tool("dua-tab.cjs"), "--url", prod] });
@@ -402,9 +485,9 @@ async function main() {
   const commons = path.resolve(REPO, git("rev-parse", "--git-common-dir")), kept = path.join(commons, "rpn-kaskade"), head = git("rev-parse", "--short", "HEAD");
   let version = null;
   const chromium = () => (version ??= (() => { try { return execFileSync(chromiumPath(), ["--version"], { encoding: "utf8" }).trim(); } catch { return "?"; } })());
-  // A recording belongs to one build, one version of the tool with its list of screens, and one browser. It is named
-  // after what is in the build, so two commits that build the same share it.
-  const recordingOf = (seal) => path.join(kept, `${sha([seal, ...CASCADE_TOOL.map((one) => fs.readFileSync(path.join(LEARN, one), "utf8"))].join("\0")).slice(0, 16)}-${sha(chromium()).slice(0, 6)}.json.gz`);
+  // The old build is asked for the lessons it had. A list the reader cannot take in whole gives way to today's.
+  const listed = `${SRC}lessons/index.ts`, listNow = fs.readFileSync(path.join(REPO, listed), "utf8"), listThen = before(listed), ownList = listThen != null && readsWhole(listThen);
+  const recordingOf = (seal, list = listNow) => path.join(kept, recordingName(seal, list, CASCADE_TOOL.map((one) => fs.readFileSync(path.join(LEARN, one), "utf8")), chromium()));
   /** Why the old build has to be played again, or nothing when its recording will do. The old build is not tested, only read. */
   const whyRecord = (file) => {
     try { const gaps = JSON.parse(zlib.gunzipSync(fs.readFileSync(file))).failed.length; return gaps ? `rekamannya belum lengkap, ${gaps} layar belum terbuka` : ""; } catch {}
@@ -414,7 +497,7 @@ async function main() {
   const differs = { name: `aturan CSS yang menang, dibanding ${from.slice(0, 7)}`, weight: 2, mayDiffer: true, show: /^ {2}/, run: [node, path.join(LEARN, "src/styles/check/cascade.cjs"), "check", "--url", prod, "--base", "", "--base-url", `http://127.0.0.1:${basePort}`, "--list", path.join(kept, `beda-${head}.txt`), ...(plan.cascadeGroups ? ["--groups", plan.cascadeGroups.join(",")] : [])] };
   if (cascade) alone.push(differs);
   // That a tool can still fail is proved per tool, so a change to one tool does not play the faults of all the others.
-  const proofs = provedAgain(files, PROVED, (file) => fs.readFileSync(path.join(REPO, file)), plan.tools)
+  const proofs = provedAgain(files.filter((file) => !file.startsWith(`${TESTS}komik/`)), PROVED, (file) => fs.readFileSync(path.join(REPO, file)), plan.tools)
     .map((file) => ({ name: `alatnya masih bisa gagal: ${file.replace(/(\/run)?\.cjs$/, "")}`, uses: "source", solo: true, proves: `${TESTS}${file}`, run: [node, tool("selftest.cjs"), "--url", dev, "--alat", file] }));
   // All of them in one go, four side by side, when none has passed before. Its pass counts for each tool.
   const wholeProof = { name: "alatnya masih bisa gagal", uses: "source", everyTool: true, solo: true, run: [node, tool("selftest.cjs"), "--url", dev] };
@@ -438,6 +521,8 @@ async function main() {
   if (plan.account) left.push("Alur akun, butuh API tes: tests/account/README.md");
   if (plan.api) left.push("Tes API: bun run api:tes");
   if (plan.untested.length) left.push(`Materi tanpa tes main: ${plan.untested.join(", ")}`);
+  // Said only when it held something back: another file may have brought everything anyway.
+  if (plan.spared.length && !plan.why.length) left.push(`Materi dan layar yang nggak memuat ${plan.spared.join(" dan ")}: ikut paket lengkap di hasil gabungan`);
   if (!all) left.push("Paket lengkap setelah digabung: bun run cek --semua");
 
   console.log(all ? `Semua tes, di ${git("rev-parse", "--short", "HEAD")}.` : `${files.length} berkas berubah sejak ${base} (${from.slice(0, 7)}).`);
@@ -526,8 +611,12 @@ async function main() {
           // Which build a commit gives is written down, so the old build is not even made once its recording is whole.
           const known = path.join(kept, `asal-${git("rev-parse", `${from}^{tree}`).slice(0, 16)}.txt`);
           let seal = fs.existsSync(known) ? fs.readFileSync(known, "utf8").trim() : "";
-          if (!seal || whyRecord(recordingOf(seal))) { old = await buildAt(from, `${out}/lama`, env); seal = sealOfBuild(old); fs.mkdirSync(kept, { recursive: true }); fs.writeFileSync(known, seal); }
-          differs.run[differs.run.indexOf("--base") + 1] = recordingOf(seal);
+          const base = () => recordingOf(seal, ownList ? listThen : listNow), list = path.join(out, "daftar-lama.ts");
+          if (!seal || whyRecord(base())) { old = await buildAt(from, `${out}/lama`, env); seal = sealOfBuild(old); fs.mkdirSync(kept, { recursive: true }); fs.writeFileSync(known, seal); }
+          differs.run[differs.run.indexOf("--base") + 1] = base();
+          if (ownList) { fs.writeFileSync(list, listThen); differs.run.push("--base-registry", list); }
+          // Asked for again, so both stay another two weeks.
+          for (const file of [known, base()]) try { fs.utimesSync(file, new Date(), new Date()); } catch {}
           // Every screen of this build gets recorded anyway. Kept under its own name, it is the old build of the next branch.
           if (!plan.cascadeGroups) differs.run.push("--save", recordingOf(facts.dist));
         } catch (error) { alone.splice(alone.indexOf(differs), 1); left.unshift(`Aturan CSS yang menang nggak dibandingkan, build ${from.slice(0, 7)} nggak jadi: ${String(error.message).split("\n")[0]}`); }
@@ -602,5 +691,5 @@ async function main() {
   process.exit(failed ? 1 : 0);
 }
 
-module.exports = { graphOf, planFor, brokenLinks, context, testOf, toolFiles, sealOf, passKey, passStore, doubtOf, READS, inOrder, sideBySide, roomFor, provedAgain };
+module.exports = { graphOf, planFor, entriesChanged, termsChanged, recordingName, CASCADE_TOOL, brokenLinks, context, testOf, toolFiles, sealOf, passKey, passStore, doubtOf, READS, inOrder, sideBySide, roomFor, provedAgain };
 if (require.main === module) main().catch((error) => { console.error(`GAGAL ${error.message}`); process.exit(1); });

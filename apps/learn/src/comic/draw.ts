@@ -1,6 +1,8 @@
 export const names = ["Biasa", "Senang", "Bingung", "Kaget", "Ngantuk", "Tidur"] as const;
 export type Mood = typeof names[number];
 export type Cat = "Raka" | "Dini";
+/** Pixels to draw for each one of the layout. On a large screen the comic is zoomed, which `clientWidth` does not tell. */
+export const sharpness = (canvas:HTMLCanvasElement) => Math.min(devicePixelRatio,2)*(canvas.currentCSSZoom ?? 1);
 type Pose = { tilt:number; y:number; ear:number; open:number; pupil:number; gaze:number;
   brow:number; mouth:number; smile:number; left:number; right:number; tail:number; blush:number; sleep:number; surprise:number; puzzled:number; joy:number };
 export const poses:Record<Mood,Pose> = {

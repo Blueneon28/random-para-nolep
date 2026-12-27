@@ -1,5 +1,5 @@
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
-import { ActionButton, Alert, Area, Submit } from "./Form";
+import { ActionButton, Alert, Area, NavLink, Submit } from "./Form";
 import { drafts } from "./drafts";
 import { call, Refused } from "./lib/account";
 import type { Project } from "./lib/api/Project";
@@ -18,8 +18,8 @@ const PAUSE = 600;
 type Held = { id: string; accept: boolean } | null;
 type Take = (one: Project, verdict: Verdict) => Promise<string>;
 
-const codeOf = (reason: unknown) => (reason instanceof Refused ? reason.code : 0);
-const BARRED = "Halaman ini cuma untuk admin.", LEFT = "Kamu sudah keluar dari akun. Masuk lagi di tab baru, lalu coba lagi di sini.";
+export const codeOf = (reason: unknown) => (reason instanceof Refused ? reason.code : 0);
+export const BARRED = "Halaman ini cuma untuk admin.", LEFT = "Kamu sudah keluar dari akun. Masuk lagi di tab baru, lalu coba lagi di sini.";
 const doneWith = (one: Project, accept: boolean) => (accept ? `Proyek ${one.username} diterima.` : `Proyek ${one.username} dikembalikan dengan catatanmu.`);
 /** A remark the way the server keeps it, see words() in apps/api/src/project.rs. */
 const plain = (text: string | null) => (text ?? "").replaceAll("\0", "").trim();
@@ -94,7 +94,7 @@ export function AdminPage() {
       {!list ? !error && <p>Memuat kiriman...</p> : <>
         {waiting.length ? <><p className={css.lead}>{waiting.length} menunggu. Yang paling lama ada di atas.</p>
           <ul className={css.queue} data-queue>{waiting.map((one) => <Review key={one.id} one={one} held={held} take={take} asking={asking === one.id} ask={setAsking} />)}</ul></>
-          : <Empty pose="keren"><p>Nggak ada yang menunggu. Kiriman baru muncul di sini.</p></Empty>}
+          : <Empty pose="keren"><p>Nggak ada yang menunggu. Kiriman baru muncul di sini.</p>{/* Only here: beside a queue it would move the buttons, which have to stay under a finger. */}<NavLink href="#/admin/nyangkut">Lihat orang nyangkut</NavLink></Empty>}
         {decided.length > 0 && <section className={css.decided} aria-labelledby="diputuskan" data-decided><h2 id="diputuskan">Baru diputuskan</h2>
           <ul>{decided.map((one) => <li key={one.id} data-ok={one.status === "accepted"}><b>{one.username}</b><small>{tasks[one.trunk]?.name}: {one.status === "accepted" ? "diterima" : "perlu diperbaiki"}</small></li>)}</ul></section>}
       </>}

@@ -6,7 +6,7 @@ import { type Mission, mission } from "./misi-video-kejadian";
 const abroad: Mission<Play> = {
   start: { far: 220, routers: 30, line: 50, others: 5, drawn: 60 },
   ask: "Game di tablet Kakak juga tersendat.", more: "Kata AI, internetnya kurang besar. Atau [latency]-nya?", says: "AI-nya yakin lagi.",
-  view: (_, solved) => scene(solved, "tablet Kakak"), clues: gameClues("tablet Kakak"), legend: "Tablet Kakak", causes: gameCauses,
+  view: (_, solved) => scene(solved, "tablet Kakak"), clues: gameClues("tablet Kakak"), legend: "Tablet Kakak", causes: gameCauses, question: "Kenapa gamenya tersendat?",
   goal: "Kakak main di server yang ada di benua lain. Teman-temannya mau pindah server bareng.",
   acts: [{ ...other.near, next: now => ({ ...now, far: 20 }) }, other.plain, { ...other.pause, ask: "Unduhan lain dijeda, tapi gamenya masih tersendat.", more: "Sisa jalurnya memang sudah banyak. Unduhannya dilanjutkan lagi." }],
   solved: smooth, hint: gameHint, done: { ask: "Pindah ke server dekat. Latency-nya turun dari 250 jadi 50 milidetik.", more: "Sisa jalurnya 45 [Mbps], padahal game cuma perlu 1. Internet yang lebih besar tidak memendekkan jarak.", says: "Hemat, nggak usah bayar." },
@@ -15,7 +15,7 @@ const abroad: Mission<Play> = {
 const race: Mission<Play> = {
   start: { far: 150, routers: 20, line: 20, others: 19, drawn: 60 },
   ask: "Game balapan di HP Paman tersendat, padahal unduhannya cepat.", more: where, says: "Paman kalah melulu.",
-  view: (_, solved) => scene(solved, "HP Paman"), clues: gameClues("HP Paman"), legend: "HP Paman", causes: gameCauses,
+  view: (_, solved) => scene(solved, "HP Paman"), clues: gameClues("HP Paman"), legend: "HP Paman", causes: gameCauses, question: "Kenapa gamenya tersendat?",
   goal: "Paman boleh pindah server, dan unduhan Tante boleh menunggu.",
   acts: [
     other.plain,

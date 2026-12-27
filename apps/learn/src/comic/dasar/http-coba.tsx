@@ -20,7 +20,7 @@ const wire = (): Experiment => ({
   ask: "HP Dini mengirim [request] ke [server]. Isinya dua hal: mau apa, dan halaman mana.", more: "Yang ini mau mengambil halaman /foto, dengan ejaan yang benar.", task: "Kirim request-nya.",
   display: asks("ambil", "/foto", "?", "?", [0, 1]), says: "Singkat, ya.",
   moves: [{ label: "Kirim request", next: () => ({
-    feedback: "seen", ask: "Server mengirim [response]. Isinya juga dua hal: kode, dan isi halamannya.", more: "Kode 200 berarti berhasil.", task: "Cari nama kesepakatannya.",
+    feedback: "seen", ask: "Server mengirim [response]. Isinya juga dua hal: kode, dan isi halamannya.", more: "Kode 200 berarti berhasil.", task: "Cari tahu nama cara bertukar pesan ini.",
     display: asks("ambil", "/foto", "200", "foto Moci", [2, 3]), says: "Dua ratus itu bagus.",
     moves: [{ label: "Lihat namanya", next: () => ({
       feedback: "seen", ask: "Kesepakatan cara menulis request dan response ini disebut [HTTP].", more: "HTTP bukan alat dan bukan perusahaan. Karena caranya sama, HP mana pun bisa memakai server mana pun.",
@@ -56,7 +56,7 @@ const codes = (): Experiment => ({
 const kinds = ["Berhasil", "Masalah di request", "Masalah di server"];
 function read(at: 0 | 1 | 2, code: string, says: string, meaning: string, no: Round["choices"]): Round {
   const others = [...no];
-  return { ask: `Dini belum pernah melihat kode ${code}.`, task: "Termasuk golongan mana?", says, found: `${code} ${meaning}.`, before: sheet(GROUPS, [], [`Kode ${code}`]), after: sheet(GROUPS, Array.of(at), [`Kode ${code}`]), choices: kinds.map((label, i) => i === at ? right(label) : others.shift()!) };
+  return { ask: `Dini belum pernah melihat kode ${code}.`, task: `Kode ${code} termasuk golongan mana?`, says, found: `${code} ${meaning}.`, before: sheet(GROUPS, [], [`Kode ${code}`]), after: sheet(GROUPS, Array.of(at), [`Kode ${code}`]), choices: kinds.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 const reads = [
   read(2, "503", "Lima ratus tiga?", "berarti server-nya sedang tidak sanggup melayani", [wrong(kinds.at(0)!, "Yang berhasil diawali angka 2.", family), wrong(kinds.at(1)!, "Masalah di request diawali angka 4.", blame)]),
@@ -78,7 +78,7 @@ const quiet = (): Experiment => ({
 const causes = ["Alamat halamannya salah", "Server tidak membalas", "Program di server rusak"];
 function sign(at: 0 | 1 | 2, rows: [string, string, string], says: string, found: string, no: Round["choices"]): Round {
   const others = [...no], table = (look: number[] = []) => sheet([["Kode", rows[0]], ["Halaman depan", rows[1]], ["Situs lain", rows[2]]], look, ["Yang terlihat"]);
-  return { ask: "Raka gagal membuka satu halaman di Klub Moci. Ini hasil percobaannya.", task: "Apa yang terjadi?", says, found, before: table(), after: table(at === 0 ? [0, 1] : at === 1 ? [0, 2] : [0]), choices: causes.map((label, i) => i === at ? right(label) : others.shift()!) };
+  return { ask: "Raka gagal membuka satu halaman di Klub Moci. Ini hasil percobaannya.", task: "Kenapa halamannya gagal dibuka?", says, found, before: table(), after: table(at === 0 ? [0, 1] : at === 1 ? [0, 2] : [0]), choices: causes.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 const signs = [
   sign(1, ["tidak ada", "tidak terbuka", "lancar"], "Situs lain lancar.", "Server Klub Moci tidak membalas sama sekali.", [wrong(causes.at(0)!, "Kalau alamatnya yang salah, server membalas dengan 404.", silent), wrong(causes.at(2)!, "Kalau programnya rusak, server masih membalas dengan kode 5.", silent)]),
@@ -97,7 +97,7 @@ const library = (): Experiment => ({
 const faults = ["Halamannya salah ketik", "Mengambil, bukan mengirim", "Server-nya bermasalah"];
 function log(at: 0 | 1 | 2, rows: [string, string, string], who: string, says: string, found: string, no: Round["choices"]): Round {
   const others = [...no], table = (look: number[] = []) => sheet([["Mau apa", rows[0]], ["Halaman", rows[1]], ["Kode", rows[2]]], look, [`Request dari ${who}`]);
-  return { ask: `${who} mau meminjam buku, tapi pinjamannya tidak tercatat.`, task: "Apa sebabnya?", says, found, before: table(), after: table([at === 0 ? 1 : at === 1 ? 0 : 2]), choices: faults.map((label, i) => i === at ? right(label) : others.shift()!) };
+  return { ask: `${who} mau meminjam buku, tapi pinjamannya tidak tercatat.`, task: "Kenapa pinjamannya tidak tercatat?", says, found, before: table(), after: table([at === 0 ? 1 : at === 1 ? 0 : 2]), choices: faults.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 const logs = [
   log(1, ["ambil", "/pinjam", "200"], "Nenek", "Kodenya bagus, kok.", "Nenek cuma membuka formulirnya. Judul bukunya belum dikirim.", [wrong(faults.at(0)!, "/pinjam sudah benar, dan kodenya 200.", which), wrong(faults.at(2)!, "Kodenya 200. Server mengerjakan yang diminta: mengambil halaman.", blame)]),

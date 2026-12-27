@@ -46,7 +46,7 @@ const often = (per: number): Display => plot(MEOW, { per, played: true, legend: 
 function gap(slip?: string): Experiment {
   const no = (label: string, miss: string) => ({ label, assessment: { thought: quiet[0], truth: quiet[1] }, next: () => gap(miss) });
   return {
-    feedback: slip ? "wrong" : "guess", ask: slip ?? "Dicatat 4 sampel per detik. Saat diputar, titiknya disambung jadi garis tebal.", more: "Puncak dan lembahnya hilang.", task: "Kenapa?", display: often(4), says: slip ? "Bukan itu." : "Kok jadi datar?",
+    feedback: slip ? "wrong" : "guess", ask: slip ?? "Dicatat 4 sampel per detik. Saat diputar, titiknya disambung jadi garis tebal.", task: "Kenapa puncak dan lembahnya hilang?", display: often(4), says: slip ? "Bukan itu." : "Kok jadi datar?",
     moves: [
       no("Suaranya terlalu pelan", "Puncaknya justru bagian yang paling tinggi."),
       { label: "Tidak kena sampel", assessment: "correct", next: () => ({
@@ -91,7 +91,7 @@ const DRUM = [0, 6, 1, 5, 0, 7, 2, 4, 0, 6, 1, 7, 0, 5, 2, 6, 0], HUM = [1, 2, 3
 const often4 = "Sampelnya kurang", exact = "Bitnya kurang", enough = "Sudah cukup";
 function check(what: string, sound: number[], per: number, bits: number, says: string, choices: Round["choices"], found: string): Round {
   const display = plot(sound, { per, bits, played: true, marks: bits < 4 ? levels(bits) : [], legend: [`${per} sampel/detik`, `${bits} bit/sampel`] });
-  return { ask: `Kasus baru. Raka merekam ${what} selama 1 detik.`, task: "Garis tebal dibanding aslinya, apa masalahnya?", says, choices, before: display, after: display, found };
+  return { ask: `Kasus baru. Raka merekam ${what} selama 1 detik. Garis tebal adalah hasil rekamannya.`, task: "Dibanding aslinya, apa yang kurang dari rekaman ini?", says, choices, before: display, after: display, found };
 }
 const checks = [
   check("dengung kulkas", HUM, 8, 1, "Punya Raka aneh.", [wrong(often4, "Delapan sampel itu tersebar rata. Yang salah tingginya.", mixed), right(exact), wrong(enough, "Garis tebalnya cuma di atas atau di bawah, padahal aslinya naik pelan.", always)], "Dengan 1 bit cuma ada dua tingkat, 0 dan 7."),

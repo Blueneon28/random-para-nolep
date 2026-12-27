@@ -98,7 +98,7 @@ Sebelumnya halaman dan API dari `b1d1282`, naik 26 Desember 2026 pukul 02.52 WIB
 
 Q01 dan Q02 sudah selesai. Sebelum itu yang tayang halaman dari `95adf99` dan API dari `3d9944b`. Versi halaman sebelumnya, `b524f86`, naik 25 Desember 2026 pukul 23.49 atas izin Bryan, bersama perbaikan lebar awal di "Muat di HP teman" dan warna link di halaman contoh. `cek --semua` lolos di SHA itu, dengan satu daftar beda gaya yang semuanya diniatkan: palang atas di layar sempit. Alur akun dengan API asli tidak diulang, karena kode akun, sync dan API tidak berubah. Untuk mengembalikan: `www/learn.lama-c45ee96`.
 
-Antrean tes per pemeriksaan (`desain/giliran`, `d1ba55c`) dibatalkan Bryan. Branch-nya arsip, jangan digabung. Perombakan desainnya ditutup dengan [laporan akhir](design/laporan-akhir.md). Sisa tiket cuma performa: P02, P05, dan pengukuran di HP asli dari P06. Alat bantu koordinator ada di `~/.local/share/rpn-bukti/alat/koordinator`.
+Antrean tes per pemeriksaan (`desain/giliran`, `d1ba55c`) dibatalkan Bryan, dan branch-nya sudah dihapus 27 Desember 2026. Perombakan desainnya ditutup dengan [laporan akhir](design/laporan-akhir.md). Sisa tiket cuma performa: P02, P05, dan pengukuran di HP asli dari P06. Alat bantu koordinator ada di `~/.local/share/rpn-bukti/alat/koordinator`.
 
 ### Sebelum link disebar ke banyak orang
 
@@ -239,3 +239,4 @@ Ada 40 tiket jalur utama dan 2 eksperimen opsional. Pembagian awal terdiri dari 
 | 17 | [Q05 · Bandingkan hasil akhir dengan baseline](tickets/quality/Q05-benchmark.md) | Frontier | Q01, Q02, Q03, Q04 | DONE | Claude, [laporan](design/laporan-akhir.md) |
 | 17 | [G02 · Dokumentasikan arsitektur frontend dan antipola](tickets/documentation/G02-architecture.md) | Flash | G01 | DONE | Claude 13d4534 · digabung |
 | 18 | [G04 · Susun laporan akhir dan batas bukti](tickets/documentation/G04-report.md) | Flash | G02, G03, Q05 | DONE | Claude, [laporan](design/laporan-akhir.md) |
+| 19 | [Q09 · `cek` tetap murah waktu materi bertambah](tickets/quality/Q09-cek-per-entri.md) | Frontier | — | DONE | Claude df5050f · digabung, belum tayang |

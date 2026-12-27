@@ -37,7 +37,7 @@ export function inside(lit: Piece[] = [], look = false): Display {
 export type Flow = "0" | "1" | "1010";
 const cones = { "0": "Corong diam di belakang", "1": "Corong diam di depan", "1010": "Corong maju mundur" };
 
-/** The path from the chip to the speaker. `asked` covers the cone, for a question about what it does. */
+/** The path from the chip to the speaker. `asked` closes the speaker, for a question about what its cone does. */
 export function wire(flow: Flow, asked = false): Display {
   const on = flow !== "0", out = flow === "1" ? 16 : 0;
   return {
@@ -47,10 +47,14 @@ export function wire(flow: Flow, asked = false): Display {
       <path d="M106 98h150" fill="none" strokeWidth="12" />
       <path d="M106 98h150" fill="none" strokeWidth="6" stroke={on ? "var(--accent)" : "var(--text)"} />
       <text x="181" y="72" fontSize={flow === "1010" ? 40 : 58} fontWeight="bold" stroke="none" textAnchor="middle">{flow === "1010" ? "1 0 1 0" : flow}</text>
-      {asked ? <text x="330" y="124" fontSize="80" fontWeight="bold" stroke="none" textAnchor="middle">?</text> : <g transform={`translate(${262 + out} 98)`}>
+      {asked ? <>
+        <rect x="256" y="50" width="130" height="96" rx="6" strokeWidth="4" strokeDasharray="9 7" fill="var(--text)" />
+        <text x="321" y="117" fontSize="54" fontWeight="bold" stroke="none" textAnchor="middle">?</text>
+      </> : <g transform={`translate(${262 + out} 98)`}>
         <path d="M0-16h18l34-34v100l-34-34H0Z" fill="var(--text)" strokeWidth="4" />
         {flow === "1010" && [0, 1, 2].map(i => <path key={i} d={`M${66+i*16} ${-16-i*10}q${14+i*8} ${16+i*10} 0 ${32+i*20}`} fill="none" strokeWidth="5" />)}
       </g>}
+      <text x="321" y="173" fontSize="24" fontWeight="bold" stroke="none" textAnchor="middle">Speaker</text>
     </>,
     label: (flow === "1010" ? "Di jalur dari chip ke speaker listrik ada dan tidak ada bergantian: 1, 0, 1, 0. " : on ? "Di jalur dari chip ke speaker ada listrik: 1. " : "Di jalur dari chip ke speaker tidak ada listrik: 0. ") +
       (asked ? "Corong speaker belum diperlihatkan." : cones[flow] + (flow === "1010" ? ", jadi berbunyi." : ", jadi senyap.")),

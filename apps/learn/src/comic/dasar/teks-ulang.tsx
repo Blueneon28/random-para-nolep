@@ -14,7 +14,7 @@ function trace(want: string, sent: string, got: string, reads: string, says: str
 }
 function room(text: string, says: string, own: Pick<Variant, "choices" | "reasons">): Variant {
   const need = bytesOf(text).length;
-  return { ask: `Nama grup Dini adalah “${text}”. Aturannya UTF-8.`, task: "Berapa byte yang dipakai?", says, before: spelled(text, ["Nama grup"], false), after: spelled(text, ["Nama grup"]), found: `Namanya memakai ${need} byte.`, why: "Dari mana jumlah itu?", ...own };
+  return { ask: `Nama grup Dini adalah “${text}”. Aturannya UTF-8.`, more: "Huruf biasa 1 byte, é 2 byte, emoji kucing 4 byte.", task: "Berapa byte yang dipakai?", says, before: spelled(text, ["Nama grup"], false), after: spelled(text, ["Nama grup"]), found: `Namanya memakai ${need} byte.`, ...own };
 }
 
 export const teksCases: Cases = [
@@ -39,6 +39,7 @@ export const teksCases: Cases = [
   {
     hint: "Emoji kucing 4 byte, é 2 byte, huruf biasa dan spasi 1 byte. Jumlahkan satu per satu.",
     same: { ask: "Status dan nama grup dihitung dengan cara yang sama.", more: "Hitung byte tiap isinya. Panjang di layar saja belum cukup.", lesson: ["HAI! 4 byte", `HAI${CAT} 7 byte`], today: ["Nama grup", "hitung tiap", "isinya"] },
+    whys: ["Dari mana 8 byte itu?", "Dari mana 9 byte itu?", "Dari mana 6 byte itu?"],
     variants: [
       room("Ibu " + CAT, "Nama grup keluarga.", {
         choices: [wrong("5 byte", "Lima itu panjangnya di layar.", seen), right("8 byte"), wrong("20 byte", "Tidak semuanya 4 byte. Huruf biasa cukup 1.", four)],

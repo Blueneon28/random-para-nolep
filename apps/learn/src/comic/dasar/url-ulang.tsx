@@ -10,11 +10,11 @@ type Own = Pick<Variant, "choices" | "reasons" | "found">;
 const changes = ["Nama situsnya", "Letak halamannya", "Keterangannya"];
 const books = (site: string, place: string, more: string): Part[][] => [[{ name: "nama situs", text: site }], [{ name: "letak halaman", text: place }, ...(more ? [{ name: "keterangan", text: more }] : [])]];
 const library = (want: string, says: string, to: [string, string, string], look: string, own: Own): Variant => ({
-  ask: `Kakek sedang membuka alamat ini. ${want}`, task: "Bagian mana yang diganti?", says, why: "Kenapa bagian itu?", before: address(books("perpus-desa.contoh", "/buku", "?judul=kapal"), ["Alamat dari Kakek"]), after: address(books(...to), ["Alamat dari Kakek"], { look }), ...own,
+  ask: `Kakek sedang membuka alamat ini. ${want}`, task: "Bagian mana yang diganti?", says, before: address(books("perpus-desa.contoh", "/buku", "?judul=kapal"), ["Alamat dari Kakek"]), after: address(books(...to), ["Alamat dari Kakek"], { look }), ...own,
 });
 const who = ["perahu", "lomba", "daftar"];
 const race = (name: string, tail: string, cut: [string, string], says: string, own: Own): Variant => ({
-  ask: "Raka mendapat alamat pendaftaran lomba perahu.", task: "Siapa pemilik situsnya?", says, why: "Bagaimana cara tahunya?",
+  ask: "Raka mendapat alamat pendaftaran lomba perahu.", task: "Siapa pemilik situsnya?", says,
   before: address([[{ name: "nama situs", text: name }], [{ name: "letak halaman", text: tail }]], ["Alamat dari Raka"]),
   after: address([[{ name: "bagian miliknya", text: `${cut[0]}.` }, { name: "pemilik", text: cut[1] }, { name: "akhiran", text: ".contoh" }], [{ name: "letak halaman", text: tail }]], ["Alamat dari Raka"], { look: cut[1] }), ...own,
 });
@@ -23,6 +23,7 @@ export const urlCases: Cases = [
   {
     hint: "Situs lain? Ganti nama situsnya. Halaman lain di situs itu? Ganti letaknya. Halaman yang sama dengan isian lain? Ganti keterangannya.",
     same: { ask: "Alamat pencarian Cariin dan alamat perpustakaan punya bagian yang sama.", more: "Tentukan dulu yang mau berganti: situs, halaman, atau keterangan.", lesson: ["Cariin", "kucing jadi", "ikan"], today: ["Perpustakaan", "apa yang", "berganti?"] },
+    whys: ["Kenapa keterangannya yang diganti?", "Kenapa letak halamannya yang diganti?", "Kenapa nama situsnya yang diganti?"],
     variants: [
       library("Ia mau mencari buku berjudul gajah, di halaman yang sama.", "Dari kapal ke gajah.", ["perpus-desa.contoh", "/buku", "?judul=gajah"], "?judul=gajah", { found: "Keterangannya diganti, dari judul kapal jadi gajah.",
         choices: [wrong(changes[0]!, "Kakek masih mau di perpustakaan yang sama.", swap), wrong(changes[1]!, "Halamannya tetap /buku.", extra), right(changes[2]!)],
@@ -38,6 +39,7 @@ export const urlCases: Cases = [
   {
     hint: "Abaikan yang sesudah garis miring. Dari kanan, lewati akhirannya. Nama tepat sebelum itu pemiliknya.",
     same: { ask: "Alamat Klub Moci dan lomba perahu dibaca dengan cara yang sama.", more: "Dari kanan: akhiran dulu, lalu pemiliknya.", lesson: ["klub-moci.", "hadiah.contoh", "milik hadiah"], today: ["Lomba perahu", "baca dari", "kanan"] },
+    whys: ["Dari mana kamu tahu pemiliknya perahu?", "Dari mana kamu tahu pemiliknya daftar?", "Dari mana kamu tahu pemiliknya lomba?"],
     variants: [
       race("daftar.perahu.contoh", "/lomba", ["daftar", "perahu"], "Daftarnya di depan.", { found: "Pemiliknya perahu.",
         choices: [right(who[0]!), wrong(who[1]!, "/lomba ada sesudah garis miring.", slash), wrong(who[2]!, "daftar ada di depan, bukan tepat sebelum akhiran.", left)],

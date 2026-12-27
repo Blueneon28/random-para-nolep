@@ -60,7 +60,7 @@ const ends = [
     [wrong("Fotonya langsung terbuka", "Tandanya sudah dibatalkan waktu Dini keluar.", local), right("Diminta masuk lagi"), wrong("Akunnya ikut terhapus", "Keluar akun tidak menghapus akunnya.", lost)]),
   end("Dini menghapus semua cookie, tanpa menekan keluar. Situsnya meminta masuk lagi.", "Apa yang hilang?", "Bersih-bersih.", ["ada", "berlaku", "ada"], ["dihapus", "berlaku", "ada"], [0], "Yang hilang tanda di browser Dini. Akunnya masih ada.",
     [wrong("Akun Dini", "Akunnya ada di server, bukan di cookie.", lost), wrong("Kata sandi Dini", "Kata sandinya tidak berubah. Dini bisa memakainya untuk masuk.", lost), right("Tanda di browser-nya")]),
-  end("Dini tidak menghapus apa pun dan tidak menekan keluar. Sebulan kemudian ia diminta masuk lagi.", "Kenapa?", "Lama nggak main.", ["ada", "?", "ada"], ["ada", "sudah habis", "ada"], [1], "Tandanya sudah habis waktunya.",
+  end("Dini tidak menghapus apa pun dan tidak menekan keluar. Sebulan kemudian ia diminta masuk lagi.", "Kenapa ia diminta masuk lagi?", "Lama nggak main.", ["ada", "?", "ada"], ["ada", "sudah habis", "ada"], [1], "Tandanya sudah habis waktunya.",
     [right("Tandanya habis waktunya"), wrong("Akunnya sudah dihapus", "Sebulan tidak dibuka bukan berarti akunnya dihapus.", lost), wrong("HP-nya menghapus sandi", "Kata sandinya memang tidak disimpan di tanda itu.", every)]),
 ];
 const endRight = (now: Round): Experiment => ({ ask: now.found, more: "Diminta masuk lagi itu biasa. Pastikan saja alamat situsnya benar sebelum mengetik kata sandi.", display: now.after, says: "Bukan hilang, ternyata.", complete: true });
@@ -79,7 +79,7 @@ const leaving = (): Experiment => ({
 const replies = ["Kirim halamannya", "Minta masuk lagi", "Bilang tidak ada, 404"];
 function guest(at: 0 | 1 | 2, rows: [string, string, string], says: string, found: string, no: Round["choices"]): Round {
   const others = [...no];
-  return { ask: "Kamu jadi server Klub Moci. Halamannya cuma /foto dan /jadwal, khusus anggota.", task: "Apa yang kamu lakukan?", says, found, before: desk(...rows), after: desk(...rows, at === 1 ? [1] : [2]), choices: replies.map((label, i) => i === at ? right(label) : others.shift()!) };
+  return { ask: "Kamu jadi server Klub Moci. Halamannya cuma /foto dan /jadwal, khusus anggota.", more: "Cocokkan tanda tamu dengan catatanmu.", task: "Apa yang kamu lakukan untuk tamu ini?", says, found, before: desk(...rows), after: desk(...rows, at === 1 ? [1] : [2]), choices: replies.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 const guests = [
   guest(1, ["31", "31 sudah habis", "/foto"], "Tiga puluh satu.", "Tandanya sudah habis, jadi tamunya diminta masuk lagi.", [wrong(replies[0]!, "Nomor 31 sudah habis tadi pagi.", local), wrong(replies[2]!, "/foto ada. Yang tidak berlaku tandanya.", same)]),
@@ -92,14 +92,14 @@ const guestRight = (now: Round): Experiment => ({ ask: now.found, more: "Server 
 
 const who = (rows: [string, string][], legend: string, look: number[] = []) => sheet(rows, look, Array.of(legend));
 const borrowed = (): Experiment => ({
-  ask: "Kasus baru. HP Dini tertinggal. Ia meminjam HP Tante untuk membuka email-nya.", more: "Sekarang HP Tante juga menyimpan tanda masuk milik Dini.", task: "Pikirkan langkah sesudah selesai.",
+  ask: "Kasus baru. HP Dini tertinggal. Ia meminjam HP Tante untuk membuka email-nya.", more: "Sekarang HP Tante juga menyimpan tanda masuk milik Dini.", task: "Pilih langkah sesudah selesai.",
   display: who([["HP Dini", "masuk"], ["HP Tante", "masuk"]], "Akun Dini di mana saja", [1]), says: "Makasih, Tante.",
   moves: [{ label: "Pilih yang dilakukan", next: () => quiz(duties, "Perangkat pinjaman masih di tangan? Keluar di situ. Sudah dikembalikan? Keluar dari jauh. Milik sendiri dan terkunci? Tidak perlu apa-apa.", dutyRight) }],
 });
 const does = ["Tekan keluar di HP itu", "Keluar dari semua perangkat", "Biarkan tetap masuk"];
 function duty(at: 0 | 1 | 2, ask: string, rows: [string, string][], says: string, found: string, no: Round["choices"]): Round {
   const others = [...no];
-  return { ask, task: "Apa yang paling pas?", says, found, before: who(rows, "Akun Dini"), after: who(rows.map(([name, state]) => [name, at === 1 || (at === 0 && name === "HP Tante") ? "keluar" : state]), "Akun Dini", at === 1 ? rows.map((_, i) => i) : at === 0 ? [1] : [0]), choices: does.map((label, i) => i === at ? right(label) : others.shift()!) };
+  return { ask, task: "Apa yang sebaiknya Dini lakukan?", says, found, before: who(rows, "Akun Dini"), after: who(rows.map(([name, state]) => [name, at === 1 || (at === 0 && name === "HP Tante") ? "keluar" : state]), "Akun Dini", at === 1 ? rows.map((_, i) => i) : at === 0 ? [1] : [0]), choices: does.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 const TWO: [string, string][] = [["HP Dini", "masuk"], ["HP Tante", "masuk"]];
 const duties = [

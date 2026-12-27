@@ -4,11 +4,11 @@ const { watchWords } = require("./istilah.cjs");
 const { chromium } = require("playwright-core");
 const { safeUrl, chromiumPath } = require("./browser.cjs");
 
-module.exports = async (port, id, needs, answers) => {
-  const origin = safeUrl(`http://127.0.0.1:${port}`);
-  const browser = await chromium.launch({ executablePath: chromiumPath() });
+/** Plays one comic to the end, in a window that nothing else has used. */
+async function play(browser, origin, id, needs, answers) {
+  const context = await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true });
   try {
-    const page = await browser.newPage({ viewport: { width: 360, height: 740 }, hasTouch: true });
+    const page = await context.newPage();
     page.setDefaultTimeout(6000);
     await page.route("**/api/**", route => route.abort());
     await page.addInitScript(ids => localStorage.setItem("rpn.learn.journal.v1", JSON.stringify(ids.map(lesson =>
@@ -41,5 +41,15 @@ module.exports = async (port, id, needs, answers) => {
     assert.equal(await page.evaluate(id => JSON.parse(localStorage.getItem("rpn.learn.journal.v1")).some(e => e.lesson === id && e.kind === "passed"), id), false);
     await tap("Selesai");
     await page.waitForFunction(id => JSON.parse(localStorage.getItem("rpn.learn.journal.v1")).some(e => e.lesson === id && e.kind === "passed"), id);
-  } finally { await browser.close(); }
+  } finally { await context.close(); }
+}
+
+/** Run by itself, a comic's test opens a browser of its own. Under komik.cjs it hands its play over, so many share one. */
+module.exports = (port, id, needs, answers) => {
+  const { together } = module.exports;
+  if (together) return void together.set(id, (browser, origin) => play(browser, origin, id, needs, answers));
+  return (async () => {
+    const origin = safeUrl(`http://127.0.0.1:${port}`), browser = await chromium.launch({ executablePath: chromiumPath() });
+    try { await play(browser, origin, id, needs, answers); } finally { await browser.close(); }
+  })();
 };

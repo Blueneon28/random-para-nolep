@@ -5,7 +5,7 @@ import { Barcode, Wall } from "./Vectors";
 import css from "./Menu.module.css";
 
 export type Item = {
-  id: "lanjut" | "ulang" | "peta" | "catatan";
+  id: "lanjut" | "ulang" | "peta" | "catatan" | "library";
   word: string; href: string;
   /** Short enough to sit beside the word, with the full reading for screen readers. */
   count?: [shown: string, read: string];

@@ -55,7 +55,7 @@ const swapping = (): Experiment => ({
 const whys: Round[] = [
   { ask: "Browser belum menggambar apa pun sebelum server mengirim.", task: "Kenapa harus menunggu?", says: "Nggak sabar.", before: trail({ seen: 5, look: [5] }, ["Tahap 6 menunggu"]), after: trail({ look: [4, 5] }, ["Dari 5 ke 6"]), found: "Yang digambar isi halamannya, dan isi itu datang dari server.",
     choices: [wrong("Browser perlu istirahat", "Browser siap sejak tadi. Yang belum ada isinya.", order), right("Isinya belum datang"), wrong("Fotonya terlalu besar", "Halaman kecil pun harus datang dulu.", order)] },
-  { ask: "Dini mengetuk link lain di Klub Moci. Kali ini tahap 3 hampir tidak memakan waktu.", task: "Kenapa?", says: "Lebih cepat, ya?", before: trail({ look: [2] }, ["Ketukan kedua"]), after: trail({ look: [2] }, ["IP masih disimpan"]), found: "HP Dini masih menyimpan IP Klub Moci dari ketukan tadi.",
+  { ask: "Dini mengetuk link lain di Klub Moci. Kali ini tahap 3 hampir tidak memakan waktu.", task: "Kenapa kali ini lebih cepat?", says: "Lebih cepat, ya?", before: trail({ look: [2] }, ["Ketukan kedua"]), after: trail({ look: [2] }, ["IP masih disimpan"]), found: "HP Dini masih menyimpan IP Klub Moci dari ketukan tadi.",
     choices: [right("IP-nya masih disimpan"), wrong("DNS mengenali Dini", "DNS tidak perlu tahu siapa yang mencari.", kept), wrong("Halamannya tidak dikirim", "Halamannya lain, jadi tetap harus dikirim server.", kept)] },
   { ask: "Alamat di link dibaca dulu sebelum DNS dihubungi.", task: "Kenapa urutannya begitu?", says: "Baca dulu.", before: trail({ seen: 2, look: [1] }, ["Tahap 2 dulu"]), after: trail({ look: [1, 2] }, ["Dari 2 ke 3"]), found: "DNS perlu nama situsnya, dan nama itu ada di alamat.",
     choices: [wrong("DNS bekerja lebih lambat", "Cepat atau lambat tidak menentukan urutannya.", order), wrong("Supaya alamatnya tersimpan", "Bukan itu gunanya. Yang diperlukan nama situsnya.", order), right("DNS perlu nama situsnya")] },
@@ -71,7 +71,7 @@ const filling = (): Experiment => ({
 const say = (i: number) => `${STAGES[i]![0]}: ${STAGES[i]![1]}`;
 function gap(at: number, offer: [number, number, number], says: string, found: string, no: Round["choices"]): Round {
   const others = [...no];
-  return { ask: `Kotak nomor ${at+1} kosong. Kotak lainnya sudah benar.`, task: "Apa isinya?", says, found, before: trail({ gone: at }, ["Gambar Raka"]), after: trail({ look: [at] }, ["Gambar Raka"]), choices: offer.map(i => i === at ? right(say(i)) : others.shift()!) };
+  return { ask: `Kotak nomor ${at+1} kosong. Kotak lainnya sudah benar.`, task: "Kotak itu seharusnya diisi apa?", says, found, before: trail({ gone: at }, ["Gambar Raka"]), after: trail({ look: [at] }, ["Gambar Raka"]), choices: offer.map(i => i === at ? right(say(i)) : others.shift()!) };
 }
 const gaps = [
   gap(2, [3, 4, 2], "Sebelum router.", "DNS mencari IP, supaya paketnya punya tujuan.", [wrong(say(3), "Router sudah ada di kotak 4.", order), wrong(say(4), "Server sudah ada di kotak 5.", order)]),

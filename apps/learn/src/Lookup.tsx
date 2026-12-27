@@ -1,0 +1,42 @@
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { ActionButton } from "./ui/controls/Action";
+import styles from "./Encyclopedia.module.css";
+import css from "./Lookup.module.css";
+
+const Encyclopedia = lazy(() => import("./Encyclopedia"));
+
+type Props = { word: string } | { from: "desk" | "glossary"; className?: string };
+
+export function Lookup(props: Props) {
+  const [open, setOpen] = useState(false);
+  const modal = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => { if (open) modal.current?.showModal(); }, [open]);
+  const trigger = useRef<HTMLElement | null>(null);
+  const word = "word" in props ? props.word : undefined;
+  function show(button: HTMLButtonElement) {
+    trigger.current = button;
+    setOpen(true);
+  }
+  function close() {
+    setOpen(false);
+    trigger.current?.focus({ preventScroll: true });
+  }
+  return <>
+    {"word" in props
+      ? <button className={css.word} aria-haspopup="dialog" onClick={e => show(e.currentTarget)}>{word}</button>
+      : <ActionButton variant="quiet" className={props.className} aria-haspopup="dialog" onClick={e => show(e.currentTarget)}>
+        Ensiklopedia
+      </ActionButton>}
+    {open && createPortal(
+      <dialog ref={modal} aria-label="Ensiklopedia" className={styles.panel}
+        onTouchStart={event => event.stopPropagation()} onTouchEnd={event => event.stopPropagation()}
+        onKeyDown={event => event.stopPropagation()} onCancel={event => event.stopPropagation()}
+        onClose={event => { event.stopPropagation(); close(); }}>
+        <Suspense fallback={<span role="status">Membuka ensiklopedia…</span>}>
+          <Encyclopedia initial={word?.toLowerCase()} library={"word" in props || props.from === "desk"}
+            close={() => modal.current?.close()} />
+        </Suspense>
+      </dialog>, document.body)}
+  </>;
+}

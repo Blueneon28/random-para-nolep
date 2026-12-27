@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { isCalm, useSettings } from "../lib/settings";
 import { usePalette } from "../lib/palette";
-import { draw, interpolate, poses, type Cat, type Mood } from "./draw";
+import { draw, interpolate, poses, sharpness, type Cat, type Mood } from "./draw";
 
 export function Portrait({cat,mood,mini=false}:{cat:Cat;mood:Mood;mini?:boolean}) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -15,7 +15,7 @@ export function Portrait({cat,mood,mini=false}:{cat:Cat;mood:Mood;mini?:boolean}
     let start:number|undefined, frame=0, hiddenAt=0;
     const render = () => draw(ctx,cat,pose.current,texture,{ink:colours["--comic-ink"],paper:colours["--comic-paper"]},mini);
     const resize = () => {
-      const size = Math.round(canvas.clientWidth*Math.min(devicePixelRatio,2));
+      const size = Math.round(canvas.clientWidth*sharpness(canvas));
       if(size && canvas.width !== size) {
         canvas.width=canvas.height=size;
         render();
@@ -44,17 +44,20 @@ export function Portrait({cat,mood,mini=false}:{cat:Cat;mood:Mood;mini?:boolean}
     };
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
+    // A larger zoom leaves the size that is observed as it was.
+    addEventListener("resize",resize);
     if(mini || from===target || isCalm()) pose.current=target;
     else {
       frame=requestAnimationFrame(tick);
       media.addEventListener("change",finish);
       document.addEventListener("visibilitychange",visibility);
     }
-    if(canvas.width===Math.round(canvas.clientWidth*Math.min(devicePixelRatio,2))) render();
+    if(canvas.width===Math.round(canvas.clientWidth*sharpness(canvas))) render();
     else resize();
     return ()=>{
       cancelAnimationFrame(frame);
       observer.disconnect();
+      removeEventListener("resize",resize);
       media.removeEventListener("change",finish);
       document.removeEventListener("visibilitychange",visibility);
     };

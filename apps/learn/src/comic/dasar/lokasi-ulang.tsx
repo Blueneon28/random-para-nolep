@@ -13,19 +13,20 @@ type Own = Pick<Variant, "choices" | "reasons">;
 function alarm(value: number, address: 70 | 71 | 72, found: string, says: string, own: Own): Variant {
   const was = [6, 30, 4], draw = (cells: number[], legend: string, look: number[] = []) => shelf(cells, Array.of(legend), { first: 70, names: ["Jam", "Menit", "Volume"], look });
   return { ask: "Alarm Dini diatur jam 6.30. Jamnya di alamat 70, menitnya di 71, volumenya di 72.", more: `[CPU] menulis ${value} ke alamat ${address}.`, task: `Alarmnya jadi jam berapa?`, says,
-    before: draw(was, "Sebelum ditulis"), after: draw(was.map((one, i) => 70+i === address ? value : one), "Sesudah ditulis", [address-70]), found, why: "Kenapa begitu?", ...own };
+    before: draw(was, "Sebelum ditulis"), after: draw(was.map((one, i) => 70+i === address ? value : one), "Sesudah ditulis", [address-70]), found, ...own };
 }
 /** Two scores next to each other. The board shows what was really written. */
 function board(who: "Biru" | "Hijau", more: number, shown: [number, number], found: string, says: string, own: Own): Variant {
   const was = [8, 5], draw = (cells: number[], legend: string, look: number[] = []) => shelf(cells, Array.of(legend), { first: 20, names: ["Biru", "Hijau"], look });
   return { ask: `Skor tim Biru 8, di alamat 20. Skor tim Hijau 5, di alamat 21. Tim ${who} dapat ${more}, lalu papannya jadi ${shown[0]} dan ${shown[1]}.`, task: "Instruksi apa yang tadi dijalankan?", says,
-    before: draw(shown, "Papan skor sekarang"), after: draw(shown, "Yang tertimpa", shown.flatMap((one, i) => one === was[i] ? [] : [i])), found, why: "Apa buktinya?", ...own };
+    before: draw(shown, "Papan skor sekarang"), after: draw(shown, "Yang tertimpa", shown.flatMap((one, i) => one === was[i] ? [] : [i])), found, ...own };
 }
 
 export const lokasiCases: Cases = [
   {
     hint: "Lihat alamat yang ditulis, lalu cari data apa yang ada di sana. Data di alamat lain tetap.",
     same: { ask: "Koin dan alarm sama-sama punya alamatnya sendiri.", more: "Menulis ke satu alamat mengganti isi di sana saja.", lesson: ["Koin", "alamat 43", "isi berganti"], today: ["Alarm", "alamat 70–72", "satu berganti"] },
+    whys: ["Kenapa yang berubah menitnya?", "Kenapa jam alarmnya tidak berubah?", "Kenapa yang berubah jamnya?"],
     variants: [
       alarm(45, 71, "Alarmnya jadi 6.45.", "Lima belas menit lagi.", {
         choices: [wrong("6.30", "30 itu isi lama alamat 71. Sudah diganti.", old), right("6.45"), wrong("45.30", "Jam ada di alamat 70, dan alamat itu tidak ditulis.", beside)],
@@ -41,6 +42,7 @@ export const lokasiCases: Cases = [
   {
     hint: "Cari skor yang berubah. Alamatnya memberi tahu ke mana ditulis, dan isinya memberi tahu apa yang ditulis.",
     same: { ask: "Pemutar lagu dan papan skor sama-sama menampilkan isi [RAM].", more: "Data yang berubah menunjukkan alamat mana yang ditulis. Skor yang tertimpa harus ditulis lagi.", lesson: ["Lagu 12", "ke alamat", "volume"], today: ["Skor", "cek alamat", "dan isinya"] },
+    whys: ["Dari mana kamu tahu alamat 20 yang ditulis?", "Dari mana kamu tahu alamat 21 yang ditulis?", "Dari mana kamu tahu alamat 21 yang ditulis?"],
     variants: [
       board("Hijau", 1, [6, 5], "Skor Biru tertimpa angka 6.", "Kok Biru turun?", {
         choices: [right("Tulis 6 ke alamat 20"), wrong("Tulis 6 ke alamat 21", "Itu yang seharusnya. Papannya akan jadi 8 dan 6.", proof), wrong("Tulis 20 ke alamat 6", "Terbalik. 20 itu alamatnya, 6 itu isinya.", mixed)],

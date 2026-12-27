@@ -17,7 +17,8 @@ export type Trace = {
 export type Guess = { thought: string; truth: string; times: number; trace?: Trace };
 export type Group = { id: string; name: string; /** Set for the lessons that trace their mistakes. */ nol?: Lesson; guesses: Guess[] };
 
-const PARTS: Record<string, string> = { kejadian: "Kejadian", coba: "Coba sendiri", kesimpulan: "Kesimpulan", ulang: "Tes ulang" };
+/** What the parts of a computer lesson are called. */
+export const PARTS: Record<string, string> = { kejadian: "Kejadian", coba: "Coba sendiri", kesimpulan: "Kesimpulan", ulang: "Tes ulang" };
 /** A wrong answer stays pressable in some comics. Two taps this close are one mistake. */
 const DOUBLE_TAP = 1000;
 

@@ -26,7 +26,7 @@ const stages = (): Experiment => ({
     moves: [{ label: "Tunggu fotonya", next: () => ({
       feedback: "seen", ask: "Fotonya datang di atas tombol. Simpan turun dari baris 2 ke baris 3.", more: "Halaman digambar bertahap. Yang datang belakangan bisa menggeser yang sudah tampil.",
       display: layout([TITLE, PHOTO, SAVE], legend, { look: "Simpan" }), says: "Oh, didorong turun.",
-      moves: [{ label: "Hitung gesernya", next: () => quiz(shifts, "Pendatang baru di atas tombol mendorongnya turun sebanyak barisnya. Kalau di bawah tombol, tombolnya diam.", shiftRight) }],
+      moves: [{ label: "Hitung gesernya", next: () => quiz(shifts, "Yang baru datang di atas tombol mendorong tombolnya turun sebanyak barisnya. Kalau datang di bawah, tombolnya diam.", shiftRight) }],
     }) }],
   }) }],
 });
@@ -43,7 +43,7 @@ const shifts = [
   shift(1, "Simpan di baris 2. Komentar Raka datang tepat di atasnya.", "Sekarang di atas.", [TITLE, SAVE], [TITLE, note, SAVE], "Simpan turun satu baris, dari 2 ke 3.",
     [wrong("Baris 2", "Komentarnya datang di atas Simpan, jadi Simpan terdorong.", below), wrong("Baris 4", "Komentarnya cuma satu baris.", below)]),
 ];
-const shiftRight = (now: Round): Experiment => ({ ask: now.found, more: "Yang bergeser cuma yang letaknya di bawah pendatang baru.", display: now.after, says: "Bisa ditebak, ya.", complete: true });
+const shiftRight = (now: Round): Experiment => ({ ask: now.found, more: "Yang bergeser cuma yang letaknya di bawah bagian yang baru datang.", display: now.after, says: "Bisa ditebak, ya.", complete: true });
 
 /* 2. A place kept free. */
 
@@ -112,7 +112,7 @@ const shop = (): Experiment => ({
 const reasons = ["Iklannya datang belakangan", "Halamannya di-refresh", "Jarinya meleset"];
 function log(at: 0 | 1 | 2, whose: string, rows: [string, string, string], says: string, found: string, no: Round["choices"]): Round {
   const rest = [...no], show = (look: number[]) => sheet([["Detik 1", rows[0]], ["Detik 2", rows[1]], ["Detik 3", rows[2]]], look, [`Yang terjadi di HP ${whose}`]);
-  return { ask: `${whose} menekan Bayar, tapi yang terbuka iklan.`, task: "Apa yang terjadi?", says, found, before: show([]), after: show([1]), choices: reasons.map((label, i) => i === at ? right(label) : rest.shift()!) };
+  return { ask: `${whose} menekan Bayar, tapi yang terbuka iklan.`, task: "Kenapa yang terbuka iklannya?", says, found, before: show([]), after: show([1]), choices: reasons.map((label, i) => i === at ? right(label) : rest.shift()!) };
 }
 const logs = [
   log(2, "Kakek", ["Bayar dan iklan tampil", "tidak ada yang baru", "iklan ditekan"], "Kakek ngotot.", "Tidak ada yang bergeser. Iklannya sudah di situ sejak detik 1, tepat di sebelah Bayar.",

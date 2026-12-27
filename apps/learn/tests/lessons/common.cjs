@@ -46,9 +46,7 @@ function parseCli(argv = process.argv.slice(2)) {
  * Reads apps/learn/src/lessons/index.ts to derive the authoritative lesson registry,
  * scene counts, and prerequisite graph without duplicating or guessing counts.
  */
-function readRegistry() {
-  const indexPath = path.resolve(__dirname, "../../src/lessons/index.ts");
-  const src = fs.readFileSync(indexPath, "utf8");
+function readRegistry(src = fs.readFileSync(path.resolve(__dirname, "../../src/lessons/index.ts"), "utf8")) {
   const entries = [];
   const rowRe = /\{\s*id:\s*"([^"]+)"\s*,\s*code:\s*"([^"]+)"\s*,\s*mark:\s*"([^"]+)"\s*,\s*needs:\s*\[([^\]]*)\]\s*,\s*name:\s*"([^"]+)"[^}]*?(?:scenes:\s*\[([^\]]+)\]|stages:\s*\[([^\]]+)\],\s*load:)/gs;
   for (const m of src.matchAll(rowRe)) {
@@ -65,6 +63,8 @@ function readRegistry() {
   assert.equal(web.length, written, `index.ts has ${written} web lessons, ${web.length} were read`);
   return { all: entries, web };
 }
+/** Whether every lesson of a list is read. An older list may be written in a way the pattern above does not know. */
+const readsWhole = (src) => { try { return readRegistry(src).all.length === (src.match(/\{\s*id:\s*"/g) ?? []).length; } catch { return false; } };
 
 function ensureWritableXdg() {
   const xdgBase = path.join(os.tmpdir(), "rpn-q03-xdg");
@@ -465,6 +465,7 @@ function runStandalone(runFn) {
 module.exports = {
   parseCli,
   readRegistry,
+  readsWhole,
   launchChromium,
   createLessonContext,
   getJournal,

@@ -10,16 +10,17 @@ function jobs(offer: [Job, Job, Job], good: Job, no: string[], belief: readonly 
   return offer.map(job => job === good ? right(WORK[job].label) : wrong(WORK[job].label, others.shift()!, belief));
 }
 const mend = (seen: [string, string][], ask: string, says: string, found: string, offer: [Job, Job, Job], good: Job, no: string[], reasons: Choice[]): Variant => ({
-  ask: `Aplikasi pinjam buku di sekolah Raka bermasalah. ${ask}`, task: "Tugas apa yang membereskannya?", says, found, why: "Apa petunjuknya?", reasons, before: sheet(seen, [], ["Aplikasi pinjam buku"]), after: crew({ look: [good] }, ["Yang membereskan"]), choices: jobs(offer, good, no, place),
+  ask: `Aplikasi pinjam buku di sekolah Raka bermasalah. ${ask}`, task: "Tugas apa yang membereskannya?", says, found, reasons, before: sheet(seen, [], ["Aplikasi pinjam buku"]), after: crew({ look: [good] }, ["Yang membereskan"]), choices: jobs(offer, good, no, place),
 });
 const team = (nia: string, bimo: string, uci: string, says: string, found: string, offer: [Job, Job, Job], good: Job, no: string[], reasons: Choice[]): Variant => ({
-  ask: "Nia, Bimo dan Uci membuat aplikasi jadwal futsal bertiga.", task: "Tugas apa yang belum dipegang siapa pun?", says, found, why: "Kenapa tidak boleh dibiarkan?", reasons, before: sheet([["Nia", nia], ["Bimo", bimo], ["Uci", uci]], [], ["Pembagian tugas"]), after: crew({ look: [good] }, ["Yang terlewat"]), choices: jobs(offer, good, no, person),
+  ask: "Nia, Bimo dan Uci membuat aplikasi jadwal futsal bertiga.", task: "Tugas apa yang belum dipegang siapa pun?", says, found, reasons, before: sheet([["Nia", nia], ["Bimo", bimo], ["Uci", uci]], [], ["Pembagian tugas"]), after: crew({ look: [good] }, ["Yang terlewat"]), choices: jobs(offer, good, no, person),
 });
 
 export const pilihCases: Cases = [
   {
     hint: "Halamannya tidak sampai: jaringan. Sampai tapi susunannya kacau: tampilan. Terbaca orang yang tidak berhak: keamanan.",
     same: { ask: "Jadwal Moci dan aplikasi pinjam buku rusak di tempat yang berlainan.", more: "Tugasnya dicari dari apa yang terjadi, bukan dari layarnya saja.", lesson: ["Jadwal Moci", "lihat gejala,", "cari tugasnya"], today: ["Pinjam buku", "lihat gejala,", "cari tugasnya"] },
+    whys: ["Dari mana kamu tahu itu soal tampilan?", "Dari mana kamu tahu itu soal keamanan?", "Dari mana kamu tahu itu soal jaringan?"],
     variants: [
       mend([["Daftar buku", "tampil"], ["Tombol Pinjam", "di luar layar"]], "Tombolnya tidak terlihat di HP kecil.", "Di laptop kelihatan.", "Susunan layarnya yang diubah. Itu membuat tampilan.", [3, 1, 5], 1, ["Server-nya nyala. Daftar bukunya sampai.", "Tidak ada data yang bocor."],
         [wrong("Bukunya banyak", "Banyaknya buku tidak menggeser tombol.", place), wrong("Server-nya jauh", "Isinya sudah sampai. Jaraknya bukan soal.", place), right("Isinya sampai, letaknya salah")]),
@@ -32,6 +33,7 @@ export const pilihCases: Cases = [
   {
     hint: "Sebut enam tugasnya: merancang, tampilan, server, jaringan, menguji, keamanan. Coret yang sudah ada pemegangnya.",
     same: { ask: "Aplikasi galon dan jadwal futsal sama-sama dikerjakan sedikit orang.", more: "Satu orang boleh memegang beberapa tugas. Yang penting keenamnya ada pemegangnya.", lesson: ["Air galon", "rangkap tugas,", "cari yang luput"], today: ["Jadwal futsal", "rangkap tugas,", "cari yang luput"] },
+    whys: ["Apa akibatnya kalau tidak ada yang menguji?", "Apa akibatnya kalau tidak ada yang menjaga keamanan?", "Apa akibatnya kalau tidak ada yang merancang?"],
     variants: [
       team("rancang, tampilan", "server, jaringan", "keamanan", "Bertiga saja.", "Menguji belum dipegang siapa pun.", [0, 3, 4], 4, ["Merancang dipegang Nia.", "Mengurus jaringan dipegang Bimo."],
         [wrong("Server-nya mati", "Server-nya dijaga Bimo.", person), right("Pemain menemukan salahnya"), wrong("Tidak ada layarnya", "Layarnya dibuat Nia.", person)]),

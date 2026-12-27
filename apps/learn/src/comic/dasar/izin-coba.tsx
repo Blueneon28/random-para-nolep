@@ -29,7 +29,7 @@ const guard = (): Experiment => ({
     }) }],
   }) }],
 });
-const acts = ["Dibuka", "Ditolak", "Ditampilkan pilihannya"];
+const acts = ["Membuka jalannya", "Menolak", "Menampilkan pilihan"];
 function table(at: 0 | 1 | 2, app: string, wants: string, says: string, rows: [string, string][], look: number, found: string, no: Round["choices"]): Round {
   const rest = [...no];
   return { ask: `Ini daftar izin di HP Raka. ${app} mau ${wants}.`, task: "Apa yang dilakukan sistem operasi?", says, found, before: sheet(rows, [], ["Izin di HP Raka"]), after: sheet(rows, [look], ["Izin di HP Raka"]), choices: acts.map((label, i) => i === at ? right(label) : rest.shift()!) };
@@ -95,7 +95,7 @@ const weighs = [
     [wrong(picks[0]!, "Memindahkan bidak tidak memerlukan lokasi.", needed), wrong(picks[2]!, "Sekali pun tidak perlu. Lokasi tidak dipakai untuk main catur.", needed)]),
   weigh(0, "Peta", "Lokasi", "Ibu memakai Peta tiap hari untuk mencari jalan. Peta meminta lokasi.", "Ibu butuh ini.", "Peta perlu tahu lokasi Ibu tiap kali mencari jalan.",
     [wrong(picks[1]!, "Tanpa lokasi, Peta tidak tahu Ibu ada di mana.", never), wrong(picks[2]!, "Bisa, tapi Ibu harus memilih lagi tiap hari.", ends)], "Ibu"),
-  weigh(2, "Papan", "Kamera", "Papan menerjemahkan tulisan lewat kamera. Dini cuma memerlukannya sekali ini.", "Cuma satu papan.", "Kameranya diperlukan, tapi cuma sekali ini.",
+  weigh(2, "Papan", "Kamera", "Aplikasi Papan menerjemahkan tulisan lewat kamera. Dini cuma memerlukannya sekali ini.", "Cuma satu papan.", "Kameranya diperlukan, tapi cuma sekali ini.",
     [wrong(picks[0]!, "Dini tidak akan memakainya lagi. Beri secukupnya.", more), wrong(picks[1]!, "Tanpa kamera, papan namanya tidak terbaca.", never)]),
 ];
 const weighRight = (now: Round): Experiment => ({ ask: now.found, more: "Cocokkan izin dengan tugas aplikasinya, lalu beri secukupnya.", display: now.after, says: "Secukupnya saja.", complete: true });
@@ -109,7 +109,7 @@ const aunt = (): Experiment => ({
 const things = ["Kamera", "Kontak", "Lokasi"];
 function clue(at: 0 | 1 | 2, whose: string, ask: string, says: string, found: string, no: Round["choices"]): Round {
   const rest = [...no], show = (look: number[]) => sheet(things.map(thing => [thing, "diizinkan"]), look, [`Izin Topeng di HP ${whose}`]);
-  return { ask, task: "Izin mana yang mungkin dipakai?", says, found, before: show([]), after: show([at]), choices: things.map((label, i) => i === at ? right(label) : rest.shift()!) };
+  return { ask, task: "Izin mana yang mungkin dipakai Topeng?", says, found, before: show([]), after: show([at]), choices: things.map((label, i) => i === at ? right(label) : rest.shift()!) };
 }
 const clues = [
   clue(1, "Tante", "Teman-teman Tante mendapat pesan iklan di nomor mereka.", "Dari mana nomornya?", "Nomor teman Tante ada di kontak. Izin itu yang membuka jalannya.",

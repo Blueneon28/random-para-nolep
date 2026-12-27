@@ -51,7 +51,7 @@ export const tries = {
 const cable: Mission<Sending> = {
   start: { size: 3, free: 900, via: "Wi-Fi", out: false, limit: 5 },
   ask: "Foto Moci di HP Dini gagal terkirim.", more: where, says: "Lho, kok gagal?",
-  view: (_, solved) => card(solved, "HP Dini"), clues: photoClues("HP Dini"), legend: "HP Dini", causes: photoCauses,
+  view: (_, solved) => card(solved, "HP Dini"), clues: photoClues("HP Dini"), legend: "HP Dini", causes: photoCauses, question: "Kenapa fotonya gagal terkirim?",
   goal: "Kabel dari router ke luar rumah baru dibetulkan besok. Dini mau fotonya terkirim sekarang.",
   acts: [tries.shrink, { ...tries.mobile, next: now => ({ ...now, via: "data seluler", out: true }) }, tries.move],
   solved: arrived, hint: photoHint, done: { ask: "Lewat data seluler, fotonya terkirim. Kode 201 datang dari server.", more: "Garis sinyal Wi-Fi dari tadi penuh, tapi cuma sampai router.", says: "Terkirim, Moci!" },
@@ -59,7 +59,7 @@ const cable: Mission<Sending> = {
 const crammed: Mission<Sending> = {
   start: { size: 4, free: 1, via: "Wi-Fi", out: true, limit: 5 },
   ask: "Foto sepeda di HP Raka juga gagal terkirim.", more: where, says: "Tulisannya sama persis.",
-  view: (_, solved) => card(solved, "HP Raka"), clues: photoClues("HP Raka"), legend: "HP Raka", causes: photoCauses,
+  view: (_, solved) => card(solved, "HP Raka"), clues: photoClues("HP Raka"), legend: "HP Raka", causes: photoCauses, question: "Kenapa fotonya gagal terkirim?",
   goal: "Raka tidak mau kehilangan video apa pun. Laptopnya masih lega.",
   acts: [tries.mobile, { ...tries.shrink, ask: "Foto kecilnya tidak bisa dibuat. HP-nya tidak punya ruang untuk menyimpannya.", more: "Fotonya masih gagal terkirim." }, { ...tries.move, next: now => ({ ...now, free: 600 }) }],
   solved: arrived, hint: photoHint, done: { ask: "Video lama dipindah ke laptop. Fotonya terkirim, dan kode 201 datang.", more: "Tulisan gagalnya sama dengan di HP Dini, padahal jaringan Raka dari tadi jalan.", says: "HP-ku yang penuh!" },

@@ -98,7 +98,7 @@ type Seen = [noon: number, night: number, used: string];
 const measured = ([noon, night, used]: Seen, look: number[] = []) => sheet([["Latency siang", `${noon} milidetik`], ["Latency malam", `${night} milidetik`], ["Jalur terpakai", used]], look, ["Panggilan Tante"]);
 function claim(at: 0 | 1 | 2, now: Seen, ask: string, says: string, found: string, no: Round["choices"]): Round {
   const others = [...no];
-  return { ask, task: "Apa sebabnya?", says, found, before: measured(now), after: measured(now, at === 2 ? [2] : [0, 1]), choices: kinds.map((label, i) => i === at ? right(label) : others.shift()!) };
+  return { ask, task: "Apa sebab gangguannya?", says, found, before: measured(now), after: measured(now, at === 2 ? [2] : [0, 1]), choices: kinds.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 const claims = [
   claim(1, [40, 260, "separuh"], "Siang lancar. Malam gerakannya terlambat.", "Malamnya saja?", "Latency-nya naik cuma waktu ramai, jadi queue.", [wrong(kinds.at(0)!, "Kalau server-nya jauh, siang pun latency-nya besar.", where), wrong(kinds.at(2)!, "Jalurnya baru terpakai separuh.", wide)]),

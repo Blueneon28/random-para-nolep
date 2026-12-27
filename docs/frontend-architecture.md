@@ -34,6 +34,7 @@ Satu keadaan punya satu pemilik. Yang lain membaca atau menghitung darinya.
 | Proyek yang dikirim | `lib/projects.ts` | `useProjects()` |
 | Tekstur, gerak, huruf | `lib/settings.ts`, dan `index.html` sebelum gambar pertama | `useSettings()`, `isCalm()`, atau `data-*` di CSS |
 | Warna untuk canvas | `lib/palette.ts` | `usePalette()` |
+| Langkah yang sudah dikirim sebagai bikin bingung, sampai halaman dimuat ulang | `Stuck.tsx` | Tombolnya sendiri |
 | Jawaban yang sedang dikerjakan | Komponen materinya, dengan `useState` | Props |
 
 - **Terkunci, lulus, dan saran berikutnya dihitung**, tidak disimpan. Rumusnya di `lib/progress.ts`, aturannya di [skill-tree.md](skill-tree.md). **Dijaga** `lib/progress.test.ts`.

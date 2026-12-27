@@ -15,6 +15,8 @@ export type Mission<S> = {
   view: (now: S, solved: boolean) => Display;
   clues: { label: string; /** One line in the overview, once it was opened. */ row: (now: S) => [name: string, value: string]; show: (now: S) => { ask: string; display: Display } }[];
   legend: string;
+  /** Asked above the causes, and names the symptom. */
+  question: string;
   causes: { label: string; holds: (now: S) => boolean; /** What speaks for it or against it. */ reply: (now: S) => string; thought: string; truth: string }[];
   goal: string;
   /** Without `next` it does not help here, and is undone. */
@@ -36,11 +38,11 @@ const overview = <S,>(m: Mission<S>, { now, seen }: At<S>) => sheet(m.clues.map(
 /** Looking is free and can be done again. Only a cause that is pointed at gets judged. */
 function look<S>(m: Mission<S>, at: At<S>, i: number): Experiment {
   const then = { ...at, seen: [...new Set([...at.seen, i])] }, { ask, display } = m.clues[i]!.show(at.now);
-  return { feedback: null, ask, display, task: "Cukup, atau cek yang lain?", says: then.seen.length < 2 ? "Baru satu bukti." : then.seen.length < 3 ? "Dua bukti." : "Semua sudah dicek.",
+  return { feedback: null, ask, display, task: "Buktinya sudah cukup, atau cek yang lain?", says: then.seen.length < 2 ? "Baru satu bukti." : then.seen.length < 3 ? "Dua bukti." : "Semua sudah dicek.",
     moves: [...m.clues.flatMap((clue, j) => j === i ? [] : [{ label: clue.label, next: () => look(m, then, j) }]), { label: "Tunjuk sebabnya", next: () => point(m, then) }] };
 }
 function point<S>(m: Mission<S>, at: At<S>): Experiment {
-  return { feedback: "guess", ask: `Kamu sudah membuka ${at.seen.length} dari ${m.clues.length} bukti.`, task: "Apa sebabnya?", says: "Hmm, apa ya?", display: overview(m, at),
+  return { feedback: "guess", ask: `Kamu sudah membuka ${at.seen.length} dari ${m.clues.length} bukti.`, task: m.question, says: "Hmm, apa ya?", display: overview(m, at),
     moves: m.causes.map(cause => ({ label: cause.label, assessment: cause.holds(at.now) ? "correct" as const : { thought: cause.thought, truth: cause.truth },
       next: () => cause.holds(at.now) ? found(m, at, cause.reply(at.now)) : missed(m, { ...at, misses: at.misses + 1 }, cause.reply(at.now)) })) };
 }
@@ -123,7 +125,7 @@ export const idle = {
 const sewing: Mission<House> = {
   start: { line: 20, site: 60, others: 3, need: 8, cores: ["V V V V ", "G   G   "] },
   ask: "Video menjahit di HP Ibu macet terus.", more: where, says: "Ibu jadi bingung.",
-  view: (_, solved) => player(solved, "HP Ibu"), clues: videoClues("HP Ibu"), legend: "HP Ibu", causes: videoCauses,
+  view: (_, solved) => player(solved, "HP Ibu"), clues: videoClues("HP Ibu"), legend: "HP Ibu", causes: videoCauses, question: "Kenapa videonya macet?",
   goal: "Ibu perlu membaca tulisan kecil di video itu, jadi gambarnya harus tetap tajam.",
   acts: [idle.close, { ...idle.pause, next: now => ({ ...now, others: 0 }) }, { ...idle.blur, shows: player(false, "HP Ibu", true) }],
   solved: plays, hint: videoHint, done: { ask: "Unduhan lain dijeda. HP Ibu mendapat 20 Mbps, dan videonya lancar.", more: "Yang kurang bagian jalurnya. Aplikasi lain dan mutunya tidak perlu diubah.", says: "Ibu bisa lanjut!" },
@@ -131,7 +133,7 @@ const sewing: Mission<House> = {
 const drawing: Mission<House> = {
   start: { line: 20, site: 60, others: 0, need: 8, cores: ["FFVFFFVF", "GGGGGGGG"] },
   ask: "Video menggambar di laptop Raka macet terus.", more: where, says: "Persis seperti Ibu.",
-  view: (_, solved) => player(solved, "laptop Raka"), clues: videoClues("laptop Raka"), legend: "Laptop Raka", causes: videoCauses,
+  view: (_, solved) => player(solved, "laptop Raka"), clues: videoClues("laptop Raka"), legend: "Laptop Raka", causes: videoCauses, question: "Kenapa videonya macet?",
   goal: "Raka mau videonya lancar sekarang. Foto dan Game boleh dilanjutkan nanti.",
   acts: [idle.pause, { ...idle.blur, ask: "Mutunya turun, tapi videonya masih macet.", more: "Datanya sudah cukup dari tadi. Yang kurang giliran CPU. Mutunya dikembalikan." }, { ...idle.close, next: now => ({ ...now, cores: ["V V V V ", "        "] }) }],
   solved: plays, hint: videoHint, done: { ask: "Foto dan Game ditutup. Video mendapat 4 giliran, dan gambarnya lancar.", more: "Gejalanya sama dengan HP Ibu, tapi sebabnya lain. Cadangan videonya dari tadi masih ada.", says: "Beda sebab, ternyata." },

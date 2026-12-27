@@ -73,7 +73,7 @@ export function board(world: World, lines: Token[] = [], ran = 0, open = false):
       })}
       {open && <text x={left + 4} y="153" fontSize="30" fontWeight="bold" stroke="none">?</text>}
     </>,
-    label: `Kisi ${world.cols*world.rows} petak, ${world.cols} ke samping. ${who} di petak ${now.at}. ` +
+    label: `Papan ${world.cols*world.rows} petak, ${world.cols} ke samping. ${who} di petak ${now.at}. ` +
       (things.length ? `${thing} di petak ${things.join(", ")}. ${thing} terambil ${now.got.length} dari ${things.length}. ` : "") +
       (lines.length ? `Instruksinya: ${told(lines)}. Sudah dijalankan ${ran} dari ${all.length} langkah. ` : "Belum ada instruksi. ") + `Jejak: ${trace(now)}.`,
     legend: ["Jejak " + now.trail.join(" "), things.length ? `${thing} ${now.got.length}` : "Petak " + now.at],

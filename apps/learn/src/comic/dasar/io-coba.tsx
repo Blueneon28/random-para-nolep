@@ -6,17 +6,17 @@ type Slip = [thought: string, truth: string, slip: string];
 
 /** 1/4. The same three parts are offered for every place, so the right one moves along the row. */
 const places: { ask: string; task: string; says: string; right: string; wrong: Record<string, Slip> }[] = [
-  { ask: "Dari jari Dini sampai bunyi do, ada tiga bagian HP yang bekerja berurutan.", task: "Pilih bagian pertama, yang merasakan jari Dini.", says: "Mulai dari mana?",
+  { ask: "Dari jari Dini sampai bunyi do, ada tiga bagian HP yang bekerja berurutan.", task: "Bagian mana yang pertama bekerja, yaitu merasakan jari Dini?", says: "Mulai dari mana?",
     right: "Layar sentuh", wrong: {
       "Aplikasi piano": ["Bagian yang pertama merasakan jari Dini adalah aplikasi piano.", "Aplikasi tidak bisa merasakan jari. Ia baru bekerja sesudah layar sentuh mengirim sinyal.", "Aplikasi piano tidak bisa merasakan jari. Ia menunggu sinyal dari bagian lain."],
       Speaker: ["Bagian yang pertama merasakan jari Dini adalah speaker.", "Speaker hanya mengeluarkan bunyi. Yang merasakan jari adalah layar sentuh.", "Speaker hanya mengeluarkan bunyi. Ia tidak merasakan jari."],
     } },
-  { ask: "Layar sentuh mengirim sinyal listrik: ada sentuhan di titik ini.", task: "Pilih bagian kedua, yang menentukan apa yang dilakukan HP.", says: "Terus ke mana?",
+  { ask: "Layar sentuh mengirim sinyal listrik: ada sentuhan di titik ini.", task: "Bagian mana yang kedua, yaitu menentukan apa yang dilakukan HP?", says: "Terus ke mana?",
     right: "Aplikasi piano", wrong: {
       "Layar sentuh": ["Layar sentuh yang menentukan bahwa HP harus membunyikan do.", "Layar sentuh hanya melaporkan di mana jari menyentuh. Aplikasi piano yang tahu bahwa di titik itu ada tuts do.", "Layar sentuh hanya melaporkan letak sentuhan. Ia tidak tahu di situ ada tuts."],
       Speaker: ["Speaker yang menentukan bahwa HP harus membunyikan do.", "Speaker tidak memilih apa-apa. Ia berbunyi kalau disuruh aplikasi.", "Speaker tidak memilih apa-apa. Ia menunggu disuruh."],
     } },
-  { ask: "Aplikasi piano menjalankan [instruksi]: bunyikan do.", task: "Pilih bagian ketiga, yang mengubah instruksi itu jadi bunyi.", says: "Satu lagi.",
+  { ask: "Aplikasi piano menjalankan [instruksi]: bunyikan do.", task: "Bagian mana yang ketiga, yaitu mengubah instruksi itu jadi bunyi?", says: "Satu lagi.",
     right: "Speaker", wrong: {
       "Layar sentuh": ["Bunyi do keluar dari layar sentuh.", "Layar sentuh merasakan jari dan menampilkan gambar. Bunyi keluar dari speaker.", "Layar sentuh merasakan jari dan menampilkan gambar. Bunyi keluar dari bagian lain."],
       "Aplikasi piano": ["Aplikasi piano sendiri yang mengeluarkan bunyi.", "Aplikasi hanya memberi instruksi. Yang bergetar dan mengeluarkan bunyi adalah speaker.", "Aplikasi hanya memberi instruksi. Bagian lain yang mengeluarkan bunyinya."],
@@ -72,8 +72,8 @@ function inspect(line: Line, { seen, misses, hinted, slip }: Turn): Experiment {
     feedback: slip ? undefined : seen ? "seen" : null,
     ask: slip ?? (seen ? foundAt(line, cause, seen - 1)[1] : line.opens[misses ? 1 : 0]),
     task: !seen ? "Periksa jalurnya dari depan, mulai dari " + parts[0].as + "."
-      : seen < 3 ? "Kalau jalurnya putus di sini, pilih itu, atau periksa bagian berikutnya."
-      : "Pilih bagian pertama yang membuat jalurnya putus.",
+      : seen < 3 ? "Jalurnya putus di sini, atau lanjut periksa bagian berikutnya?"
+      : "Di bagian mana jalurnya pertama kali putus?",
     display: shown(line, cause, seen, hinted && !seen ? 0 : -1), says: slip ? "Cek lagi." : seen ? "Hmm." : line.says,
     moves: [
       ...(seen < 3 ? [{ label: "Periksa " + parts[seen]!.as, next: go({ seen: seen + 1 }) }] : []),
@@ -144,7 +144,7 @@ function sort(misses: number): Experiment {
   const { ask, role, parts, right, why, done, says } = pairs[misses % pairs.length]!;
   const display = path(parts.map(name => ({ name: name.replace("Aplikasi ", "").replace(/^./, first => first.toUpperCase()), found: "" })));
   return {
-    ask, task: "Pilih bagian yang menjadi " + role + ".", display, says,
+    ask, task: "Bagian mana yang menjadi " + role + "?", display, says,
     moves: parts.map((label, i) => i === right ? { label, assessment: "correct" as const, next: (): Experiment => ({
       ask: done, more: "Layar sentuh bisa dua-duanya.", display, says: "Masuk dan keluar.", complete: true,
     }) } : { label, assessment: { thought: ask + " " + label + " adalah " + role + ".", truth: why[i]! }, next: (): Experiment => ({

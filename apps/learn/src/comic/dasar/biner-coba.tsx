@@ -99,16 +99,16 @@ function why(now: Round, slip?: string): Experiment {
 function flip(from: number, bit: number, says: string, others: [number, number]): Round {
   const to = from ^ bit, on = !!(to & bit), code = codeOf(from, 4);
   return {
-    ask: `Papannya ${code}, jadi ada ${from} kue. Lampu ${bit} dibalik jadi ${on ? "nyala" : "mati"}.`, task: "Berapa kue yang terbaca sekarang?", says,
+    ask: `Papannya ${code}, jadi ada ${from} kue. Lampu ${bit} kepencet, jadi sekarang ${on ? "nyala" : "mati"}.`, task: "Berapa kue yang terbaca sekarang?", says,
     before: lamps(from), after: lamps(to, { line: `${from} ${on ? "+" : "−"} ${bit} = ${to} kue` }),
-    choices: [right(`${to} kue`), wrong(`${others[0]} kue`, `Yang dibalik lampu ${bit}, jadi jumlahnya berubah ${bit}, bukan 1.`, one), wrong(`${others[1]} kue`, `Lampu lain yang nyala tetap dihitung: ${sumOf(to)}.`, off)]
+    choices: [right(`${to} kue`), wrong(`${others[0]} kue`, `Yang berubah lampu ${bit}, jadi jumlahnya berubah ${bit}, bukan 1.`, one), wrong(`${others[1]} kue`, `Lampu lain yang nyala tetap dihitung: ${sumOf(to)}.`, off)]
       .sort((a, b) => parseInt(a.label) - parseInt(b.label)),
     found: `Papannya jadi ${codeOf(to, 4)}. ${from} ${on ? "+" : "−"} ${bit} = ${to} kue.`,
   };
 }
 const flips = [flip(6, 8, "Kepencet!", [7, 8]), flip(13, 4, "Yang ini mati.", [12, 4]), flip(12, 8, "Yang paling kiri.", [11, 8])];
 const flipRight = (now: Round): Experiment => ({
-  ask: now.found, more: "Satu lampu yang terbalik bisa mengubah jumlahnya banyak, tergantung letaknya.", display: now.after, says: "Untung ketahuan.",
+  ask: now.found, more: "Satu lampu yang salah bisa mengubah jumlahnya banyak, tergantung letaknya.", display: now.after, says: "Untung ketahuan.",
   moves: [{ label: "Tulis jumlah baru", next: () => quiz(writes, "Mulai dari lampu 8. Kalau masih kurang, tambah lampu yang lebih kecil.", writeRight) }],
 });
 const write = (value: number, says: string, choices: Round["choices"]): Round => ({

@@ -23,12 +23,12 @@ Kolom dugaan berisi **hipotesis yang belum diamati**. Tes otomatis sengaja memil
 
 | Tes episode | Sudah diajarkan, pertahankan | Dugaan keliru | Percobaan yang membantahnya | Batas model yang perlu dibahas |
 |---|---|---|---|---|
-| [01](../apps/learn/tests/nurut.cjs) | Volume, kamera dan pengaturan pembesaran | Tombol selalu melakukan hal yang sama | Tekan + di kamera lalu musik. Bandingkan jumlah foto dan volume | Aplikasi dan perangkat lain bisa punya aturan berbeda |
-| [02](../apps/learn/tests/data-digital.cjs) | Empat pola dan gerakan Moci | Jumlah lampu nyala sudah menentukan pesan | Kirim 01 dan 10 dengan tabel Dini. Gerakan berlawanan | Lampu mewakili dua keadaan. Arti gerak berasal dari kesepakatan |
-| [03](../apps/learn/tests/prosesor.cjs) | Skor 6, bonus 2, belanja dan tampilan lama | Angka di layar pasti hasil hitung terkini | Periksa hasil 8 saat layar masih menunjukkan 6 | Titik mewakili nilai. Satu aksi game dapat memerlukan banyak instruksi mesin |
-| [04](../apps/learn/tests/simpan.cjs) | Foto Moci, bintang, batal, timpa dan buka ulang | Yang terlihat terakhir pasti tersimpan | Bandingkan edit dengan dan tanpa Simpan sebelum listrik padam | Aplikasi contoh menyimpan manual. Aplikasi lain bisa menyimpan otomatis |
-| [05](../apps/learn/tests/memori.cjs) | Delapan kotak, kamera, musik, game, salinan kerja dan edit hilang | Membuka foto memindahkan satu-satunya salinan ke RAM | Buka foto, matikan HP, baca lagi foto asli | Kotak melukiskan kapasitas. Sistem dapat mengatur ulang pemakaian RAM dan ukuran gambar di RAM bisa berbeda dari data tersimpan |
-| [06](../apps/learn/tests/misi-hp.cjs) | Dua indikator, salinan video dan musik tetap hidup | Menutup aplikasi selalu memberi ruang menyimpan foto | Hentikan musik saat penyimpanan penuh. Hanya indikator RAM yang berubah dalam simulasi | Kegagalan juga bisa disebabkan izin. Diagnosis perlu bukti dari tahap yang gagal |
+| [01](../apps/learn/tests/komik/nurut.cjs) | Volume, kamera dan pengaturan pembesaran | Tombol selalu melakukan hal yang sama | Tekan + di kamera lalu musik. Bandingkan jumlah foto dan volume | Aplikasi dan perangkat lain bisa punya aturan berbeda |
+| [02](../apps/learn/tests/komik/data-digital.cjs) | Empat pola dan gerakan Moci | Jumlah lampu nyala sudah menentukan pesan | Kirim 01 dan 10 dengan tabel Dini. Gerakan berlawanan | Lampu mewakili dua keadaan. Arti gerak berasal dari kesepakatan |
+| [03](../apps/learn/tests/komik/prosesor.cjs) | Skor 6, bonus 2, belanja dan tampilan lama | Angka di layar pasti hasil hitung terkini | Periksa hasil 8 saat layar masih menunjukkan 6 | Titik mewakili nilai. Satu aksi game dapat memerlukan banyak instruksi mesin |
+| [04](../apps/learn/tests/komik/simpan.cjs) | Foto Moci, bintang, batal, timpa dan buka ulang | Yang terlihat terakhir pasti tersimpan | Bandingkan edit dengan dan tanpa Simpan sebelum listrik padam | Aplikasi contoh menyimpan manual. Aplikasi lain bisa menyimpan otomatis |
+| [05](../apps/learn/tests/komik/memori.cjs) | Delapan kotak, kamera, musik, game, salinan kerja dan edit hilang | Membuka foto memindahkan satu-satunya salinan ke RAM | Buka foto, matikan HP, baca lagi foto asli | Kotak melukiskan kapasitas. Sistem dapat mengatur ulang pemakaian RAM dan ukuran gambar di RAM bisa berbeda dari data tersimpan |
+| [06](../apps/learn/tests/komik/misi-hp.cjs) | Dua indikator, salinan video dan musik tetap hidup | Menutup aplikasi selalu memberi ruang menyimpan foto | Hentikan musik saat penyimpanan penuh. Hanya indikator RAM yang berubah dalam simulasi | Kegagalan juga bisa disebabkan izin. Diagnosis perlu bukti dari tahap yang gagal |
 
 ## Contoh lengkap untuk pilot RAM
 

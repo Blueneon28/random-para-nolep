@@ -10,7 +10,7 @@ const told:Card[] = [
       <Actor cat="Dini" mood="Senang">Oh, kamu yang tadi membalas!</Actor>
     </> },
   { line:"Dini mengirim [request]. Server membalas dengan [response].",
-    more:'Contoh request: "minta halaman Raka". Response-nya: halaman itu sendiri.',
+    more:'Aplikasi Dini yang meminta halaman Raka disebut [klien]. Response-nya berisi halaman itu.',
     art:<>
       <Night><Drawing view="0 0 420 200"><g stroke="var(--ink-strong)">
         <g transform="translate(0 12)"><Phone><Page x={27} y={52}/></Phone></g><g transform="translate(296 12) scale(.72)"><Guard mood="senang"/></g>

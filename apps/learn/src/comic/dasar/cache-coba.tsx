@@ -70,7 +70,7 @@ const near = (): Experiment => ({
 function pair(have: number[], reads: [number, number], says: string, misses: [string, string, string]): Round {
   const missing = reads.filter(address => !have.includes(address)), sum = (2-missing.length)*NEAR + missing.length*FAR;
   const told = reads.map(address => `${address} dari ${have.includes(address) ? "cache" : "RAM"}`).join(", ");
-  return { ask: `Cache berisi salinan ${have.join(" dan ")}. CPU membaca ${reads[0]}, lalu ${reads[1]}.`, task: "Berapa langkah semuanya?", says, before: cached(0, have), found: `${told}. Totalnya ${sum} langkah.`,
+  return { ask: `Cache berisi salinan alamat ${have.join(" dan ")}. CPU membaca alamat ${reads[0]}, lalu ${reads[1]}.`, more: "Dari cache 1 langkah, dari RAM 5 langkah.", task: "Berapa langkah semuanya?", says, before: cached(0, have), found: `${told}. Totalnya ${sum} langkah.`,
     after: cached(sum, [...have, ...missing], missing.length === 2 ? "far" : "near", missing.length === 2 ? missing : reads.filter(address => have.includes(address))),
     choices: [2, 6, 10].map((steps, i) => steps === sum ? right(`${steps} langkah`) : wrong(`${steps} langkah`, misses[i]!, steps < sum ? all : none)) };
 }
@@ -151,14 +151,14 @@ const stays = [stay([80, 81, 82, 80, 83, 84], [81, 82, 80], "Yang mana, ya?"), s
 const stayRight = (now: Round): Experiment => ({ ask: now.found, more: "Dua data lain harus diambil dari RAM lagi kalau diperlukan.", display: now.after, says: "Ketemu!",
   moves: [{ label: "Cek langkah yang naik", next: () => quiz(causes, "Lihat apa yang dibaca sebelumnya. Baru dinyalakan, alamatnya bertambah, atau ada aplikasi lain?", causeRight) }] });
 const LABELS = ["Cache masih kosong", "Lebih dari 3 alamat", "Diganti data game"];
-function reason(ask: string, rows: [string, string][], spot: 0 | 1 | 2, misses: string[], found: string, says: string, look = 1): Round {
-  return { ask, task: "Apa sebabnya?", says, before: sheet(rows, [], ["Langkah tiap putaran"]), after: sheet(rows, Array.of(look), ["Langkah tiap putaran"]), found,
+function reason(ask: string, task: string, rows: [string, string][], spot: 0 | 1 | 2, misses: string[], found: string, says: string, look = 1): Round {
+  return { ask, task, says, before: sheet(rows, [], ["Langkah tiap putaran"]), after: sheet(rows, Array.of(look), ["Langkah tiap putaran"]), found,
     choices: LABELS.map((label, i) => i === spot ? right(label) : wrong(label, misses[i]!, cause)) };
 }
 const causes = [
-  reason("Aplikasi cuaca membaca suhu, hujan dan angin berputar-putar. Lalu Raka menambahkan jam.", [["3 data", "3 langkah"], ["Ditambah jam", "20 langkah"]], 1, ["Cache tidak kosong. Putaran sebelumnya cuma 3 langkah.", "", "Raka tidak membuka game."], "Ada 4 alamat bergantian, tempatnya cuma 3.", "Cuma ditambah satu!"),
-  reason("HP Raka baru dinyalakan. Aplikasi cuaca membaca suhu, hujan dan angin, lalu mengulanginya.", [["Putaran pertama", "15 langkah"], ["Putaran kedua", "3 langkah"]], 0, ["", "Yang dibaca cuma tiga alamat, jadi muat semua.", "Raka belum membuka game."], "Di putaran pertama belum ada salinan apa pun.", "Yang pertama lama.", 0),
-  reason("Aplikasi cuaca membaca suhu, hujan dan angin. Raka membuka game sebentar, lalu kembali ke cuaca.", [["Sebelum game", "3 langkah"], ["Sesudah game", "15 langkah"]], 2, ["Cache tidak kosong. Isinya data game yang baru dibaca.", "Yang dibaca aplikasi cuaca tetap tiga alamat.", ""], "Data game yang baru dibaca mengganti salinan data cuaca.", "Kok naik lagi?"),
+  reason("Aplikasi cuaca membaca suhu, hujan dan angin berputar-putar. Lalu Raka menambahkan jam.", "Kenapa langkahnya jadi 20?", [["3 data", "3 langkah"], ["Ditambah jam", "20 langkah"]], 1, ["Cache tidak kosong. Putaran sebelumnya cuma 3 langkah.", "", "Raka tidak membuka game."], "Ada 4 alamat bergantian, tempatnya cuma 3.", "Cuma ditambah satu!"),
+  reason("HP Raka baru dinyalakan. Aplikasi cuaca membaca suhu, hujan dan angin, lalu mengulanginya.", "Kenapa putaran pertama perlu lebih banyak langkah?", [["Putaran pertama", "15 langkah"], ["Putaran kedua", "3 langkah"]], 0, ["", "Yang dibaca cuma tiga alamat, jadi muat semua.", "Raka belum membuka game."], "Di putaran pertama belum ada salinan apa pun.", "Yang pertama lama.", 0),
+  reason("Aplikasi cuaca membaca suhu, hujan dan angin. Raka membuka game sebentar, lalu kembali ke cuaca.", "Kenapa langkahnya naik lagi?", [["Sebelum game", "3 langkah"], ["Sesudah game", "15 langkah"]], 2, ["Cache tidak kosong. Isinya data game yang baru dibaca.", "Yang dibaca aplikasi cuaca tetap tiga alamat.", ""], "Data game yang baru dibaca mengganti salinan data cuaca.", "Kok naik lagi?"),
 ];
 const causeRight = (now: Round): Experiment => ({ ask: now.found, more: "Datanya sendiri tetap ada di RAM. CPU cuma harus mengambilnya lagi.", display: now.after, says: "Ketahuan!",
   moves: [{ label: "Bedakan cache Chrome", next: () => ({

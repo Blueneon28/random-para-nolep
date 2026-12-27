@@ -9,13 +9,13 @@ const always = ["HP selalu menghentikan proses begitu tampilannya ditutup.", "HP
 
 type Own = Pick<Variant, "choices" | "reasons" | "found">;
 const tale = (did: string, says: string, to: Phone, look: (keyof Phone)[], own: Own): Variant => ({
-  ask: `Aplikasi Dongeng tampil di HP Ibu dan sedang bercerita. ${did}`, task: "Apa yang terjadi sesudah itu?", says, why: "Apa buktinya di gambar?",
+  ask: `Aplikasi Dongeng tampil di HP Ibu dan sedang bercerita. ${did}`, task: "Apa yang terjadi sesudah itu?", says,
   before: phone({ screen: "Dongeng", run: ["Dongeng"], files: ["Dongeng"] }, [], "Ibu"), after: phone(to, look, "Ibu"), ...own,
 });
 const ways = ["Ceritanya berlanjut", "Cuma prosesnya hilang", "File-nya ikut hilang"];
 
 const map = (says: string, state: Phone, to: Phone, look: (keyof Phone)[], own: Own): Variant => ({
-  ask: "Raka mencari jalan di Peta, lalu menonton Video. Pencariannya tidak disimpan.", task: "Apa yang tampak kalau Peta dibuka lagi?", says, why: "Dari mana kamu tahu?",
+  ask: "Raka mencari jalan di Peta, lalu menonton Video. Pencariannya tidak disimpan.", task: "Apa yang tampak kalau Peta dibuka lagi?", says,
   before: phone(state, [], "Raka"), after: phone(to, look, "Raka"), ...own,
 });
 const views = ["Jalan yang tadi dicari", "Peta mulai dari awal", "Peta diunduh dulu"];
@@ -24,6 +24,7 @@ export const prosesCases: Cases = [
   {
     hint: "Baris RAM menunjukkan apa yang sedang berjalan. Baris File menunjukkan apa yang terpasang.",
     same: { ask: "Lagu dan Dongeng sama-sama bisa berjalan tanpa tampil di layar.", more: "Lihat baris Layar, [RAM] dan File satu per satu.", lesson: ["Lagu", "tidak tampil,", "tetap bunyi"], today: ["Dongeng", "cek RAM,", "lalu File"] },
+    whys: ["Dari mana terlihat ceritanya masih berjalan?", "Dari mana terlihat Dongeng berhenti, tapi masih terpasang?", "Dari mana terlihat Dongeng tidak terpasang lagi?"],
     variants: [
       tale("Ibu menutup tampilannya.", "Ceritanya putus?", { screen: null, run: ["Dongeng"], files: ["Dongeng"] }, ["screen"], { found: "Tampilannya ditutup, ceritanya berlanjut.",
         choices: [right(ways[0]!), wrong(ways[1]!, "Yang ditutup cuma tampilannya. Prosesnya masih ada.", seen), wrong(ways[2]!, "Ibu tidak mencopotnya.", gone)],
@@ -39,6 +40,7 @@ export const prosesCases: Cases = [
   {
     hint: "Cari Peta di baris RAM dulu. Kalau tidak ada, cari di baris File.",
     same: { ask: "Lukis dan Peta bisa dihentikan HP waktu tidak tampil.", more: "Kapan itu terjadi, HP yang mengatur. Yang penting perlu disimpan dulu.", lesson: ["Lukis", "dihentikan,", "gambar hilang"], today: ["Peta", "cek baris", "RAM dulu"] },
+    whys: ["Kenapa Peta mulai dari awal?", "Kenapa pencariannya masih ada?", "Kenapa Peta harus diunduh dulu?"],
     variants: [
       map("Tadi sudah ketemu.", { screen: "Video", run: ["Video"], files: ["Peta", "Video"] }, { screen: "Peta", run: ["Video", "Peta"], files: ["Peta", "Video"] }, ["screen"], { found: "Peta mulai dari awal. Pencariannya hilang.",
         choices: [wrong(views[0]!, "Peta tadi tidak ada di RAM. Prosesnya sudah dihentikan.", forever), right(views[1]!), wrong(views[2]!, "File Peta masih ada, jadi tidak perlu mengunduh.", gone)],

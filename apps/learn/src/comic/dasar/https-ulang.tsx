@@ -10,19 +10,20 @@ const stored = ["Pemilik Wi-Fi bisa melihat semua yang ada di HP.", "Yang terlih
 const REAL = "air-desa.contoh", does = ["Masuk saja", "Tutup, namanya bukan itu", "Tunda, jalurnya terbuka"];
 function bill(at: 0 | 1 | 2, address: string, lock: string, says: string, found: string, no: Choice[], reasons: Choice[]): Variant {
   const others = [...no], table = (look: number[] = []) => sheet([["Alamat", address], ["Gembok", lock], ["Meminta", "sandi Kakek"]], look, ["Layar HP Kakek"]);
-  return { ask: `Kakek mau membayar air di ${REAL}, alamat yang tertulis di kuitansinya.`, task: "Apa yang sebaiknya Kakek lakukan?", says, found, why: "Apa yang menentukan?", reasons, before: table(), after: table(at === 1 ? [0] : at === 2 ? [1] : [0, 1]), choices: does.map((label, i) => i === at ? right(label) : others.shift()!) };
+  return { ask: `Kakek mau membayar air di ${REAL}, alamat yang tertulis di kuitansinya.`, task: "Apa yang sebaiknya Kakek lakukan?", says, found, reasons, before: table(), after: table(at === 1 ? [0] : at === 2 ? [1] : [0, 1]), choices: does.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 
 const parts = ["Situs dan isinya", "Nama situsnya saja", "Tidak tahu"];
 function train(at: 0 | 1 | 2, does: string, rows: [string, string], says: string, found: string, no: Choice[], reasons: Choice[]): Variant {
   const others = [...no], table = (look: number[] = []) => sheet([["Lewat Wi-Fi stasiun", rows[0]], ["HTTPS", rows[1]]], look, ["Kegiatan Tante"]);
-  return { ask: `Tante memakai Wi-Fi stasiun. ${does}`, task: "Apa yang bisa diketahui pemilik Wi-Fi?", says, found, why: "Apa tandanya?", reasons, before: table(), after: table(at === 2 ? [0] : [1]), choices: parts.map((label, i) => i === at ? right(label) : others.shift()!) };
+  return { ask: `Tante memakai Wi-Fi stasiun. ${does}`, task: "Apa yang bisa diketahui pemilik Wi-Fi?", says, found, reasons, before: table(), after: table(at === 2 ? [0] : [1]), choices: parts.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 
 export const httpsCases: Cases = [
   {
     hint: "Cek namanya dulu, huruf demi huruf, dengan yang di kuitansi. Kalau benar, baru lihat gemboknya.",
     same: { ask: "Toko sepatu Ibu dan tagihan air Kakek dicek dengan urutan yang sama.", more: "Nama dulu, baru gembok. Gembok dari [HTTPS] tidak menjamin pemiliknya jujur.", lesson: ["Toko sepatu", "nama, lalu", "gembok"], today: ["Tagihan air", "nama, lalu", "gembok"] },
+    whys: ["Kenapa Kakek sebaiknya menunda dulu?", "Dari mana kamu tahu itu situs lain?", "Kenapa Kakek boleh masuk?"],
     variants: [
       bill(2, REAL, "tidak ada", "Namanya sudah benar.", "Sandinya akan terbaca di jalan, jadi ditunda dulu.", [wrong(does.at(0)!, "Tanpa gembok, sandinya dikirim apa adanya.", plain), wrong(does.at(1)!, "Namanya sama persis dengan yang di kuitansi.", near)],
         [wrong("Kakek sedang di luar", "Tempatnya tidak menentukan. Jalurnya yang menentukan.", place), right("Tidak ada gembok"), wrong("Situsnya milik desa", "Pemiliknya tidak mengubah jalurnya.", honest)]),
@@ -35,13 +36,14 @@ export const httpsCases: Cases = [
   {
     hint: "Tanya: apakah ada yang lewat jaringan? Kalau ada, memakai HTTPS atau tidak?",
     same: { ask: "Wi-Fi kafe dan Wi-Fi stasiun melihat hal yang sama.", more: "Dengan [HTTPS], cuma nama situsnya. Tanpa itu, isinya juga.", lesson: ["Wi-Fi kafe", "lewat atau", "tidak?"], today: ["Wi-Fi stasiun", "lewat atau", "tidak?"] },
+    whys: ["Kenapa kursinya tidak terlihat?", "Kenapa bukunya tidak terlihat?", "Kenapa isinya ikut terlihat?"],
     variants: [
       train(1, "Ia memilih kursi di situs tiket yang memakai HTTPS.", ["ya", "ya"], "Dekat jendela!", "Yang terlihat Tante membuka situs tiket. Kursinya tidak.", [wrong(parts.at(0)!, "Halaman dan isinya teracak.", plain), wrong(parts.at(2)!, "Paketnya tetap harus sampai ke situs tiket.", cover)],
-        [wrong("Wi-Fi-nya milik umum", "Milik siapa pun, yang terlihat sama.", place), wrong("Situsnya ramai", "Banyaknya pengunjung tidak menentukan.", cover), right("Lewat, dan teracak")]),
+        [wrong("Wi-Fi-nya milik umum", "Milik siapa pun, yang terlihat sama.", place), wrong("Situsnya ramai", "Banyaknya pengunjung tidak menentukan.", cover), right("Dikirim, tapi diacak")]),
       train(2, "Ia membaca buku yang sudah tersimpan di HP.", ["tidak", "tidak perlu"], "Ceritanya seru.", "Bukunya tidak lewat jaringan.", [wrong(parts.at(0)!, "Tidak ada yang dikirim atau diminta.", stored), wrong(parts.at(1)!, "Tante tidak membuka situs apa pun.", stored)],
-        [right("Tidak ada yang lewat"), wrong("Bukunya terkunci", "Terkunci atau tidak, ia memang tidak lewat jaringan.", stored), wrong("Tante duduk jauh", "Jarak tidak menentukan apa yang lewat.", stored)]),
+        [right("Tidak ada yang dikirim"), wrong("Bukunya terkunci", "Terkunci atau tidak, ia memang tidak lewat jaringan.", stored), wrong("Tante duduk jauh", "Jarak tidak menentukan apa yang lewat.", stored)]),
       train(0, "Ia membaca pengumuman di situs lama yang masih memakai HTTP.", ["ya", "tidak"], "Keretanya telat?", "Halaman dan isinya terbaca di jalan.", [wrong(parts.at(1)!, "Itu kalau memakai HTTPS.", plain), wrong(parts.at(2)!, "Halamannya lewat jaringan stasiun.", stored)],
-        [wrong("Pengumumannya umum", "Rahasia atau bukan, yang terbaca sama.", plain), right("Lewat, dan tidak teracak"), wrong("Situsnya sudah lama", "Situs lama pun bisa memakai HTTPS. Yang ini belum.", plain)]),
+        [wrong("Pengumumannya umum", "Rahasia atau bukan, yang terbaca sama.", plain), right("Dikirim tanpa diacak"), wrong("Situsnya sudah lama", "Situs lama pun bisa memakai HTTPS. Yang ini belum.", plain)]),
     ],
   },
 ];

@@ -322,10 +322,10 @@ export function badgesOf(all: Entry[]) {
   const { made, passed, skills, cleared } = progressOf(all), firm = skills.filter((skill) => skill.state === "firm").length;
   const web = made.filter((lesson) => lesson.code.startsWith("WEB")), done = web.filter((lesson) => passed.has(lesson.id)).length;
   return [
-    { id: "nempel", mark: "2x", name: "Nempel", got: firm > 0, how: firm ? `${firm} skill selesai dites ulang` : "Berhasil tes ulang di 2 hari berbeda" },
-    { id: "ujian", mark: "!", name: "Tanpa contekan", got: passed.has("bengkel"), how: "Lulus Hari ujian tanpa nanya pelanggan" },
-    { id: "sub", mark: "ok", name: "Lulus ujian", got: cleared.size > 0, how: cleared.size ? `${cleared.size} sub-induk lulus ujian` : "Lulus ujian satu sub-induk" },
-    { id: "proyek", mark: "h1", name: "Halaman sendiri", got: done === web.length, how: done === web.length ? "Semua materi web pertama lulus" : `Luluskan semua materi web, baru ${done} dari ${web.length}` },
+    { id: "nempel", mark: "2x", name: "Nempel", got: firm > 0, how: firm ? `${firm} materi lulus tes ulang di 2 hari berbeda` : "Lulus tes ulang materi yang sama di 2 hari berbeda" },
+    { id: "ujian", mark: "!", name: "Tanpa petunjuk", got: passed.has("bengkel"), how: passed.has("bengkel") ? "Materi “Hari ujian” lulus tanpa petunjuk" : "Tamatkan materi “Hari ujian” tanpa membuka petunjuk" },
+    { id: "sub", mark: "ok", name: "Lulus ujian", got: cleared.size > 0, how: cleared.size ? `${cleared.size} kelompok skill lulus ujian` : "Lulus ujian satu kelompok skill, misalnya Tampilan" },
+    { id: "proyek", mark: "h1", name: "Tamat materi web", got: done === web.length, how: done === web.length ? "Semua materi web sudah lulus" : `Tamatkan semua materi web. Sekarang ${done} dari ${web.length}.` },
   ];
 }
 

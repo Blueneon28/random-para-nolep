@@ -25,6 +25,9 @@ Yang paling penting: **banyak bukan berarti menangkap.** Perbandingan ribuan tam
 | Tes menunggu waktu tetap | Menunggu keadaannya: tombolnya aktif, datanya datang | Lebih cepat, dan tidak gagal sendiri waktu laptop sibuk |
 | Kasus yang tidak mengubah apa-apa ikut dimainkan | Dihitung dulu mana yang berisiko, lalu itu saja yang dicoba | Tes akun: 145 jadi 41 detik di cek lengkap |
 | Memori habis | Jumlah yang jalan bersamaan mengikuti memori yang kosong | Puncak 4,6 GB |
+| Satu baris di daftar materi memicu semua tes, jadi tiket materi melewatkan `cek` | Daftar materi dan kamus dibaca per entri | Tiket materi: 1 materi dan layar daftar, bukan 58 materi |
+| Tiap komik membuka browser sendiri | Satu browser, empat komik sekaligus | 48 komik: 131 jadi 29 detik |
+| Build lama direkam ulang tiap daftar materi berubah, termasuk materi yang belum ada di sana | Tiap build ditanya dengan daftar materinya sendiri | Pembanding CSS di rilis: 470 jadi 258 detik selama rekamannya masih ada, dan `BEDA` 407 jadi 100 jenis |
 
 Cek lengkap dari nol turun dari 564 jadi **267 detik**, diukur 25 Desember 2026. Setelah itu tesnya justru menangkap lebih banyak: halaman selebar 683 px di layar HP 360 px ketahuan begitu tes yang buta tadi dibetulkan.
 

@@ -10,11 +10,11 @@ const more = ["Beri izin selama mungkin supaya tidak repot.", "Pilih yang secuku
 
 type Own = Pick<Variant, "choices" | "reasons" | "found">;
 const ride = (says: string, rows: [string, string][], look: number, own: Own): Variant => ({
-  ask: "Ojek di HP Paman mau membaca lokasi. Ini daftar izinnya.", task: "Apa yang dilakukan sistem operasi?", says, why: "Baris mana buktinya?", before: sheet(rows, [], ["Izin di HP Paman"]), after: sheet(rows, [look], ["Izin di HP Paman"]), ...own,
+  ask: "Aplikasi Ojek di HP Paman mau membaca lokasi. Ini daftar izinnya.", task: "Apa yang dilakukan sistem operasi?", says, before: sheet(rows, [], ["Izin di HP Paman"]), after: sheet(rows, [look], ["Izin di HP Paman"]), ...own,
 });
-const acts = ["Dibuka", "Ditolak", "Ditampilkan pilihannya"];
+const acts = ["Membuka jalannya", "Menolak", "Menampilkan pilihan"];
 const gym = (does: string, thing: string, says: string, way: "open" | "shut", own: Own): Variant => ({
-  ask: `Senam di HP Ibu ${does}`, task: "Pilihan mana yang cocok?", says, why: "Apa alasannya?", before: gate("Senam", thing, "ask", "Ibu"), after: gate("Senam", thing, way, "Ibu"), ...own,
+  ask: `Aplikasi Senam di HP Ibu ${does}`, task: "Pilihan mana yang cocok?", says, before: gate("Senam", thing, "ask", "Ibu"), after: gate("Senam", thing, way, "Ibu"), ...own,
 });
 const picks = ["Izinkan selama dipakai", "Jangan izinkan", "Izinkan sekali"];
 
@@ -22,6 +22,7 @@ export const izinCases: Cases = [
   {
     hint: "Cari baris yang aplikasinya Ojek dan halnya lokasi. Dua-duanya harus cocok.",
     same: { ask: "Izin Senter dan Ojek dibaca dengan cara yang sama.", more: "Satu izin untuk satu aplikasi dan satu hal.", lesson: ["Senter", "meminta", "kontak"], today: ["Ojek", "meminta", "lokasi"] },
+    whys: ["Baris mana yang membuat jalannya ditutup?", "Baris mana yang membuat jalannya dibuka?", "Baris mana yang menunjukkan Paman belum memilih?"],
     variants: [
       ride("Mau pulang, nih.", [["Ojek: kontak", "diizinkan"], ["Ojek: lokasi", "ditolak"], ["Peta: lokasi", "diizinkan"]], 1, { found: "Jalannya ditutup. Izin lokasi untuk Ojek ditolak.",
         choices: [wrong(acts[0]!, "Yang diizinkan membaca lokasi adalah Peta.", others), right(acts[1]!), wrong(acts[2]!, "Paman sudah memilih, dan izinnya ditolak.", chosen)],
@@ -37,6 +38,7 @@ export const izinCases: Cases = [
   {
     hint: "Apa yang mau dilakukan Senam dengan izin itu? Kalau tidak perlu, tolak. Kalau perlu, sekali atau tiap dipakai?",
     same: { ask: "Izin untuk Perekam dan Senam ditimbang dengan cara yang sama.", more: "Cocokkan dengan tugasnya, lalu beri secukupnya.", lesson: ["Perekam", "mikrofon,", "tiap sore"], today: ["Senam", "cek tugas,", "beri pas"] },
+    whys: ["Kenapa kontak tidak diizinkan?", "Kenapa kamera diizinkan selama dipakai?", "Kenapa mikrofon cukup diizinkan sekali?"],
     variants: [
       gym("memutar video latihan. Ia meminta kontak.", "Kontak", "Senam kok kontak?", "shut", { found: "Kontak tidak diizinkan. Videonya tetap bisa diputar.",
         choices: [wrong(picks[0]!, "Memutar video tidak memerlukan kontak.", needed), right(picks[1]!), wrong(picks[2]!, "Sekali pun tidak perlu untuk memutar video.", needed)],

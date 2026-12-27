@@ -46,7 +46,7 @@ const countRight = (now: Round): Experiment => ({ ask: now.found, more: "Ini uku
 
 function change(now: Partial<Sound>, ask: string, says: string, row: number, choices: Choice[]): Round {
   const sound = { ...FIRST, ...now };
-  return { ask, more: `Tadinya ${sizeOf(FIRST)}.`, task: `Sekarang berapa?`, says, choices, before: card(sound, ["Tadi 8 byte", "Kini ?"], Array.of(row)), after: card(sound, ["Tadi 8 byte", `Kini ${count(bytes(sound))}`], Array.of(row)), found: `${worked(sound)} = ${sizeOf(sound)}, yaitu ${bytes(sound)/bytes(FIRST)} kali semula.` };
+  return { ask, more: `Tadinya ${sizeOf(FIRST)}.`, task: `Sekarang berapa byte?`, says, choices, before: card(sound, ["Tadi 8 byte", "Kini ?"], Array.of(row)), after: card(sound, ["Tadi 8 byte", `Kini ${count(bytes(sound))}`], Array.of(row)), found: `${worked(sound)} = ${sizeOf(sound)}, yaitu ${bytes(sound)/bytes(FIRST)} kali semula.` };
 }
 const changes = [
   change({ channels: 2 }, "Rekaman pertama diganti jadi dua [kanal], kiri dan kanan. Yang lain tetap.", "Buat dua telinga.", 3, [wrong("8 byte", "Kanal kiri dan kanan disimpan sendiri-sendiri.", free), wrong("10 byte", "Bukan ditambah 2. Semua sampelnya jadi dua kali.", plus), right("16 byte")]),

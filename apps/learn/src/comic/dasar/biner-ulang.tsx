@@ -11,21 +11,22 @@ const count = ["Banyaknya pola sama dengan bilangan terbesarnya.", "Bilangan ter
 
 const marbles = (value: number, line?: string) => lamps(value, { of: "kelereng", line, legend: ["Tutup stoples"] });
 function jar(value: number, says: string, own: Pick<Variant, "choices" | "reasons">): Variant {
-  return { ask: `Tutup stoples kelereng punya empat lampu. Sekarang menulis ${codeOf(value, 4)}.`, task: "Berapa kelereng di dalamnya?", says,
-    before: marbles(value, "? kelereng"), after: marbles(value), found: `Ada ${value} kelereng.`, why: "Dari mana jumlah itu?", ...own };
+  return { ask: `Tutup stoples ini menghitung kelereng dengan empat lampu. Sekarang menulis ${codeOf(value, 4)}.`, task: "Berapa kelereng di dalamnya?", says,
+    before: marbles(value, "? kelereng"), after: marbles(value), found: `Ada ${value} kelereng.`, ...own };
 }
 
 const jumps = (size: number, line: string) => lamps(2 ** size - 1, { size, of: "lompatan", line, legend: ["Penghitung lompat tali"] });
 function rope(size: number, goal: number, more: number, says: string, own: Pick<Variant, "choices" | "reasons">): Variant {
   const top = 2 ** size - 1, last = 2 ** (size + more) - 1;
   return { ask: `Penghitung lompat tali punya ${size} lampu, cuma sampai ${top}. Dini perlu sampai ${goal} lompatan.`, task: "Paling sedikit tambah berapa lampu?", says,
-    before: jumps(size, `Terbesar: ${top}`), after: jumps(size + more, `Terbesar: ${last}`), found: `${size + more} lampu bisa menulis sampai ${last}.`, why: "Kenapa itu cukup?", ...own };
+    before: jumps(size, `Terbesar: ${top}`), after: jumps(size + more, `Terbesar: ${last}`), found: `${size + more} lampu bisa menulis sampai ${last}.`, ...own };
 }
 
 export const binerCases: Cases = [
   {
     hint: "Lihat angka di bawah tiap lampu. Jumlahkan hanya yang lampunya nyala.",
     same: { ask: "Kue dan kelereng dihitung dengan cara yang sama.", more: "Tiap letak punya arti sendiri. Jumlahkan arti lampu yang nyala.", lesson: ["Kue", "0101", "4 + 1 = 5"], today: ["Kelereng", "8, 4, 2, 1", "jumlahkan"] },
+    whys: ["Dari mana 9 itu?", "Dari mana 6 itu?", "Dari mana 10 itu?"],
     variants: [
       jar(9, "Berapa isinya?", {
         choices: [wrong("2 kelereng", "Yang nyala memang dua lampu, tapi artinya 8 dan 1.", lit), right("9 kelereng"), wrong("1001 kelereng", "1001 di sini bukan seribu satu. Tiap letak punya arti sendiri.", literal)],
@@ -41,6 +42,7 @@ export const binerCases: Cases = [
   {
     hint: "Tiap lampu baru berarti dua kali lampu terbesar yang ada. Jumlahkan arti semua lampu.",
     same: { ask: "Penghitung pengunjung dan lompat tali sama-sama bisa kehabisan tempat.", more: "Tiap lampu tambahan menggandakan banyaknya pola. Bilangan terbesarnya satu di bawah itu.", lesson: ["Pengunjung", "3 lampu: 7", "4 lampu: 15"], today: ["Lompat tali", "gandakan,", "kurangi satu"] },
+    whys: ["Kenapa 5 lampu cukup untuk 20 lompatan?", "Kenapa 6 lampu cukup untuk 60 lompatan?", "Kenapa 7 lampu cukup untuk 100 lompatan?"],
     variants: [
       rope(4, 20, 1, "Hari ini targetnya 20.", {
         choices: [right("1 lampu"), wrong("4 lampu", "Lampunya tidak perlu digandakan. Satu lampu sudah menggandakan polanya.", add), wrong("5 lampu", "20 memang 5 lebih banyak dari 15, tapi satu lampu baru berarti 16.", add)],

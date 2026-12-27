@@ -11,12 +11,12 @@ type Own = Pick<Variant, "choices" | "reasons" | "found">;
 const names = ["Program kecil", "Pemeriksaan", "Salin sistem operasi", "Proses pertama"];
 const watch = (done: number, says: string, own: Own): Variant => {
   const rows = names.map((name, i): [string, string] => [name, i < done ? "selesai" : "belum"]);
-  return { ask: "Jam pintar Paman juga komputer, dan sedang boot. Ini catatan tahapnya.", task: "Apa yang dikerjakan berikutnya?", says, why: "Dari mana kamu tahu?", before: sheet(rows, [], ["Jam pintar Paman"]), after: sheet(rows, [done], ["Jam pintar Paman"]), ...own };
+  return { ask: "Jam pintar Paman juga komputer, dan sedang boot. Ini catatan tahapnya.", task: "Apa yang dikerjakan berikutnya?", says, before: sheet(rows, [], ["Jam pintar Paman"]), after: sheet(rows, [done], ["Jam pintar Paman"]), ...own };
 };
 const jobs = ["Periksa bagian penting", "Salin sistem operasi", "Mulai proses pertama"];
 const on = { ...off, screen: HOME, ram: [SYSTEM, HOME] };
 const tablet = (ask: string, task: string, says: string, disk: string[], ram: string[], own: Own): Variant => ({
-  ask: `${ask} Baterai tabletnya habis, lalu diisi dan dinyalakan lagi.`, task, says, why: "Kenapa begitu?", before: inside({ ...on, screen: ram.at(-1)!, ram: [SYSTEM, ...ram], disk: [SYSTEM, ...disk] }, [], "tablet Ibu"), after: inside({ ...on, disk: [SYSTEM, ...disk] }, ["ram", "disk"], "tablet Ibu"), ...own,
+  ask: `${ask} Baterai tabletnya habis, lalu diisi dan dinyalakan lagi.`, task, says, before: inside({ ...on, screen: ram.at(-1)!, ram: [SYSTEM, ...ram], disk: [SYSTEM, ...disk] }, [], "tablet Ibu"), after: inside({ ...on, disk: [SYSTEM, ...disk] }, ["ram", "disk"], "tablet Ibu"), ...own,
 });
 const fates = ["Masih ada", "Hilang", "Ada, belum berjalan"];
 
@@ -24,6 +24,7 @@ export const bootCases: Cases = [
   {
     hint: "Baca dari atas ke bawah. Baris pertama yang belum selesai adalah tahap berikutnya.",
     same: { ask: "HP dan jam pintar sama-sama komputer, jadi sama-sama perlu boot.", more: "Mulai dari program kecil di chip sampai proses pertama.", lesson: ["HP Kakek", "berhenti", "di logo"], today: ["Jam Paman", "cari tahap", "berikutnya"] },
+    whys: ["Kenapa sekarang giliran menyalin sistem operasi?", "Kenapa sekarang giliran memeriksa bagian penting?", "Kenapa sekarang giliran proses pertama?"],
     variants: [
       watch(2, "Jamnya muter terus.", { found: "Berikutnya sistem operasi disalin ke RAM.",
         choices: [wrong(jobs[0]!, "Pemeriksaannya sudah selesai.", order), right(jobs[1]!), wrong(jobs[2]!, "Sistem operasi belum disalin, jadi belum bisa memulai proses.", self)],
@@ -39,6 +40,7 @@ export const bootCases: Cases = [
   {
     hint: "Saat baterai habis, [RAM] kosong. Penyimpanan dan chip tetap ada isinya.",
     same: { ask: "Baterai habis sama akibatnya dengan mematikan HP.", more: "RAM kosong, lalu diisi lagi dari awal lewat boot.", lesson: ["HP Dini", "dimatikan,", "RAM kosong"], today: ["Tablet Ibu", "cek RAM", "dan Simpan"] },
+    whys: ["Kenapa suratnya masih ada?", "Kenapa suratnya hilang?", "Kenapa Dongeng belum berjalan?"],
     variants: [
       tablet("Ibu menulis surat dan sudah menyimpannya.", "Bagaimana suratnya?", "Suratnya panjang.", ["Surat"], ["Surat"], { found: "Suratnya masih ada di penyimpanan.",
         choices: [right(fates[0]!), wrong(fates[1]!, "Penyimpanan tidak kosong saat baterai habis.", lost), wrong(fates[2]!, "Surat tidak berjalan. Ia disimpan, lalu dibuka saat perlu.", resume)],

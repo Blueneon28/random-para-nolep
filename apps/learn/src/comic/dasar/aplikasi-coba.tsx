@@ -20,7 +20,7 @@ const three = (): Experiment => ({
   ask: "Raka cuma menghapus ikon Piano. File Piano, yaitu instruksi dan bunyinya, tetap di penyimpanan HP.", more: "Piano belum dibuka.", task: "Coba buka dari daftar aplikasi, tanpa ikonnya.",
   display: things("Piano", on({ icon: false })), says: "Oh, cuma ikonnya.",
   moves: [{ label: "Buka Piano dari daftar", next: () => ({
-    feedback: "seen", mood: "Senang", ask: "Piano terbuka, walau ikonnya tidak ada di layar utama.", more: "HP membaca file Piano, lalu menampilkannya di layar. Yang terbuka ini hal ketiga.",
+    feedback: "seen", mood: "Senang", ask: "Piano terbuka, walau ikonnya tidak ada di layar utama.", more: "HP membaca file Piano, lalu menampilkannya di layar. Yang terbuka ini hal ketiga, sesudah ikon dan file.",
     display: things("Piano", on({ icon: false, open: true })), says: "Bisa main lagi!",
     moves: [{ label: "Bedakan ketiganya", next: () => quiz(parts, "Ikon untuk diketuk. File disimpan terus. Aplikasi yang terbuka menanggapi sentuhanmu sekarang.", partRight) }],
   }) }],
@@ -60,7 +60,7 @@ const again = (): Experiment => ({
 const whys: Round[] = [
   { ask: "Piano ditutup, lalu dibuka lagi. HP tidak mengunduh apa pun.", task: "Kenapa tidak perlu mengunduh?", says: "Kenapa, ya?", before: things("Piano", on({ open: true })), after: things("Piano", on({ open: true }), ["file"]),
     choices: [wrong("Piano ada di ikonnya", "Tadi ikonnya sempat dihapus, dan Piano tetap bisa dibuka.", icon), right("File-nya masih di HP"), wrong("Piano belum ditutup", "Tadi Piano sudah ditutup dan HP kembali ke layar utama.", shut)], found: "File Piano tetap di penyimpanan." },
-  { ask: "HP Raka menghapus file Piano supaya ruangnya lega, tapi menyisakan ikonnya. Raka mengetuk ikon itu.", task: "Apa yang terjadi?", says: "HP Raka lain lagi.", before: things("Piano", on({ file: false }), [], ["Piano di HP Raka"]), after: things("Piano", on({ file: false }), ["file"], ["Piano di HP Raka"]),
+  { ask: "HP Raka menghapus file Piano supaya ruangnya lega, tapi menyisakan ikonnya. Raka mengetuk ikon itu.", task: "Apa yang terjadi sesudah diketuk?", says: "HP Raka lain lagi.", before: things("Piano", on({ file: false }), [], ["Piano di HP Raka"]), after: things("Piano", on({ file: false }), ["file"], ["Piano di HP Raka"]),
     choices: [wrong("Piano langsung terbuka", "Ikon tidak berisi aplikasinya. File Piano sudah tidak ada.", icon), wrong("Piano terbuka tanpa bunyi", "Tanpa file, tidak ada instruksi yang bisa dijalankan.", icon), right("HP mengunduh Piano dulu")], found: "File Piano tidak ada, jadi HP harus mengunduhnya dulu." },
   { ask: "HP Dini dimatikan semalaman, lalu dinyalakan. Piano sedang tidak dibuka.", task: "Perlukah mengunduh Piano lagi?", says: "Semalaman mati.", before: things("Piano", on({})), after: things("Piano", on({}), ["file"]),
     choices: [right("Tidak, file-nya masih ada"), wrong("Ya, Piano sudah tertutup", "Tertutup bukan berarti terhapus. File-nya tetap ada.", same), wrong("Tidak, Piano terus terbuka", "Tidak ada aplikasi yang terbuka saat HP mati.", shut)], found: "File di penyimpanan tetap ada walau HP mati." },
@@ -108,7 +108,7 @@ const found = ([sign, listed, room]: Seen, look: number[] = []) => sheet([["Ikon
 const kinds = ["Arisan dicopot", "Cuma ikonnya dihapus", "Arisan cuma tertutup"];
 function claim(at: 0 | 1 | 2, ask: string, says: string, seen: Seen, look: number[], told: string, no: Round["choices"]): Round {
   const others = [...no];
-  return { ask, task: "Apa yang terjadi?", says, found: told, before: found(seen), after: found(seen, look), choices: kinds.map((label, i) => i === at ? right(label) : others.shift()!) };
+  return { ask, task: "Apa yang terjadi pada Arisan?", says, found: told, before: found(seen), after: found(seen, look), choices: kinds.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 const cases = [
   claim(1, "Ibu tidak melihat Arisan di layar utama. Ini hasil pemeriksaannya.", "Oh, begitu.", ["tidak ada", "ada", "ada"], [0, 1], "Arisan masih terpasang. Yang tidak ada cuma ikonnya.",
@@ -119,11 +119,11 @@ const cases = [
     [wrong(kinds[0]!, "Kalau dicopot, Arisan tidak akan ada di daftar aplikasi.", same), wrong(kinds[1]!, "Ikonnya masih ada di layar utama.", icon)]),
 ];
 const caseRight = (now: Round): Experiment => ({ ask: now.found, more: "Buktinya ada di daftar aplikasi dan layar utama.", task: "Sekarang bantu Ibu membuka Arisan.", display: now.after, says: "Ketahuan!",
-  moves: [{ label: "Bantu Ibu", next: () => quiz(fixes, "Pilih langkah yang paling sedikit. File tidak ada, pasang ulang. Cuma ikon yang tidak ada, taruh lagi.", fixRight) }] });
+  moves: [{ label: "Bantu Ibu", next: () => quiz(fixes, "Pilih langkah yang paling singkat. File tidak ada, pasang ulang. Cuma ikon yang tidak ada, taruh lagi.", fixRight) }] });
 const steps = ["Taruh ikonnya lagi", "Ketuk ikonnya", "Pasang ulang"];
 function fix(at: 0 | 1 | 2, whose: string, says: string, seen: Seen, told: string, no: Round["choices"]): Round {
   const others = [...no], show = (look: number[] = []) => sheet([["Ikon di layar utama", seen[0]], ["Di daftar aplikasi", seen[1]], ["Ruang terpakai", seen[2]]], look, [`Aplikasi Arisan di HP ${whose}`]);
-  return { ask: `${whose} mau membuka Arisan lewat ikon di layar utama. Ini keadaan HP-nya.`, task: "Langkah paling sedikit apa yang cukup?", says, found: told, before: show(), after: show([at === 2 ? 1 : 0]), choices: steps.map((label, i) => i === at ? right(label) : others.shift()!) };
+  return { ask: `${whose} mau membuka Arisan lewat ikon di layar utama. Ini keadaan HP-nya.`, task: "Apa langkah paling singkat supaya Arisan terbuka?", says, found: told, before: show(), after: show([at === 2 ? 1 : 0]), choices: steps.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 const fixes = [
   fix(2, "Tante", "Tante juga hilang.", ["tidak ada", "tidak ada", "tidak ada"], "Arisan dipasang ulang. File dan ikonnya ada lagi.",

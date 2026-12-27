@@ -35,7 +35,7 @@ const line = (): Experiment => ({
 const acts = ["Periksa", "Taruh file", "Daftarkan"];
 function next(at: 0 | 1 | 2, app: string, says: string, seen: [string, string, string], found: string, no: Round["choices"]): Round {
   const others = [...no];
-  return { ask: `Raka sedang memasang ${app}. File pemasangnya sudah diunduh.`, task: "Langkah berikutnya apa?", says, found, after: steps(at+1, app, "Raka"),
+  return { ask: `Raka sedang memasang ${app}. Gambarnya menunjukkan langkah yang sudah selesai.`, task: "Langkah berikutnya apa?", says, found, after: steps(at+1, app, "Raka"),
     before: sheet([["Pemeriksaan", seen[0]], [`File ${app}`, seen[1]], ["Daftar aplikasi", seen[2]]], [], [`Memasang ${app} di HP Raka`]), choices: acts.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 const nexts = [
