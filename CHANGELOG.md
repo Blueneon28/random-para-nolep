@@ -2,6 +2,36 @@
 
 Yang berubah di [learn.randomparanolep.org](https://learn.randomparanolep.org), terbaru di atas. Hanya memuat yang sudah tayang.
 
+## 29 Desember 2026, pukul 00.04
+
+Dasar Pemrograman dan Git lengkap: 30 materi baru, jadi 88 semuanya.
+
+### Materi baru
+
+- Dasar Pemrograman, 23 materi: variabel, tipe data, membandingkan, syarat, loop, fungsi, scope, array, objek, referensi, stack, heap, memecah masalah, mencari, mengurutkan, menghitung langkah, membaca error, dan menguji program.
+- Git, 7 materi: commit, riwayat, branch, merge, konflik, GitHub, dan pull request.
+- Program di materi itu benar-benar jalan, baris demi baris, dengan isi memorinya terlihat. Di HP kodenya bisa disusun dari tombol tanpa membuka keyboard.
+
+### Fitur baru
+
+- Tombol "Cari materi" di skill tree.
+- Alamat tiap materi menyebut isinya, misalnya `/materi/algoritma-pencarian`. Alamat lama tetap membuka materi yang sama.
+
+### Peningkatan
+
+- Skill tree dibagi jadi Web Development Dasar, Dasar Pemrograman, dan Git. Waktu dilihat dari jauh gambarnya lebih sederhana, supaya gerakannya lebih lancar.
+- Warna untuk tebakan, jawaban benar, dan jawaban salah sekarang sama di semua materi.
+- Tombol Petunjuk dipisah dari pilihan jawaban, dan petunjuk yang dibuka selalu terlihat utuh.
+- Soal di materi web yang bisa dibaca dua arti ditulis ulang.
+- Frontend, Backend, dan Fullstack ditandai "Segera hadir".
+
+### Untuk yang ikut mengembangkan
+
+- Penerjemah JavaScript kecil untuk materi Pemrograman ada di `apps/learn/src/toys/run.ts`, dan simulasi Git di `apps/learn/src/toys/git`.
+- Aturan menulis soal dan balasan ada di `docs/tickets/curriculum/PRO.md`.
+- `VITE_BUKA` membuka materi terkunci di build lokal.
+- Server harus mengembalikan `index.html` untuk alamat `/materi/...`.
+
 ## 27 Desember 2026, pukul 19.05
 
 Perpustakaan Moci dibuka, dan soal di materi komputer ditulis ulang supaya lebih jelas.

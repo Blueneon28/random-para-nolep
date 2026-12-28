@@ -1,10 +1,11 @@
 .map { height:100dvh; min-height:400px; display:grid; grid-template-rows:auto minmax(0,1fr); overflow:hidden; position:relative; isolation:isolate; grid-template-columns:minmax(0,1fr); }
 .map :global(.bar) { gap:18px; }
 .map :global(.help) { margin:0; text-decoration:none; color:var(--text); }
-.map main { min-height:0; display:grid; grid-template-rows:minmax(0,1fr) auto; }
+.map main { position:relative; min-height:0; display:grid; grid-template-rows:minmax(0,1fr) auto; }
 .pane:active { cursor:grabbing; }
 /* The tree: the city shows, and broken parents shed pixels. */
-.pane::before { content:""; position:absolute; z-index:-1; inset:0; background:linear-gradient(var(--bg-55),var(--bg-72) 60%,var(--bg-88)),url(./../../landing/src/assets/plates/skyline.avif) center 70%/cover; }
+/* On a sheet of its own, so a move of the map does not paint the city again. */
+.pane::before { will-change:transform; content:""; position:absolute; z-index:-1; inset:0; background:linear-gradient(var(--bg-55),var(--bg-72) 60%,var(--bg-88)),url(./../../landing/src/assets/plates/skyline.avif) center 70%/cover; }
 /* Without this, here and on .tears, calm.css makes each move of the map a tiny transition that lands frames late. */
 .world { position:absolute; left:0; top:0; transform-origin:0 0; transition-property:none; }
 .world svg { position:absolute; left:0; top:0; overflow:visible; }
@@ -35,7 +36,12 @@
 .sub .name { font-size:1.2rem; }
 .trunk .name { transform:scale(var(--up,1)); transform-origin:top center; font:italic 700 1.9rem/1.1 var(--display); letter-spacing:-.03em; text-transform:uppercase; white-space:nowrap; }
 .trunk .name small { font-size:.62em; letter-spacing:0; }
-.world[data-far] .skill .name,.world[data-overview] .sub .name { visibility:hidden; }
+/* Beside the name it would reach under the buttons of the map on a narrow phone. */
+.trunk .name small[data-soon] { display:block; margin-left:0; }
+/* From far off the canvas draws the lines, and all there is to see of a skill and then of a part. The button stays, to tap and to read out. */
+.world[data-far] .skill > .name,.world[data-overview] .sub > .name { visibility:hidden; }
+.world[data-far] .skill > :not(.name),.world[data-overview] .sub > :not(.name) { display:none; }
+.world[data-still] > svg > :not([data-direct],[data-once]) { display:none; }
 :is(.node,.trunk) { --edge:var(--text); --fill:var(--ink-strong); --ink:var(--text); }
 :is(.node,.trunk):is([data-state=done],[data-state=firm]) { --edge:var(--accent); --fill:var(--accent); --ink:var(--on-accent); }
 .node[data-state=firm] { --edge:var(--bright); }
@@ -120,11 +126,8 @@
 [data-texture=full] .pane::after { content:""; position:absolute; z-index:-1; inset:0; background:repeating-linear-gradient(var(--ink-30) 0 1px,transparent 1px 4px); }
 :global(.strip).status { left:0; top:0; --hue:var(--accent); --type:1rem; width:max-content; background:var(--ink-strong); color:var(--accent); border-bottom:3px solid var(--line); }
 .tears { position:absolute; left:0; top:0; transform-origin:0 0; transition-property:none; pointer-events:none; }
-/* So far away that a skill is a dot, drawn on the canvas, and further still a part is one too. Its button stays where it was, to tap and to read out. */
-.world[data-dots] .skill:not(:focus-visible,[aria-pressed=true]) > *,.world[data-bare] .sub:not(:focus-visible,[aria-pressed=true]) > * { visibility:hidden; }
-.world[data-bare] :is(.twig,.link:not([data-direct])) { display:none; }
-/* Drawn on the canvas instead, except once whole. */
-.node:not([data-state=whole],[data-state=done],[data-state=again],[data-state=firm],[data-state=proven]) .hex :is(i,i::before,i::after),.node:not([data-state=whole],[data-state=done],[data-state=again],[data-state=firm],[data-state=proven]) .hex::before,.node:not([data-state=whole],[data-state=done],[data-state=again],[data-state=firm],[data-state=proven]) .hex::after { visibility:hidden !important; }
+/* Drawn on the canvas instead, except once whole. Not only out of sight: a hidden strip still takes part in every move of the map. */
+.node:not([data-state=whole],[data-state=done],[data-state=again],[data-state=firm],[data-state=proven]) .hex i,.node:not([data-state=whole],[data-state=done],[data-state=again],[data-state=firm],[data-state=proven]) .hex::before,.node:not([data-state=whole],[data-state=done],[data-state=again],[data-state=firm],[data-state=proven]) .hex::after { display:none !important; }
 .node .hex b { padding:.06em .22em; }
 .node[data-state=now][aria-pressed=true] .hex b { background:none; }
 /* To the left of a part the cat stands on the outer side, clear of the names in between. */
@@ -218,9 +221,8 @@
 .link:not([data-required]) { stroke-dasharray:5 10; }
 .link[data-learned] { stroke:var(--accent); opacity:.7; }
 .link[data-direct] { stroke:var(--bright); stroke-width:5; opacity:1; }
-.world[data-overview] .link:not([data-direct]) { stroke-width:5; opacity:.55; }
 .node[data-distant]:not(:hover,:focus) .hex { opacity:.5; }
-.trunk[data-key=wawasan] .name { white-space:normal; width:10em; font-size:1.3rem; }
+.trunk:is([data-key=wawasan],[data-key=web],[data-key=pemrograman]) .name { white-space:normal; width:10em; font-size:1.3rem; }
 @container (max-height:24.5rem) and (max-width:24rem) {
   .legend { left:8px; gap:2px 6px; padding:4px 6px; }
   .legend li { column-gap:5px; }

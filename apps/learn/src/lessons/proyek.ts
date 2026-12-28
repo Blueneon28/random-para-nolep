@@ -6,7 +6,7 @@ export type Task = { name: string; /** Parts whose exams come first: all of them
 export const tasks: Record<string, Task> = {
   frontend: {
     name: "Frontend",
-    parts: ["isi-halaman", "tampilan", "interaksi", "cara-kerja"],
+    parts: ["interaksi", "cara-kerja"],
     goal: "Satu halaman tentang hal yang kamu suka, buatanmu sendiri, dan sudah online.",
     checks: ["Bisa dibuka orang lain lewat link", "Ada judul, bagian, daftar, dan foto yang punya alt", "Di HP, nggak ada yang keluar layar", "Ada satu bagian yang bereaksi waktu dipencet", "Kamu bisa menjelaskan tiap bagian kodenya"],
   },

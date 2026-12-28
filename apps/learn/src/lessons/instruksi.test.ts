@@ -25,7 +25,7 @@ beforeAll(async () => {
   for (const lesson of lessons) if (lesson.load) {
     const { scenes, cases } = await lesson.load();
     for (const scene of scenes) if ("tasks" in scene) (scene.tasks as (() => Experiment)[]).forEach((task, i) => walk(`${lesson.id} ${i + 1}`, task));
-    cases.forEach((one, i) => walk(`${lesson.id} ulang ${i + 1}`, () => play(one, 0)));
+    cases?.forEach((one, i) => walk(`${lesson.id} ulang ${i + 1}`, () => play(one, 0)));
   }
 });
 const bad = (wrong: (one: Screen) => unknown) => [...screens.values()].filter(wrong).map(({ where, ask, more, task }) => [where, ask, more, task].join(" | "));

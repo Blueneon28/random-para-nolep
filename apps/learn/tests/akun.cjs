@@ -437,26 +437,26 @@ const tests = {
       await box.fill(NOTE); await page.locator("#r-sinta").fill("   ");
       server.user = null;
       await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
-      await page.waitForURL(/#\/masuk$/); await page.getByRole("status").filter({ hasText: "masih ada di tab ini" }).waitFor();
+      await page.waitForURL(/\/masuk$/); await page.getByRole("status").filter({ hasText: "masih ada di tab ini" }).waitFor();
       const shown = await page.evaluate(() => document.documentElement.outerHTML);
       for (const word of ["Cerita raka", NOTE, "raka.contoh.test"]) assert.ok(!shown.includes(word), `${where}: "${word}" is still on the page`);
       assert.ok(!(await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]))).includes(NOTE), `${where}: what was written is stored`);
       await sound(page, `signed out ${where}`);
       await enter();
       if (who === "same") {
-        await page.waitForURL(/#\/admin$/); await box.waitFor();
+        await page.waitForURL(/\/admin$/); await box.waitFor();
         assert.equal(await box.inputValue(), NOTE, where);
         await page.locator("[data-queue] > li").first().getByRole("button", { name: "Minta perbaikan" }).click();
         await page.getByRole("status").filter({ hasText: "raka dikembalikan" }).waitFor();
         assert.deepEqual(said, [["raka", { accept: false, remark: NOTE }]], where);
       } else {
-        await page.waitForURL(/#\/$/); await page.goto(`${origin}/#/admin`);
+        await page.waitForURL(/:\d+\/$/); await page.goto(`${origin}/#/admin`);
         if (who === "other") { await box.waitFor(); assert.equal(await box.inputValue(), "", where); }
         else { await page.getByText("Halaman ini cuma untuk admin.").waitFor(); assert.equal(await box.count(), 0, where); }
         // Gone for good, also when the one who wrote it comes back.
-        server.user = null; await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); await page.waitForURL(/#\/masuk$/);
+        server.user = null; await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); await page.waitForURL(/\/masuk$/);
         assert.equal(await page.getByText("masih ada di tab ini").count(), 0, where);
-        entering = boss; await enter(); await page.waitForURL(/#\/$/); await page.goto(`${origin}/#/admin`); await box.waitFor();
+        entering = boss; await enter(); await page.waitForURL(/:\d+\/$/); await page.goto(`${origin}/#/admin`); await box.waitFor();
         assert.equal(await box.inputValue(), "", `${where}: after coming back`);
       }
       await close();
@@ -469,10 +469,10 @@ const tests = {
       login: (to, now) => { now.user = boss; return to.fulfill({ json: boss }); } } }); await brisk(page);
     await page.locator("#r-raka").fill("Fotonya rusak."); await page.locator("#r-sinta").fill("Judulnya belum ada.");
     await page.locator("[data-queue] > li").first().getByRole("button", { name: "Minta perbaikan" }).click();
-    server.user = null; await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); await page.waitForURL(/#\/masuk$/);
+    server.user = null; await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); await page.waitForURL(/\/masuk$/);
     const answered = page.waitForResponse((one) => one.url().endsWith("admin/projects/raka")); let_go(); await answered; await page.waitForTimeout(200);
     await page.getByLabel("Email").fill("contoh@example.test"); await page.getByLabel("Kata sandi", { exact: true }).fill("rahasia-sekali"); await page.getByRole("button", { name: "Masuk", exact: true }).click();
-    await page.waitForURL(/#\/admin$/); await page.locator("#r-sinta").waitFor();
+    await page.waitForURL(/\/admin$/); await page.locator("#r-sinta").waitFor();
     assert.equal(await page.locator("#r-sinta").inputValue(), "Judulnya belum ada.");
     assert.equal(await page.locator("#r-raka").count(), 0);
     await close();
@@ -502,10 +502,10 @@ const tests = {
     await box.fill(NOTE);
     await go("akun"); await out.click(); await page.getByRole("alert").filter({ hasText: "Belum keluar" }).waitFor();
     await go("admin"); await box.waitFor(); assert.equal(await box.inputValue(), NOTE, "after a sign-out that did not go through");
-    down = false; await go("akun"); await out.click(); await page.waitForURL(/#\/masuk$/);
+    down = false; await go("akun"); await out.click(); await page.waitForURL(/\/masuk$/);
     assert.equal(await page.getByText("masih ada di tab ini").count(), 0);
     await page.getByLabel("Email").fill("contoh@example.test"); await page.getByLabel("Kata sandi", { exact: true }).fill("rahasia-sekali"); await page.getByRole("button", { name: "Masuk", exact: true }).click();
-    await page.waitForURL(/#\/$/); await go("admin"); await box.waitFor();
+    await page.waitForURL(/:\d+\/$/); await go("admin"); await box.waitFor();
     assert.equal(await box.inputValue(), "", "after signing out on purpose");
     await close();
   },
@@ -516,7 +516,7 @@ const tests = {
     server.user = other; server.api.sync = (to) => to.fulfill({ status: 401, json: {} });
     await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
     await page.waitForFunction(() => document.querySelector("#r-raka")?.value === "");
-    assert.match(page.url(), /#\/admin$/);
+    assert.match(page.url(), /\/admin$/);
     await close();
   },
   async "admin: what was written is still there after the account screens were gone"(browser) {
@@ -596,9 +596,9 @@ const tests = {
       const { page, server, close } = await open(browser, route, { ...view, user: me, saved: passed("penjawab", "isi", "struktur", "alamat"), places: [{ lesson: route, at: 2, changed: new Date().toISOString() }], api: SESSION }), where = `${route || "menu"} ${view.width} ${view.size ?? ""}`;
       await page.waitForFunction(() => JSON.parse(localStorage.getItem("rpn.learn.sync.v1"))?.account === "u1");
       assert.equal(await page.locator("[data-ended]").count(), 0, where);
-      const before = await page.evaluate(() => { document.querySelector(".gear").focus(); return [location.hash, document.querySelector("main").getBoundingClientRect().top + scrollY]; });
+      const before = await page.evaluate(() => { document.querySelector(".gear").focus(); return [location.pathname, document.querySelector("main").getBoundingClientRect().top + scrollY]; });
       await end(page, server); const note = page.locator("[data-ended]"); await note.waitFor(); await settle(page);
-      assert.deepEqual(await page.evaluate(() => [location.hash, document.querySelector("main").getBoundingClientRect().top + scrollY]), before, `${where}: the page moved`);
+      assert.deepEqual(await page.evaluate(() => [location.pathname, document.querySelector("main").getBoundingClientRect().top + scrollY]), before, `${where}: the page moved`);
       assert.equal(await focus(page), "Pengaturan tampilan", `${where}: the focus moved`);
       const { box, bar, out } = await note.evaluate((one) => ({ box: one.getBoundingClientRect().toJSON(), bar: document.querySelector(".bar").getBoundingClientRect().bottom, out: [...one.querySelectorAll("p,a,button")].filter((each) => each.scrollWidth > each.clientWidth + 1).map((each) => each.textContent) }));
       assert.ok(box.left >= 0 && box.right <= view.width && box.top >= bar && box.bottom <= view.height, `${where}: ${JSON.stringify([box.top, box.bottom, bar])}`);
@@ -621,10 +621,10 @@ const tests = {
     await end(page, server); const link = page.locator("[data-ended]").getByRole("link", { name: "Masuk di tab baru" }); await link.waitFor();
     const [other] = await Promise.all([page.context().waitForEvent("page"), link.click()]);
     await other.getByLabel("Email").fill("contoh@example.test"); await other.getByLabel("Kata sandi", { exact: true }).fill("rahasia-sekali"); await other.getByRole("button", { name: "Masuk", exact: true }).click();
-    await other.waitForURL(/#\/$/);
+    await other.waitForURL(/:\d+\/$/);
     // Gone by itself, also when both windows are in sight.
     await page.locator("[data-ended]").waitFor({ state: "detached" });
-    assert.deepEqual(await page.evaluate(() => [location.hash, document.querySelector("main").dataset.same]), ["#/isi", "yes"]);
+    assert.deepEqual(await page.evaluate(() => [location.pathname, document.querySelector("main").dataset.same]), ["/materi/html", "yes"]);
     assert.ok(got.some((one) => one.lesson === "penjawab"));
     await close();
   },
@@ -636,7 +636,7 @@ const tests = {
     const back = (page) => page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
     await Promise.all([
       (async () => { const { page, server, close } = await start({ user: me }); await settled(page); server.down = true; await back(page); await quiet(page, "a dead server"); await page.reload(); await quiet(page, "a dead server from the start"); await close(); })(),
-      (async () => { const { page, close } = await start({ user: me }); await settled(page); const other = await page.context().newPage(); await watch(other); await other.goto(`${origin}/#/akun`); await other.getByRole("button", { name: "Keluar dari akun" }).click(); await other.waitForURL(/#\/masuk$/); await other.evaluate(() => { location.hash = "#/"; }); await quiet(other, "signing out"); await quiet(page, "signing out in another tab"); await close(); })(),
+      (async () => { const { page, close } = await start({ user: me }); await settled(page); const other = await page.context().newPage(); await watch(other); await other.goto(`${origin}/#/akun`); await other.getByRole("button", { name: "Keluar dari akun" }).click(); await other.waitForURL(/\/masuk$/); await other.evaluate(() => { location.hash = "#/"; }); await quiet(other, "signing out"); await quiet(page, "signing out in another tab"); await close(); })(),
       (async () => { const { page, close } = await start({ user: null, saved: passed("penjawab") }); await back(page); await quiet(page, "a guest"); await close(); })(),
       (async () => { const { page, close } = await start({ user: null }); const other = await page.context().newPage(); await other.goto(`${origin}/#/masuk`); await other.getByLabel("Email").fill("a@b.test"); await other.getByLabel("Kata sandi", { exact: true }).fill("rahasia-sekali"); await other.getByRole("button", { name: "Masuk", exact: true }).click(); await quiet(page, "someone signing in in another tab"); await close(); })(),
       (async () => { const { page, server, close } = await start({ user: me }); await settled(page); server.user = { ...me, id: "u2", username: "lain" }; await back(page); await quiet(page, "another account"); await close(); })(),
@@ -676,7 +676,7 @@ const tests = {
       const { page, close } = await open(browser, "catatan", { ...view, saved });
       assert.deepEqual(await page.locator("main section h2").allTextContents(), ["Tarik sampai lega", "Materi lama", "Ujian Isi halaman", "Rebut halamannya", "Pindah perangkat"]);
       assert.equal(await page.getByText("2 kali", { exact: true }).count(), 1);
-      assert.equal(await page.getByRole("link", { name: "Main lagi Ujian Isi halaman" }).getAttribute("href"), "#/ujian-isi-halaman");
+      assert.equal(await page.getByRole("link", { name: "Main lagi Ujian Isi halaman" }).getAttribute("href"), "/ujian/isi-halaman");
       assert.equal(await page.getByRole("link", { name: /Main lagi/ }).count(), 3);
       await sound(page, `${view.width} ${view.size}`);
       await close();
@@ -685,7 +685,7 @@ const tests = {
   async "catatan: empty leads on, and progress goes out to a file and back"(browser) {
     const { page, close } = await open(browser, "catatan", PHONE);
     await sound(page, "empty");
-    assert.equal(await page.getByRole("link", { name: "Mulai main" }).getAttribute("href"), "#/penjawab");
+    assert.equal(await page.getByRole("link", { name: "Mulai main" }).getAttribute("href"), "/materi/server");
     const input = page.locator("main input[type=file]"), file = (text) => ({ name: "progres.json", mimeType: "application/json", buffer: Buffer.from(text) });
     const said = (text) => page.getByRole("status").filter({ hasText: text }).waitFor();
     await input.setInputFiles(file("bukan json")); await said("bukan progres dari sini");

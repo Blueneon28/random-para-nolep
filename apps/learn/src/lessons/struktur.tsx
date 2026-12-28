@@ -21,7 +21,7 @@ export function EnterTrap(props: SceneProps) {
     journal.add({ lesson: LESSON, scene: "jebakan-enter", kind: "guess", ok: next === "tanda", ...(next === "tanda" ? {} : { thought: "Enter di kode bikin baris baru di halaman", truth: "Browser menganggap Enter sama dengan satu spasi" }) });
   };
   return (
-    <Scene {...props} miss={way === "enter"} id="jebakan-enter" title="Numpuk semua" ask="Resep ini numpuk jadi satu kalimat." todo="Pilih cara supaya tiap bagian punya baris sendiri." solved={solved}
+    <Scene {...props} guess miss={way === "enter"} id="jebakan-enter" title="Numpuk semua" ask="Resep ini numpuk jadi satu kalimat." todo="Pilih cara supaya tiap bagian punya baris sendiri." solved={solved}
       say={way && (solved
         ? <p><b>Itu dia.</b> Browser cuma pindah baris kalau ada tag-nya.</p>
         : <p>Kodenya udah turun baris, tapi halamannya <b>tetap numpuk</b>. Buat <Istilah word="browser" />, turun baris (Enter) itu cuma spasi.</p>)}>
@@ -72,7 +72,7 @@ export function NameTheParts(props: SceneProps) {
     if (mark !== good) journal.add({ lesson: LESSON, scene: "kasih-nama", kind: "guess", ok: false, thought: `"${text}" ditandai ${mark}`, truth });
   };
   return (
-    <Scene {...props} id="kasih-nama" title="Mana judul, mana isi" solved={solved}
+    <Scene {...props} guess id="kasih-nama" title="Mana judul, mana isi" solved={solved}
       ask="Kali ini tanpa dituntun. Bungkus daftarnya dipasang otomatis." card={wrong ? 1 : undefined} todo="Pasang [tag] yang cocok di tiap baris."
       say={solved
         ? <p><b>Langsung kebaca.</b> Orang bisa loncat ke bagian yang dia cari. Susunan kayak gini namanya <b>struktur</b>.</p>
@@ -116,7 +116,7 @@ export function DotsOrNumbers(props: SceneProps) {
     journal.add({ lesson: LESSON, scene: "titik-nomor", kind: "guess", ok, ...(ok ? {} : { thought: list === "bahan" ? "Daftar bahan pakai nomor" : "Langkah masak cukup pakai titik", truth: list === "bahan" ? "Urutan bahan bebas, jadi cukup ul" : "Urutannya penting, jadi pakai ol" }) });
   };
   return (
-    <Scene {...props} id="titik-nomor" title="Titik atau nomor" solved={solved}
+    <Scene {...props} guess id="titik-nomor" title="Titik atau nomor" solved={solved}
       ask="Kucingnya masak persis menurut halaman ini." card={missed ? 3 : undefined} todo={<>Pilih <code>ul</code> atau <code>ol</code> untuk tiap daftar.</>}
       say={<>{last}{solved && <p>Urutannya bebas, pakai <b>ul</b>. Urutannya penting, pakai <b>ol</b>.</p>}</>}
       hints={["Kalau dua isinya ditukar tempat, hasilnya masih benar nggak?"]}>

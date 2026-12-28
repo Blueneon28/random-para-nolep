@@ -6,12 +6,12 @@ import { isAccepted, mayHandIn, progressOf, type SkillState } from "./progress";
 /** A skill is a finished lesson by its id, or one still to be made, written out here. */
 type Leaf = string | { id: string; name: string; mark: string; /** The question it is going to answer. */ ask: string };
 type SubPlan = { id: string; name: string; mark: string; about: string; /** Degrees around the parent, clockwise from the right. */ turn: number; skills: Leaf[] };
-type TrunkPlan = { id: string; name: string; mark: string; about: string; at: [x: number, y: number]; needs: string[]; subs: SubPlan[] };
+type TrunkPlan = { id: string; name: string; mark: string; about: string; at: [x: number, y: number]; /** How far its parts stand from it. More parts need more room. */ far?: number; needs: string[]; /** Says "Segera hadir" where its count would be. What is made can still be played. */ soon?: boolean; subs: SubPlan[] };
 
 /**
  * Three levels: a parent skill, its parts, and the skills inside them. A new
  * subject is a new entry here. Skills without a lesson count too, so nobody is
- * told they master frontend after the first eight lessons.
+ * told they master a subject after its first few lessons.
  */
 const PLAN: TrunkPlan[] = [
   { id: "wawasan", name: "Komputer & Internet", mark: "01", about: "Mulai dari HP di tanganmu. Coba jalankan perintah, simpan foto, lalu cari tahu bagaimana pesan sampai ke teman.", at: [680, -1650], needs: [], subs: [
@@ -82,19 +82,77 @@ const PLAN: TrunkPlan[] = [
       "misi-video",
     ] },
   ] },
-  { id: "frontend", name: "Frontend", mark: "FE", about: "Semua yang dilihat dan dipencet orang di halaman web.", at: [0, 0], needs: [], subs: [
+  // Three ways into making things, side by side. The computer trunk tells why, these train how.
+  { id: "web", name: "Web Development Dasar", mark: "WEB", about: "Membuat halaman web sendiri dengan HTML dan CSS, sampai bisa dibuka orang lain.", at: [-650, 100], needs: [], subs: [
     { id: "isi-halaman", name: "Isi halaman", mark: "</>", about: "Menulis isi halaman dan memberi tandanya.", turn: 150, skills: ["isi", "struktur", "alamat"] },
-    { id: "tampilan", name: "Tampilan", mark: "{ }", about: "Mengatur jarak dan ukuran, sampai muat di layar mana pun.", turn: 217, skills: ["jarak", "layar"] },
-    { id: "interaksi", name: "Interaksi", mark: "( )", about: "Membuat halaman bereaksi waktu dipencet.", turn: 283, skills: [{ id: "logika", name: "Logika", mark: "if", ask: "Gimana cara menyuruh halaman: kalau begini, lakukan itu?" }, { id: "javascript", name: "JavaScript", mark: "JS", ask: "Gimana tombolmu bisa melakukan sesuatu?" }, { id: "baca-error", name: "Membaca error", mark: "x", ask: "Tulisan merah itu sebenarnya mau bilang apa?" }] },
-    { id: "cara-kerja", name: "Perawatan kode", mark: "ok", about: "Memeriksa, membetulkan, dan menyimpan pekerjaanmu.", turn: 350, skills: ["periksa-ai", "bengkel", { id: "git", name: "Git", mark: "git", ask: "Kalau kodenya rusak, gimana balik ke yang kemarin?" }] },
+    { id: "tampilan", name: "Tampilan", mark: "{ }", about: "Mengatur jarak dan ukuran, sampai muat di layar mana pun.", turn: 270, skills: ["jarak", "layar"] },
+    { id: "rilis", name: "Siap dibuka orang", mark: "ok", about: "Memeriksa, membetulkan, dan menaruh halamanmu di internet.", turn: 30, skills: ["online", "periksa-ai", "bengkel"] },
   ] },
-  { id: "backend", name: "Backend", mark: "BE", about: "Yang bekerja di belakang halaman: server, data, dan penjaganya.", at: [1360, 0], needs: [], subs: [
-    { id: "server", name: "Server", mark: "://", about: "Tempat halaman tinggal dan cara orang sampai ke sana.", turn: 190, skills: ["online", { id: "log", name: "Membaca log", mark: "log", ask: "Semalam servernya bermasalah. Jejaknya dicari di mana?" }] },
+  { id: "pemrograman", name: "Dasar Pemrograman", mark: "{ }", about: "Menyusun program kecil yang benar-benar jalan, dari satu nilai sampai algoritma.", at: [680, 250], far: 460, needs: [], subs: [
+    { id: "logika", name: "Logika", mark: "if", about: "Mengingat nilai, membandingkannya, lalu memilih jalan.", turn: 270, skills: [
+      "variabel",
+      "tipe",
+      "banding",
+      "gabung-syarat",
+      "percabangan",
+    ] },
+    { id: "alur", name: "Alur program", mark: "x3", about: "Mengulang langkah dan menelusuri jalannya.", turn: 325, skills: [
+      "ulang-syarat",
+      "ulang-dalam",
+      "telusur",
+    ] },
+    { id: "fungsi", name: "Fungsi", mark: "f( )", about: "Membungkus langkah supaya bisa dipakai lagi.", turn: 15, skills: [
+      "buat-fungsi",
+      "masukan-hasil",
+      "lingkup",
+    ] },
+    { id: "kumpulan", name: "Kumpulan data", mark: "[ ]", about: "Menyimpan banyak nilai di bawah satu nama.", turn: 65, skills: [
+      "array",
+      "objek",
+    ] },
+    { id: "memori-program", name: "Memori program", mark: "RAM", about: "Di mana nilai-nilai program tinggal, dan kapan dibuang.", turn: 115, skills: [
+      "referensi",
+      "stack",
+      "heap",
+    ] },
+    { id: "algoritma", name: "Algoritma", mark: "1-2", about: "Memecah masalah dan memilih cara yang langkahnya sedikit.", turn: 167, skills: [
+      "pecah-masalah",
+      "mencari",
+      "mengurutkan",
+      "hitung-langkah",
+    ] },
+    { id: "bug", name: "Bug", mark: "x", about: "Mencari sebab program salah, lalu mengujinya.", turn: 218, skills: [
+      "jenis-error",
+      "baca-error",
+      "uji-pinggir",
+    ] },
+  ] },
+  { id: "git", name: "Git", mark: "GIT", about: "Menyimpan tiap versi kodemu dan mengerjakannya bareng orang lain.", at: [2010, 100], needs: [], subs: [
+    { id: "versi", name: "Riwayat", mark: "v1", about: "Menyimpan versi dan kembali ke yang lama.", turn: 150, skills: [
+      "commit",
+      "riwayat",
+    ] },
+    { id: "cabang", name: "Cabang", mark: "Y", about: "Mencoba sesuatu tanpa merusak yang sudah jalan.", turn: 270, skills: [
+      "branch",
+      "merge",
+      "konflik",
+    ] },
+    { id: "bareng", name: "Kerja bareng", mark: "2x", about: "Menaruh kode di GitHub dan mengusulkan perubahan.", turn: 30, skills: [
+      "github",
+      "pull-request",
+    ] },
+  ] },
+  { id: "frontend", name: "Frontend", mark: "FE", about: "Membuat halaman web bereaksi dan enak dipakai siapa pun.", at: [0, 1520], needs: ["web", "pemrograman"], soon: true, subs: [
+    { id: "interaksi", name: "Interaksi", mark: "( )", about: "Membuat halaman bereaksi waktu dipencet.", turn: 217, skills: [{ id: "javascript", name: "JavaScript di halaman", mark: "JS", ask: "Gimana tombolmu bisa melakukan sesuatu?" }, { id: "formulir", name: "Formulir", mark: "[_]", ask: "Gimana halaman memeriksa isian sebelum dikirim?" }] },
+    { id: "cara-kerja", name: "Perawatan halaman", mark: "ok", about: "Memeriksa halaman yang rusak dan memastikan semua orang bisa memakainya.", turn: 323, skills: [{ id: "alat-periksa", name: "Alat periksa browser", mark: "F12", ask: "Halamannya aneh. Bagian mana yang salah?" }, { id: "aksesibel", name: "Aksesibilitas", mark: "Aa", ask: "Gimana orang yang nggak bisa melihat layar memakai halamanmu?" }] },
+  ] },
+  { id: "backend", name: "Backend", mark: "BE", about: "Yang bekerja di belakang halaman: server, data, dan penjaganya.", at: [1360, 1520], needs: ["pemrograman"], soon: true, subs: [
+    { id: "server", name: "Server", mark: "://", about: "Tempat halaman tinggal dan cara orang sampai ke sana.", turn: 190, skills: [{ id: "buat-server", name: "Membuat server", mark: "://", ask: "Gimana membuat program yang membalas request?" }, { id: "log", name: "Membaca log", mark: "log", ask: "Semalam servernya bermasalah. Jejaknya dicari di mana?" }] },
     { id: "data", name: "Data", mark: "[ ]", about: "Menyimpan data dan mengirimnya ke halaman.", turn: 257, skills: [{ id: "api", name: "API", mark: "API", ask: "Gimana halaman meminta data ke server?" }, { id: "database", name: "Database", mark: "DB", ask: "Di mana data disimpan supaya nggak hilang waktu server mati?" }] },
     { id: "keamanan", name: "Keamanan", mark: "***", about: "Menjaga supaya data orang nggak bocor.", turn: 323, skills: [{ id: "login", name: "Login", mark: "@", ask: "Gimana server tahu itu beneran kamu?" }, { id: "aman", name: "Keamanan dasar", mark: "key", ask: "Dari mana biasanya data orang bocor?" }] },
     { id: "tahan-banting", name: "Tahan banting", mark: "24h", about: "Tetap jalan waktu ramai atau ada yang rusak.", turn: 30, skills: [{ id: "pulih", name: "Pemulihan data", mark: "bak", ask: "Datanya terhapus. Masih bisa balik?" }, { id: "ukur", name: "Mengukur", mark: "ms", ask: "Katanya lemot. Seberapa lemot, dan di bagian mana?" }, { id: "mentok", name: "Cari yang mentok", mark: "max", ask: "Servernya sudah ditambah, kok tetap lemot?" }] },
   ] },
-  { id: "fullstack", name: "Fullstack", mark: "FS", about: "Menyatukan depan dan belakang jadi satu aplikasi yang dipakai orang.", at: [680, 640], needs: ["frontend", "backend"], subs: [
+  { id: "fullstack", name: "Fullstack", mark: "FS", about: "Menyatukan depan dan belakang jadi satu aplikasi yang dipakai orang.", at: [680, 2160], needs: ["frontend", "backend"], soon: true, subs: [
     { id: "satukan", name: "Satukan", mark: "+", about: "Menyambungkan halaman ke server buatanmu.", turn: 150, skills: [{ id: "sambung", name: "Sambungkan API", mark: "get", ask: "Gimana halamanmu ngobrol dengan server buatanmu sendiri?" }, { id: "aplikasi-utuh", name: "Aplikasi utuh", mark: "app", ask: "Bisa nggak kamu bikin satu aplikasi dari depan sampai belakang?" }] },
     { id: "dipakai", name: "Dipakai orang", mark: "10", about: "Membuat aplikasi yang dipakai 10 orang beneran.", turn: 30, skills: [{ id: "dengar", name: "Mendengar pengguna", mark: "?", ask: "Orang bilang bingung. Apa yang sebenarnya perlu diubah?" }, { id: "benerin", name: "Benerin yang rusak", mark: "fix", ask: "Ada yang rusak waktu dipakai orang. Mana dulu yang dibereskan?" }] },
   ] },
@@ -106,7 +164,7 @@ export type Skill = Point & { kind: "skill"; state: SkillState; due: Date | null
 /** Learning, all skills passed and the exam waiting, or proven by the exam. */
 export type SubState = "learning" | "ready" | "whole";
 export type Sub = Point & Tally & { kind: "sub"; id: string; about: string; skills: Skill[]; /** Whether an exam exists yet. */ exam: boolean; state: SubState };
-export type Trunk = Point & Tally & { kind: "trunk"; id: string; about: string; needs: string[]; subs: Sub[]; /** Every exam is passed, the project is what is left. */ ready: boolean };
+export type Trunk = Point & Tally & { kind: "trunk"; id: string; about: string; needs: string[]; soon?: boolean; subs: Sub[]; /** Every exam is passed, the project is what is left. */ ready: boolean };
 
 const out = (x: number, y: number, turn: number, far: number) => { const a = (turn * Math.PI) / 180; return { x: Math.round(x + Math.cos(a) * far), y: Math.round(y + Math.sin(a) * far) }; };
 const tally = (skills: Skill[]): Tally => {
@@ -168,6 +226,13 @@ const labels: Record<string, [string, string?]> = {
   isi: ["Isi web", "HTML"], struktur: ["Struktur web"], alamat: ["Tautan & foto"],
   jarak: ["Tata letak", "CSS"], layar: ["Layar adaptif"], "periksa-ai": ["Verifikasi AI"],
   online: ["Alamat situs", "Domain & DNS"], bengkel: ["Perbaikan web"],
+  "ulang-syarat": ["Loop dengan syarat"], telusur: ["Menelusuri program", "Tracing"], "ulang-dalam": ["Loop di dalam loop"], "pecah-masalah": ["Memecah masalah", "Algoritma"],
+  mencari: ["Mencari"], mengurutkan: ["Mengurutkan"], "hitung-langkah": ["Menghitung langkah", "Kompleksitas"],
+  variabel: ["Nama untuk nilai", "Variabel"], array: ["Banyak nilai", "Array"], objek: ["Kumpulan keterangan", "Objek"], referensi: ["Salinan atau bukan", "Referensi"],
+  stack: ["Tumpukan panggilan", "Stack"], heap: ["Data yang bertahan", "Heap"], tipe: ["Angka dan teks", "Tipe"], banding: ["Benar atau salah", "Boolean"],
+  "gabung-syarat": ["Dan, atau, bukan"], percabangan: ["Percabangan"], "buat-fungsi": ["Simpan langkah", "Fungsi"], "masukan-hasil": ["Kirim dan kembalikan", "Parameter dan return"],
+  lingkup: ["Dikenal di mana", "Scope"], "jenis-error": ["Jenis error"], "uji-pinggir": ["Menguji batas", "Edge case"], "baca-error": ["Membaca error"],
+  commit: ["Menyimpan versi", "Commit"], riwayat: ["Membaca riwayat"], branch: ["Branch"], merge: ["Merge"], konflik: ["Konflik"], github: ["GitHub"], "pull-request": ["Pull request"],
 };
 function skillName(lesson: Lesson, passed: boolean) {
   const [plain, term] = labels[lesson.id] ?? [lesson.name];
@@ -176,7 +241,7 @@ function skillName(lesson: Lesson, passed: boolean) {
 
 /** Optional links are symmetric. Only Lesson.needs can lock a skill. */
 const pairs = [
-  ["nurut", "logika"], ["data-digital", "simpan-foto"],
+  ["nurut", "percabangan"], ["data-digital", "simpan-foto"],
   ["simpan", "database"],
   ["memori", "cache"], ["memori", "database"],
   ["prosesor", "ganda"],
@@ -250,7 +315,7 @@ const reasons: Record<string, [why: string, change: string]> = {
   "router klik": ["Permintaan halamannya diteruskan {router} demi {router} sampai ke situsnya.", "Kalau satu jalan putus, jalannya berganti dan halamannya tetap sampai."],
   "bereaksi klik": ["Tombol di halaman yang baru tampil menunggu programnya datang.", "Kalau programnya terhenti di jalan, halamannya tampil dan tombolnya diam."],
   "klik pilih": ["Satu ketukan melewati layar, jaringan dan server. Tiap bagian itu ada yang membuat dan menjaganya.", "Kalau salah satunya rusak, tugas yang dipanggil juga berlainan."],
-  "nurut logika": ["Halaman web juga menjalankan instruksi. Sebagian baru jalan kalau syaratnya terpenuhi.", "Kalau syaratnya diganti, instruksi yang jalan bisa lain."],
+  "nurut percabangan": ["Program juga berisi instruksi. Sebagian baru jalan kalau syaratnya terpenuhi.", "Kalau syaratnya diganti, instruksi yang jalan bisa lain."],
   "data-digital simpan-foto": ["Warna tiap titik di foto ditulis dengan {data-digital}.", "Kalau susunannya berubah, warna titiknya ikut berubah."],
   "simpan database": ["Data sebuah situs ditulis di penyimpanan komputernya.", "Kalau penyimpanannya penuh, data baru gagal disimpan."],
   "simpan ingat": ["Situs bisa menaruh catatan kecil di penyimpanan HP-mu.", "Kalau catatannya kamu hapus, situs itu lupa pilihanmu."],
@@ -290,10 +355,10 @@ export type Reason = NonNullable<ReturnType<typeof connections>[number]["reason"
 
 export function treeOf(all: Entry[]): Trunk[] {
   const { skills, cleared, passed } = progressOf(all);
-  return PLAN.map(({ at: [x, y], ...plan }) => {
+  return PLAN.map(({ at: [x, y], far = 300, ...plan }) => {
     const subs = plan.subs.map((sub): Sub => {
       const foundation = plan.id === "wawasan";
-      const spot = out(x, y, sub.turn, foundation ? 590 : 300), step = sub.skills.length > 2 ? 52 : 60;
+      const spot = out(x, y, sub.turn, foundation ? 590 : far), step = sub.skills.length > 2 ? 52 : 60;
       const own = sub.skills.map((leaf, i): Skill => {
         // Two arcs leave space between adjacent constellations as the syllabus grows.
         const offset = positions[typeof leaf === "string" ? leaf : leaf.id];
@@ -307,7 +372,7 @@ export function treeOf(all: Entry[]): Trunk[] {
       const sum = tally(own), exam = sub.id in exams, state = cleared.has(sub.id) ? "whole" : exam && sum.passed === sum.total ? "ready" : "learning";
       return { kind: "sub", key: `${plan.id}/${sub.id}`, id: sub.id, ...spot, name: sub.name, mark: sub.mark, about: sub.about, skills: own, exam, state, ...sum, ...(state === "whole" && { mastery: 1 }) };
     });
-    return { kind: "trunk", key: plan.id, id: plan.id, x, y, name: plan.name, mark: plan.mark, about: plan.about, needs: plan.needs, subs, ...tally(subs.flatMap((sub) => sub.skills)),
+    return { kind: "trunk", key: plan.id, id: plan.id, x, y, name: plan.name, mark: plan.mark, about: plan.about, needs: plan.needs, soon: plan.soon, subs, ...tally(subs.flatMap((sub) => sub.skills)),
       ready: mayHandIn(all, plan.id, cleared),
       // The last bit belongs to the project.
       mastery: isAccepted(all, plan.id) ? 1 : (0.85 * subs.reduce((sum, sub) => sum + sub.mastery, 0)) / subs.length };

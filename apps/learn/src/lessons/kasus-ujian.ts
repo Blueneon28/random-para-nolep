@@ -98,7 +98,7 @@ export const cases: Case[] = [
   page("isi-miring", "isi", "motor-pak-jo.contoh", "<h1>Motor Pak Jo<h1>\n<p>Servis santai, hasil rapi.</p>\n<p>Hari Minggu libur.</p>", "<h1>Motor Pak Jo</h1>\n<p>Servis santai, hasil rapi.</p>\n<p>Hari Minggu libur.</p>",
     "Tulisannya gede semua sampai bawah.", "Penutupnya ditulis <h1>, garis miringnya ketinggalan", (doc) => exactly(doc, "h1", "Motor Pak Jo") && exactly(doc, "p", "Servis santai, hasil rapi.", "Hari Minggu libur.") && !doc.querySelector("h1 p")),
   page("isi-tenggelam", "isi", "kos-kucing.contoh", "<p>Kos Kucing</p>\n<p>Titip kucing, tidurnya nyenyak.</p>", "<h1>Kos Kucing</h1>\n<p>Titip kucing, tidurnya nyenyak.</p>",
-    "Ini tempat apa? Namanya nggak kelihatan.", "Nama tempatnya ditandai <p>, padahal itu judul halaman", (doc) => exactly(doc, "h1", "Kos Kucing") && exactly(doc, "p", "Titip kucing, tidurnya nyenyak.")),
+    "Nama tempatnya kok sekecil tulisan biasa?", "Nama tempatnya ditandai <p>, padahal itu judul halaman", (doc) => exactly(doc, "h1", "Kos Kucing") && exactly(doc, "p", "Titip kucing, tidurnya nyenyak.")),
   page("isi-dua-judul", "isi", "laundry-kilat.contoh", "<h1>Laundry Kilat</h1>\n<p>Sehari jadi.</p>\n<h1>Tutup jam 8 malam.</h1>", "<h1>Laundry Kilat</h1>\n<p>Sehari jadi.</p>\n<p>Tutup jam 8 malam.</p>",
     "Kok judulnya ada dua?", "Kalimat jam tutup ditandai <h1>, padahal itu kalimat biasa", (doc) => exactly(doc, "h1", "Laundry Kilat") && exactly(doc, "p", "Sehari jadi.", "Tutup jam 8 malam.")),
 

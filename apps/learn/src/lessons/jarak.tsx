@@ -23,7 +23,7 @@ export function InsideOrOutside(props: SceneProps) {
     journal.add({ lesson: LESSON, scene: "dalam-luar", kind: "guess", ok: next === "padding", ...(next === "padding" ? {} : { thought: "Jarak di luar bikin tulisan nggak nempel ke tepi", truth: "Jarak di luar cuma menjauhkan kartunya" }) });
   };
   return (
-    <Scene {...props} miss={side === "margin"} id="dalam-luar" title="Tulisannya kejepit" ask="Tulisan di kartu ini nempel ke tepi." todo="Pilih tempat menambah jaraknya: di dalam atau di luar kartu." solved={solved}
+    <Scene {...props} guess miss={side === "margin"} id="dalam-luar" title="Tulisannya kejepit" ask="Tulisan di kartu ini nempel ke tepi." todo="Pilih tempat menambah jaraknya: di dalam atau di luar kartu." solved={solved}
       say={side && (solved ? <p><b>Pas.</b> Jarak antara isi dan tepi kotaknya sendiri namanya <b>padding</b>.</p> : <p>Kartunya menjauh dari pinggir halaman, tapi tulisannya <b>tetap kejepit</b>. Yang tadi itu jarak di luar.</p>)}>
       <Page address="warung-bu-sri.contoh">
         <div className={shop.card} style={{ [side ?? "padding"]: side ? 24 : 0 }} data-side={side ?? ""}><strong>Nasi uduk</strong><span>Rp12.000</span></div>

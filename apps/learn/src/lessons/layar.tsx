@@ -28,7 +28,7 @@ export function FindTheWide(props: SceneProps) {
   };
   const part = (id: Part, className: string, content: ReactNode) => <button type="button" className={className} aria-pressed={picked === id} disabled={!out && !solved} onClick={() => pick(id)}>{content}</button>;
   return (
-    <Scene {...props} miss={!!picked && !solved} id="cari-pelakunya" title="Di HP teman berantakan" solved={solved}
+    <Scene {...props} guess={out} miss={!!picked && !solved} id="cari-pelakunya" title="Di HP teman berantakan" solved={solved}
       ask="Di laptop rapi, tapi di HP harus digeser ke samping." step={String(out)}
       todo={out ? "Pencet bagian yang keluar dari layar." : <>Tarik <Grip>pegangan cyan</Grip> ke kiri sampai layarnya sekecil HP.</>}
       say={!out ? (width < WIDEST && <p>Masih muat semua. Tarik lebih kecil lagi.</p>) : solved
@@ -87,7 +87,7 @@ export function HowWide(props: SceneProps) {
   };
   const wide = at === null ? "460px" : WIDTHS[at]!.css;
   return (
-    <Scene {...props} id="seberapa-lebar" title="Seberapa lebar" ask="Tiap pilihan langsung dicoba dari laptop sampai HP." todo="Pilih lebar spanduk yang aman di semua layar." solved={solved} card={at !== null && !moving && !solved ? 1 : undefined}
+    <Scene {...props} guess id="seberapa-lebar" title="Seberapa lebar" ask="Tiap pilihan langsung dicoba dari laptop sampai HP." todo="Pilih lebar spanduk yang aman di semua layar." solved={solved} card={at !== null && !moving && !solved ? 1 : undefined}
       say={moving ? <p>Lagi dicoba di semua layar.</p> : at !== null && (solved ? <p><b>Aman di mana-mana.</b> <code>100%</code> artinya ikut lebar tempatnya, bukan angka mati.</p> : <p>{WIDTHS[at]!.truth}.</p>)}>
       <Stretch width={width} onWidth={(next) => { if (!moving) setWidth(next); }}>
         <div className={css.blocks}><h2 className={css.big}>Warung Bu Sri</h2><div className={css.banner} style={{ width: wide }}>Jumat gratis es teh</div><p>Nasi uduk, gorengan, dan kopi.</p></div>

@@ -103,7 +103,7 @@ async function openBrief(page) {
 
 /** Answers the last scene of "isi", so the finish poster comes from playing. A bookmark past the end starts the lesson over. */
 async function finishIsi(page) {
-  const answers = [["judul utama", "h1"], ["cuma ada di penutup", "/"], ["Tag untuk foto", "img"], ["kalimat biasa", "p"], ["Nama file foto", "src"]];
+  const answers = [["judul utama", "h1"], ["cuma ada di penutup", "/"], ["Tag untuk foto", "img"], ["kalimat biasa", "p"], ["nama filenya", "src"]];
   const done = page.getByRole("button", { name: "Selesai", exact: true });
   for (let i = 0; i < answers.length && !(await done.isEnabled()); i++) {
     const ask = await page.locator('label[for="ingat"]').textContent();

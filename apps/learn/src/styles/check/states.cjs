@@ -41,7 +41,7 @@ function statesFor({ all, web }) {
 
   add("menu", "");
   add("menu-jalan", "", { saved: passed(["penjawab", "isi"]), places: at("struktur", 3) });
-  add("menu-ulang", "", { saved: [...passed(["penjawab", "isi", "struktur"], 20), ...wrong] }, [["pilih", (page) => page.locator("nav a").nth(1).focus()], ["catatan", (page) => page.locator("nav a[href='#/catatan']").focus()]]);
+  add("menu-ulang", "", { saved: [...passed(["penjawab", "isi", "struktur"], 20), ...wrong] }, [["pilih", (page) => page.locator("nav a").nth(1).focus()], ["catatan", (page) => page.locator("nav a[href='/catatan']").focus()]]);
   add("menu-akun", "", { saved: passed(EVERY), user: someone });
   add("menu-ujian", "", { saved: passed(PART1), server: true });
   add("menu-proyek", "", { saved: passed([...EVERY, ...EXAMS]), user: newcomer });

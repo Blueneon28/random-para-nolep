@@ -11,7 +11,7 @@ pub const PREFIX: &str = "proyek-";
 
 /// Which exams come before the project of a parent skill. Only parents with a written task are here.
 /// `progress.test.ts` checks this against the skill tree.
-const TASKS: [(&str, &str, &[&str]); 1] = [("frontend", "Frontend", &["ujian-isi-halaman", "ujian-tampilan", "ujian-interaksi", "ujian-cara-kerja"])];
+const TASKS: [(&str, &str, &[&str]); 1] = [("frontend", "Frontend", &["ujian-interaksi", "ujian-cara-kerja"])];
 pub fn exams(trunk: &str) -> Option<&'static [&'static str]> {
     TASKS.iter().find(|task| task.0 == trunk).map(|task| task.2)
 }

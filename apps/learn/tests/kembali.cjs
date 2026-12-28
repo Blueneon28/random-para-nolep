@@ -23,17 +23,17 @@ const { origin } = new URL(safeUrl(process.argv[process.argv.indexOf("--url") + 
       await page.goto(`${origin}/#/skill`);
       await page.locator("h1").first().waitFor();
       await page.evaluate((to) => { location.hash = `#/${to}`; }, route);
-      const tap = (name) => page.getByRole("button", { name, exact: true }).click(), at = () => page.evaluate(() => location.hash);
+      const tap = (name) => page.getByRole("button", { name, exact: true }).click(), at = () => page.evaluate(() => location.pathname);
       // Closed is not gone yet: the role is hidden a moment before the page takes the window away and guards itself again.
       const gone = () => page.locator("dialog[role=alertdialog]").waitFor({ state: "detached" });
-      const ask = page.getByRole("alertdialog"), back = () => page.evaluate(() => history.back()), lands = (hash) => page.waitForFunction((want) => location.hash === want, hash);
+      const ask = page.getByRole("alertdialog"), back = () => page.evaluate(() => history.back()), lands = (hash) => page.waitForFunction((want) => location.pathname === want, hash);
       return { page, tap, at, ask, gone, back, lands, close: async () => { assert.deepEqual(page.errors, []); await context.close(); } };
     };
 
     // A lesson: nothing is asked before the first press.
     const lesson = await open("nurut");
     await lesson.page.locator("[data-comic]").waitFor();
-    await lesson.back(); await lesson.lands("#/skill");
+    await lesson.back(); await lesson.lands("/skill");
     assert.equal(await lesson.ask.count(), 0);
     await lesson.page.evaluate(() => { location.hash = "#/nurut"; });
     await lesson.tap("Tekan +");
@@ -45,18 +45,18 @@ const { origin } = new URL(safeUrl(process.argv[process.argv.indexOf("--url") + 
     await lesson.tap("Lanjut belajar"); await lesson.gone();
     assert.equal(await lesson.page.locator("[data-comic] [role=status]").innerText(), told);
     await lesson.back(); await lesson.ask.waitFor(); await lesson.page.keyboard.press("Escape"); await lesson.gone();
-    assert.equal(await lesson.at(), "#/nurut");
+    assert.equal(await lesson.at(), "/materi/instruksi");
     // With a window open, back closes the window and nothing else.
     await lesson.page.getByRole("button", { name: /^Langkahmu/ }).click();
     await lesson.back(); await lesson.page.locator("dialog[aria-label=Langkahmu]").waitFor({ state: "detached" });
-    assert.deepEqual([await lesson.at(), await lesson.ask.count()], ["#/nurut", 0]);
+    assert.deepEqual([await lesson.at(), await lesson.ask.count()], ["/materi/instruksi", 0]);
     // Leaving goes to where the learner came from, in one press.
-    await lesson.back(); await lesson.ask.waitFor(); await lesson.tap("Keluar"); await lesson.lands("#/skill");
+    await lesson.back(); await lesson.ask.waitFor(); await lesson.tap("Keluar"); await lesson.lands("/skill");
     await lesson.close();
 
     // The link in the bar says what it does, so it does not ask.
     const link = await open("nurut");
-    await link.tap("Tekan +"); await link.page.getByRole("link", { name: "Keluar" }).click(); await link.lands("#/");
+    await link.tap("Tekan +"); await link.page.getByRole("link", { name: "Keluar" }).click(); await link.lands("/");
     assert.equal(await link.ask.count(), 0);
     await link.close();
 
@@ -66,7 +66,7 @@ const { origin } = new URL(safeUrl(process.argv[process.argv.indexOf("--url") + 
     assert.match(await review.ask.innerText(), /belum dihitung/);
     await review.tap("Lanjut kerjakan");
     await review.tap("Cari sebabnya"); await review.tap("Jumlah kiriman masih 3"); await review.tap("Lanjut");
-    await review.page.locator("[data-board]").waitFor(); await review.back(); await review.lands("#/skill");
+    await review.page.locator("[data-board]").waitFor(); await review.back(); await review.lands("/skill");
     assert.equal(await review.ask.count(), 0);
     await review.close();
 

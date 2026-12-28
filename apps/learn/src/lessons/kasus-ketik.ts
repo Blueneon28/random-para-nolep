@@ -54,7 +54,7 @@ const swap = (id: string, spot: string, area: Area, file: keyof Source, from: Ty
 export const typedDamages: TypedDamage[] = [
   swap("judul-tanpa-tutup", "judul", "tulisan", "html", (s) => `${s.name}</h1>`, (s) => s.name, "Satu halaman kok teriak semua?", "Penutup </h1> hilang"),
   swap("judul-tutup-salah", "judul", "tulisan", "html", (s) => `${s.name}</h1>`, (s) => `${s.name}<h1>`, "Tulisannya gede semua sampai bawah.", "Penutupnya ditulis <h1>, garis miringnya ketinggalan"),
-  swap("judul-jadi-p", "judul", "tulisan", "html", (s) => `<h1>${s.name}</h1>`, (s) => `<p>${s.name}</p>`, "Ini toko apa? Namanya nggak kelihatan.", "Nama toko ditandai <p>, bukan <h1>"),
+  swap("judul-jadi-p", "judul", "tulisan", "html", (s) => `<h1>${s.name}</h1>`, (s) => `<p>${s.name}</p>`, "Nama tokonya kok sekecil tulisan biasa?", "Nama toko ditandai <p>, bukan <h1>"),
   swap("pembuka-disembunyikan", "pembuka", "tulisan", "html", (s) => `<p>${s.intro}</p>`, (s) => `<!-- <p>${s.intro}</p> -->`, "Kalimat di bawah nama tokonya ke mana?", "Kalimat pembuka dibungkus <!-- -->, catatan yang sengaja nggak ditampilkan di halaman"),
   swap("catatan-teriak", "catatan", "tulisan", "html", (s) => `<p>${s.note}</p>`, (s) => `<h1>${s.note}</h1>`, "Catatan kecilnya malah paling heboh.", "Catatan bawah ditandai <h1>, padahal bukan judul"),
   swap("foto-salah-nama", "foto", "tulisan", "html", 'src="kucing.png"', 'src="kucing.jpg"', "Fotonya nggak muncul.", "Nama filenya kucing.png, tapi ditulis kucing.jpg"),

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { DOT, mountGlitch, type Torn } from "./glitch";
+import { mountGlitch, NEAR, type Torn } from "./glitch";
 import { type Palette, TOKENS } from "./palette";
 
 /** Every colour is its own name, with a mark for the theme. */
@@ -34,7 +34,7 @@ test("glitch shares tints and repaints the latest camera once with motion off", 
     expect(sprites).toBe(4); // Two main shapes, one cyan and one pink.
     expect(frames.size).toBe(0);
     paints = 0;
-    for (const k of [0.25, 0.5, 1]) map.look({ x: 0, y: 0, k }, 360, 740);
+    for (const k of [0.65, 0.8, 1]) map.look({ x: 0, y: 0, k }, 360, 740);
     expect(frames.size).toBe(1);
     const draw = [...frames.values()][0]!;
     frames.clear();
@@ -56,12 +56,21 @@ test("glitch shares tints and repaints the latest camera once with motion off", 
     paints = 0;
     map.recolour(next);
     expect(paints + sprites).toBe(8);
-    // A whole one is left to the page until it is a dot, and never keeps the clock running.
-    map.set([{ ...nodes[0]!, look: "done", harm: 0, whole: true }]);
+    // From far off the tree is one still picture: each hexagon a single copy, and no clock.
+    map.look({ x: 0, y: 0, k: NEAR - 0.01 }, 360, 740);
+    copies = 0;
+    map.paint();
+    expect(copies).toBe(nodes.length);
     expect(frames.size).toBe(0);
-    for (const [size, drawn] of [[DOT + 1, 0], [DOT - 1, 1]] as const) {
+    map.look({ x: 0, y: 0, k: 1 }, 360, 740);
+    map.paint();
+    expect(frames.size).toBe(1);
+    // A whole one is left to the page while its name is there, and never keeps the clock running.
+    map.set([{ ...nodes[0]!, look: "done", harm: 0, whole: true, from: 0.5 }]);
+    expect(frames.size).toBe(0);
+    for (const [k, drawn] of [[0.51, 0], [0.49, 1]] as const) {
       copies = 0;
-      map.look({ x: 0, y: 0, k: size / 64 }, 360, 740);
+      map.look({ x: 0, y: 0, k }, 360, 740);
       map.paint();
       expect(copies).toBe(drawn);
     }

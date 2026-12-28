@@ -16,7 +16,7 @@ module.exports = {
     { id: "titik-nomor", hint: true, wrong: list("Daftar bahan", "<ol>"), theory: true, right: then(list("Daftar bahan", "<ul>"), list("Daftar cara masak", "<ol>")),
       board: [["salah", tags([1, 0], [0, 1])], ["benar", tags([1, 1], [0, 0])]] },
     { id: "ketik-tanda", hint: true, typed: { file: "halaman.html", right: PAGE, almost: PAGE.replace("<h2>Camilan</h2>", "<p>Camilan</p>") },
-      board: [["dicolek", press("Colek dikit", "Colek lagi", "Colek lagi")]] },
+      board: [["dicolek", press("Petunjuk", "Petunjuk lagi", "Petunjuk lagi")]] },
     { id: "ingat-lagi", recall: { "judul seluruh halaman": "h1", "tiap isi daftar": "li", "urutannya penting": "ol", "judul satu bagian": "h2", "urutannya bebas": "ul" } },
   ],
 };

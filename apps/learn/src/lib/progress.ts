@@ -23,8 +23,10 @@ export const knownIn = (all: Entry[]) => new Set([...passedIn(all), ...[...exams
 /** Where to pick a lesson up. Zero when it is new, finished, or has been shortened since. */
 export const resumeAt = (lesson: Lesson) => { const at = place.of(lesson.id); return at < sizeOf(lesson) ? at : 0; };
 export const near = (lesson: Lesson, known: Set<string>) => lesson.needs.every((id) => known.has(id));
+/** Lessons opened by hand to try them out: `VITE_BUKA=variabel bunx vite build`. Empty in every build that goes live. */
+const TRIED = (import.meta.env?.VITE_BUKA ?? "").split(",");
 /** Anything played before stays open, also from the time before there were locks. */
-export const isOpen = (lesson: Lesson, all: Entry[], known = knownIn(all)) => known.has(lesson.id) || near(lesson, known) || all.some((entry) => entry.lesson === lesson.id);
+export const isOpen = (lesson: Lesson, all: Entry[], known = knownIn(all)) => TRIED.includes(lesson.id) || known.has(lesson.id) || near(lesson, known) || all.some((entry) => entry.lesson === lesson.id);
 /** What to do first for a locked lesson: the deepest thing missing that can be played now. */
 export function firstStep(lesson: Lesson, all: Entry[], known = knownIn(all)): Lesson {
   if (isOpen(lesson, all, known)) return lesson;

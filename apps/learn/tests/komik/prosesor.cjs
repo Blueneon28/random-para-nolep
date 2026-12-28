@@ -27,11 +27,11 @@ require("../main-dasar.cjs")(process.env.DASAR_PORT, "prosesor", ["nurut"], [
     assert.match(await status(), /menampilkan 2 poin/);
     assert.equal(await page.evaluate(() => localStorage.getItem("rpn.learn.journal.v1")), written);
     await tap("Cari yang kurang");
-    await says(null);
+    await says("guess");
     await tap("Hanya poin lama");
     assert.match(await status(), /menampilkan 6/);
     await tap("Coba lagi");
-    await says(null);
+    await says("guess");
     await tap("Hanya poin baru");
     await tap("Coba lagi");
     await tap("Poin lama dan poin baru");
@@ -66,7 +66,7 @@ require("../main-dasar.cjs")(process.env.DASAR_PORT, "prosesor", ["nurut"], [
     await says("wrong");
     assert.match(await status(), /6 − 2 = 4/);
     await tap("Bandingkan");
-    await says(null);
+    await says("guess");
     await tap("CPU menebak maunya Dini");
     assert.match(await status(), /tidak menebak/);
     await tap("Nilai yang dibaca");

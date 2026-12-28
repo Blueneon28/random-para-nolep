@@ -1,6 +1,6 @@
 # Rencana `learn.`
 
-Status: **rencana, belum dibangun**. Terakhir diubah 23 Desember 2026. Tampilan umum ada di [`DESIGN.md`](../DESIGN.md).
+Status: **rencana, belum dibangun**. Terakhir diubah 28 Desember 2026. Tampilan umum ada di [`DESIGN.md`](../DESIGN.md).
 
 Tanda: **[Putus]** sudah disetujui Bryan, **[Usul]** masih saran, **[Terbuka]** menunggu keputusan.
 
@@ -13,15 +13,53 @@ Polymath di sini artinya **menguasai banyak bidang IT**: web, backend, networkin
 ### Mulai dari benar-benar nol
 
 - **[Putus]** Anggap semua peserta belum tahu apa-apa, berapa pun umurnya. Wawasan dulu, baru ngoding: apa yang terjadi, kenapa bisa begitu, dan buat apa dipelajari.
-- **[Putus]** Web dasar (HTML, CSS, JS) dan Git jadi dua induk terpisah, gerbang untuk cabang lain. Git jadi syarat mengirim proyek. Menaruh halaman online (misalnya Vercel) jadi induk sendiri, dan membuka tugas yang meminta link web. Nggak semua tugas harus punya link web.
+- **[Putus 28 Desember 2026]** Sesudah Komputer & Internet ada tiga induk sejajar: **Web Development Dasar** (HTML dan CSS saja), **Dasar Pemrograman**, dan **Git**. Rinciannya di [Tiga induk teknikal](#tiga-induk-teknikal). JavaScript di halaman pindah ke Frontend. Ini mengganti keputusan lama yang menaruh JS di web dasar.
+- **[Putus]** Git jadi syarat mengirim proyek. Nggak semua tugas harus punya link web.
 - **[Usul]** Akarnya induk **Cara Kerja**: satu cerita tentang apa yang terjadi waktu sebuah link dipencet, tanpa kode. Lima babnya ada di `lib/tree.ts`.
 - Aturan menulis materinya: istilah muncul setelah bendanya kelihatan, satu materi satu ide, sekitar tiga menit, cukup ditap, dan ditutup dengan pertanyaan yang belum terjawab.
 - Materi contoh "Siapa yang menjawab?" sudah jadi (`lessons/penjawab.tsx`). **Belum dicoba ke orang awam.** Sisanya menunggu hasil percobaan itu.
-- Pemindahan delapan materi web dan Git ke induk masing-masing **belum dikerjakan**. Batas umur dan aturan paket gratis GitHub dan Vercel belum dicek.
+- Delapan materi web sudah pindah ke Web Development Dasar ([K39](tickets/curriculum/K39.md)). Batas umur dan aturan paket gratis GitHub dan Vercel belum dicek.
 
 Bentuknya: **satu bidang sampai dalam, tujuh pola untuk melebar, dan teman untuk bertahan.** Yang dijanjikan ke orang bukan "jadi ahli di semua bidang", tapi jalan yang jelas ke satu bidang, dan lebih cepat paham saat masuk bidang berikutnya. Janji kedua itu masih harus dibuktikan.
 
 Nagih, bukan kecanduan: orang balik karena penasaran, dan bisa berhenti dengan enak. **[Usul]**
+
+## Tiga induk teknikal
+
+**[Putus 28 Desember 2026]** Komputer & Internet menjelaskan kenapa, dan banyak menebak. Tiga induk ini melatih cara membuat, jadi yang menentukan lulus adalah hasil buatan pelajar. Semuanya harus enak dikerjakan di HP.
+
+Urutan satu materi:
+
+1. **Lihat** yang rusak atau belum jadi, lalu tebak sebabnya.
+2. **Utak-atik** dengan tap: ganti nilai, susun baris.
+3. **Tulis sendiri** sebagian kecil.
+4. **Buat** dari kosong. Hasilnya dijalankan dan dites.
+
+| Induk | Yang dibuat | Alatnya |
+|---|---|---|
+| Web Development Dasar | Halaman sungguhan | Editor dan pratinjau sudah ada |
+| Dasar Pemrograman | Program kecil yang jalan, tanpa halaman web | Tempat menjalankan kode selangkah demi selangkah |
+| Git | Riwayat, branch dan konflik di proyek latihan | Simulasi Git di dalam app, belum ada. Misi akhirnya di GitHub asli, dan alurnya di HP belum dicoba |
+
+**Di HP.** Kode disusun dari potongan yang ditap, dan yang diketik cuma nama, angka dan teks. Ada baris tombol simbol di atas keyboard. Satu layar paling banyak sekitar delapan baris kode. Yang memakai laptop boleh mengetik penuh, dengan tugas dan penilaian yang sama.
+
+**Bahasanya JavaScript.** Ia jalan di browser HP tanpa unduhan tambahan dan terpakai lagi di Frontend. Isinya tetap logika murni. Python cukup jadi pembanding di akhir.
+
+**Pintu masuk.** Tidak perlu menamatkan Komputer & Internet. Dasar Pemrograman terbuka sesudah KOM-15, dan bagian memorinya meminta KOM-10.
+
+| Bagian Dasar Pemrograman | Materinya |
+|---|---|
+| Logika | Variabel, angka dan teks, benar atau salah, dan/atau/bukan, percabangan |
+| Alur program | Loop dengan syarat, loop di dalam loop, menelusuri program |
+| Fungsi | Membuat fungsi, masukan dan hasil, variabel di dalam fungsi |
+| Kumpulan data | Array, objek |
+| Memori program | Salinan dan referensi, stack, heap |
+| Algoritma | Memecah masalah, mencari, mengurutkan, menghitung langkah |
+| Bug | Jenis error, membaca error, menguji batas |
+
+Stack dan heap sengaja sesudah fungsi dan referensi. Tanpa keduanya, dua kata itu cuma hafalan.
+
+**Urutan kerja.** Pohonnya dulu, lalu Variabel sebagai contoh. Bryan mencobanya di HP sebelum empat materi Logika lainnya dibuat. Sesudah Logika, coba ke beberapa pelajar sebelum lanjut.
 
 ## Prinsip
 

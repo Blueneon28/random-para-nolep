@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { go, here, to } from "./lib/route";
 import { ActionButton } from "./ui/controls/Action";
 import css from "./Leaving.module.css";
 
@@ -13,12 +14,15 @@ const guarded = () => (history.state as Record<string, unknown> | null)?.[GUARD]
  */
 export function Leaving({ on, title, children, stay }: { on: boolean; title: string; children: ReactNode; stay: string }) {
   const box = useRef<HTMLDialogElement>(null), [asking, ask] = useState(false), now = useRef(on), going = useRef(false);
+  // Also after a reload, which keeps the entry.
+  const added = useRef(guarded());
   now.current = on;
-  useEffect(() => { if (on && !guarded()) history.pushState({ [GUARD]: true }, ""); }, [on]);
+  useEffect(() => { if (on && !guarded()) { history.pushState({ [GUARD]: true }, ""); added.current = true; } }, [on]);
   useEffect(() => {
-    const here = location.hash;
+    const from = here();
     const back = () => {
-      if (location.hash !== here || guarded()) return;
+      // A changed # calls this too. Without an entry of our own there is nothing to go back over.
+      if (!added.current || here() !== from || guarded()) return;
       const other = document.querySelector<HTMLDialogElement>("dialog[open]");
       if (other) {
         // Back closes what lies on top first, as it does everywhere on a phone.
@@ -40,10 +44,10 @@ export function Leaving({ on, title, children, stay }: { on: boolean; title: str
   const leave = () => {
     going.current = true;
     box.current?.close();
-    const here = location.hash;
+    const from = here();
     history.back();
     // Opened straight from a link there may be nothing to go back to.
-    setTimeout(() => { if (location.hash === here) location.replace("#/"); }, 400);
+    setTimeout(() => { if (here() === from) go(to(""), { replace: true }); }, 400);
   };
   return <dialog ref={box} className={`guide ${css.ask}`} role="alertdialog" aria-label={title} onClose={() => {
     ask(false);

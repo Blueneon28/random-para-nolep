@@ -12,12 +12,12 @@ module.exports = {
     { id: "jadi-browser", hint: true, wrong: press("Filenya nggak ada"), theory: true,
       // Four orders: two files, one two folders deep, and one that is not there.
       right: then(find("foto", "moci.png", "menu.html", "foto", "warung", "dapur.png", "foto"), press("Filenya nggak ada")),
-      board: [["dicolek", press("Colek dikit")], ["salah", press("Filenya nggak ada")], ["di dalam", find("foto", "warung")],
+      board: [["dicolek", press("Petunjuk")], ["salah", press("Filenya nggak ada")], ["di dalam", find("foto", "warung")],
         ["benar", then(press("Keluar folder"), find("moci.png", "menu.html", "foto", "warung", "dapur.png", "foto"), press("Filenya nggak ada"))]] },
     { id: "ceritain-foto", wrong: press("IMG_2031.png"), theory: true, right: press("Moci berkacamata di depan laptop") },
     // One word is no story of the photo, so the page is nearly right and still may not be handed in.
     { id: "ketik-alamat", hint: true, typed: { file: "halaman.html", right: PAGE, almost: PAGE.replace('alt="Moci kucing paling santai"', 'alt="Moci"') },
-      board: [["dicolek", press("Colek dikit", "Colek lagi", "Colek lagi")]] },
-    { id: "ingat-lagi", recall: { "sebelum garis miring": "folder", "Alamat foto": "src", "foto gagal terbuka": "alt", "Alamat link": "href", "file-nya nggak ada": "404" } },
+      board: [["dicolek", press("Petunjuk", "Petunjuk lagi", "Petunjuk lagi")]] },
+    { id: "ingat-lagi", recall: { "sebelum garis miring": "folder", "alamat fotonya": "src", "foto gagal terbuka": "alt", "alamat link-nya": "href", "file-nya nggak ada": "404" } },
   ],
 };

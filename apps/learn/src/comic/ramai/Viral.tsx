@@ -12,7 +12,7 @@ const prompts = {
   shared:"Semua orang di grup mengirim request bareng. Dini mau lihat lagi.",
   slow:"HP Dini mengirim request lagi ke server yang sama.",
   ask:"Halaman yang sama, HP yang sama. Kenapa sekarang lama?",
-  solved:"✓ Betul! Request yang masuk banyak banget, jadi punya Dini harus menunggu giliran.",
+  solved:"Betul! Request yang masuk banyak banget, jadi punya Dini harus menunggu giliran.",
 };
 type Step = keyof typeof prompts;
 export type Answer = { label:string; right:boolean; hint:string; /** The plain version, for the notes. */ truth:string };
@@ -24,7 +24,7 @@ const answers:Answer[] = [
 
 /** Fast a moment ago. The learner makes it slow, then says why. */
 export function Viral({onGuess,onNext}:{onGuess?:(answer:Answer)=>void;onNext:()=>void}) {
-  const [step,go]=useState<Step>("start"), [misses,mark]=useState<number[]>([]);
+  const [step,go]=useState<Step>("start"), [misses,mark]=useState<number[]>([]), [turn,count]=useState(0);
   const stage=useRef<HTMLDivElement>(null);
   const busy=step==="sending" || step==="slow", crowd=step==="shared" || step==="slow" || step==="solved", ask=step==="ask";
   useMoves(stage,busy?step:null,animate=>step==="sending"
@@ -33,18 +33,20 @@ export function Viral({onGuess,onNext}:{onGuess?:(answer:Answer)=>void;onNext:()
     : animate("[data-message]",along([112,150],[128,150],[128,150]),1500),
   ()=>go(step==="sending"?"quick":"ask"));
   const wrong=answers[misses.at(-1) ?? -1];
+  const feedback=step==="solved"?"right":!ask?undefined:wrong?"wrong":"guess";
   const dini:Mood=step==="quick" || step==="solved"?"Senang":ask?"Bingung":"Biasa";
   const [text,next]:[string,Step]=step==="start"?["Buka halaman Raka","sending"]:step==="quick"?["Bagikan ke grup","shared"]:["Buka lagi","slow"];
-  return <Frame part="kok-lama" stage={stage} shot={ask?"phone":"wide"} focus={busy?null:step}
-    status={<><p>{tell(prompts[step])}</p>{ask && wrong && <p className={css.hint}>× {wrong.hint}</p>}</>}
+  return <Frame part="kok-lama" stage={stage} shot={ask?"phone":"wide"} focus={busy?null:step} turn={turn} feedback={feedback}
+    status={<><p>{tell(prompts[step])}</p>{ask && wrong && <p className={css.hint}>{wrong.hint}</p>}</>}
     actions={ask ? <Answers list={answers.map(one=>one.label)} missed={i=>misses.includes(i)} onPick={i=>{
         const answer=answers[i]!;
         onGuess?.(answer);
+        count(turn+1);
         if(answer.right) go("solved"); else mark(old=>[...old.filter(v=>v!==i),i]);
       }}/>
       : step==="solved" ? <button onClick={onNext}>Lanjut</button>
       : <button disabled={busy} onClick={()=>go(next)}>{busy?"Mengirim…":text}</button>}>
-    <Actor cat="Dini" mood={dini}>{ask?(misses.length?"Hmm…":"Kok lama banget?"):step==="quick"?"Wah, cepat!":step==="solved"?"Oh, lagi antre!":crowd?"Aku mau lihat lagi!":"Aku coba, ya!"}</Actor>
+    <Actor cat="Dini" mood={dini} feedback={feedback}>{ask?(misses.length?"Hmm…":"Kok lama banget?"):step==="quick"?"Wah, cepat!":step==="solved"?"Oh, lagi antre!":crowd?"Aku mau lihat lagi!":"Aku coba, ya!"}</Actor>
     <section className={css.devices}>
       <Drawing view={ask?"-21 2 158 180":"0 0 420 180"}>
         <Phone>

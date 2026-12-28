@@ -4,10 +4,10 @@ import { useSyncExternalStore } from "react";
 export const TOKENS = [
   "--bg", "--surface", "--text", "--muted", "--accent", "--signal", "--on-accent",
   "--ink-strong", "--accent-deep", "--panel", "--line-strong", "--bright",
-  "--reply-right", "--reply-wrong", "--code-number", "--made",
+  "--reply-wrong", "--code-number", "--made",
   "--tone-guess", "--tone-guess-back", "--tone-wrong", "--tone-wrong-back", "--tone-right", "--tone-right-back", "--tone-hint", "--tone-hint-back",
   "--skill-none", "--skill-none-fill", "--skill-locked", "--skill-locked-fill", "--skill-open", "--skill-open-fill",
-  "--dim", "--complaint", "--code-tag", "--code-tag-bright", "--code-value", "--button-off", "--step-off", "--step-rest", "--row", "--choice-over",
+  "--dim", "--complaint", "--code-tag", "--code-tag-bright", "--code-value", "--code-figure", "--button-off", "--step-off", "--step-rest", "--row", "--choice-over",
   "--page", "--page-ink", "--page-bar", "--page-line", "--page-soft", "--page-edge", "--page-quiet", "--locked-text",
   "--locked-word", "--locked-head", "--none-head", "--path-off", "--path-on", "--dead-accent", "--dead-signal", "--folder-back", "--dots",
   "--ink-print", "--ghost", "--wall", "--wall-0", "--wall-1", "--wall-2", "--wall-3", "--wall-4", "--mask", "--ink-8", "--ink-12", "--ink-17",

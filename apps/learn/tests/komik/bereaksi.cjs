@@ -42,10 +42,10 @@ require("../main-dasar.cjs")(process.env.DASAR_PORT, "bereaksi", ["tulisan", "ko
   await tap("Kirim komentar");
   assert.match(await drawn(), /Tombol Malam: jalan\. Kirim komentar: gagal terkirim/);
   await tap("Pilah tombol lain");
-  await tap("Tetap jalan");
+  await tap("Berhasil sepenuhnya");
   assert.match(await drawn(), /Di layar: Suka 5\. Di server: masih 4/);
   await tap("Coba yang lain");
-  await tap("Tetap jalan");
+  await tap("Berhasil sepenuhnya");
   await tap("Lanjut");
 
   // 4/4. A message on the screen proves that the program runs.

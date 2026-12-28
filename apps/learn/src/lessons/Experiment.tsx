@@ -3,7 +3,7 @@ import { tell } from "../Istilah";
 import { Actor, Frame } from "../comic/Frame";
 import { Drawing, Labels } from "../comic/Props";
 import type { Mood } from "../comic/draw";
-import type { Feedback } from "../comic/Feedback";
+import { type Feedback, Mark } from "../ui/art/Mark";
 import css from "../comic/Comic.module.css";
 import { plainOf } from "../lib/istilah";
 
@@ -30,6 +30,13 @@ export type Experiment = Told & {
 const verdict = (assessment: Move["assessment"]) =>
   assessment === "correct" ? "right" : typeof assessment === "object" ? "wrong" : assessment;
 
+/** Buttons that are judged ask for a guess, so the page says so. A single one, such as running a program, is still a try. */
+function asking(step: Experiment): Experiment {
+  if (step.feedback || !("moves" in step)) return step;
+  const judged = step.moves.filter(({ assessment }) => assessment && assessment !== "hint").length;
+  return judged > 1 || (judged && step.moves.length > 1 && step.task?.endsWith("?")) ? { ...step, feedback: "guess" } : step;
+}
+
 /** A screen that was left, and what was pressed there when there was something to choose. */
 export type Past = { step: Experiment; number?: number; picked?: string };
 
@@ -39,7 +46,7 @@ export function Explore({ start, part, number, finish, onMove, past }: {
   /** Shared by the challenges of one part, so a new one can still look at the last. */
   past?: Past[];
 }) {
-  const [step, show] = useState(start);
+  const [step, show] = useState(() => asking(start()));
   const [turn, advance] = useState(0);
   // How many screens back is being looked at. Nothing there can be answered again, so looking never touches the journal.
   const [ago, look] = useState(0);
@@ -50,7 +57,7 @@ export function Explore({ start, part, number, finish, onMove, past }: {
     const result = next();
     trail.push({ step, number, ...(moves!.length > 1 && { picked: label }) });
     onMove?.(assessment, "complete" in result);
-    show({ ...result, feedback: result.feedback === undefined ? verdict(assessment) : result.feedback });
+    show(asking({ ...result, feedback: result.feedback === undefined ? verdict(assessment) : result.feedback }));
     advance(turn + 1);
   }
   if (ago) return <Before {...trail.at(-ago)!} key={ago} part={part} back={ago < trail.length ? () => look(ago + 1) : undefined} last={ago === 1} on={() => look(ago - 1)} />;
@@ -58,7 +65,7 @@ export function Explore({ start, part, number, finish, onMove, past }: {
     <h1 className="sr">{plainOf(step.ask)}</h1>
     <Frame part={part} shot="duo" feedback={feedback} tools turn={turn} focus={step.ask} back={trail.length ? () => look(1) : undefined}
       count={number ? `${number}/4` : undefined} status={<Words step={step} />}
-      actions={moves ? moves.map((move, i) => <button key={i} onClick={() => act(move)}>{move.label}</button>)
+      actions={moves ? moves.map((move, i) => <button key={i} className={move.assessment === "hint" ? css.aid : undefined} onClick={() => act(move)}>{move.assessment === "hint" && <Mark of="hint" />}{move.label}</button>)
         : <button onClick={() => { trail.push({ step, number }); finish(); }}>{"go" in step && step.go || (onMove ? "Lanjut" : "Main lagi")}</button>}>
       <Scenery step={step} />
     </Frame>

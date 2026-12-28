@@ -15,6 +15,11 @@ test("every web lesson has a key with a right and a wrong answer for each part",
   expect(keys.filter((id) => !web.some((one) => one.id === id))).toEqual([]);
 });
 
+test("a lesson that is downloaded has as many scenes as the list says", () => {
+  // The progress is counted before the file is there.
+  expect(web.filter((one) => one.scenes.length !== one.sceneCount).map((one) => `${one.id}: ${one.scenes.length} scenes, ${one.sceneCount} stages`)).toEqual([]);
+});
+
 test("a key that leaves something out says which lesson and which part", () => {
   const move = () => {};
   expect(faults("baru", { resume: 1, parts: [{ id: "a" }, { id: "b", right: move }, { id: "c", right: move, wrong: false }, { play: move }] }, 5)).toEqual([

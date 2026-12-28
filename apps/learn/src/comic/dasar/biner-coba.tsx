@@ -29,7 +29,7 @@ const five = (value: number): Experiment => value === 5 ? {
   display: lamps(5), says: "Lima kue, pas!", moves: [{ label: "Baca papan lain", next: () => quiz(reads, "Lihat angka di bawah tiap lampu. Jumlahkan hanya yang lampunya nyala.", readRight) }],
 } : {
   feedback: null, ask: "Di dapur ada 5 kue.", task: "Nyalakan lampu sampai jumlahnya 5.", display: lamps(value), says: "Yang mana, ya?",
-  moves: worth(4).map(each => ({ label: `Lampu ${each} · ${value & each ? "nyala" : "mati"}`, next: () => five(value ^ each) })),
+  moves: worth(4).map(each => ({ label: `${value & each ? "Matikan" : "Nyalakan"} lampu ${each}`, next: () => five(value ^ each) })),
 };
 const read = (value: number, says: string, choices: Round["choices"]): Round => ({
   ask: `Papan Raka menulis ${codeOf(value, 4)}.`, task: "Berapa kue yang ada?", says, before: lamps(value, { line: "? kue" }), after: lamps(value), choices, found: `${sumOf(value)} kue.`,

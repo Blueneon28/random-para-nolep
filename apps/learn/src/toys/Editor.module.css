@@ -2,6 +2,13 @@
 .editor>:is(pre,textarea,.leave) { grid-area:1/1; }
 .editor>:is(pre,textarea) { min-width:0; margin:0; padding:12px 14px; border:0; font:600 1rem/1.55 var(--mono); letter-spacing:0; white-space:pre-wrap; overflow-wrap:anywhere; tab-size:2; }
 .editor pre { color:var(--text); pointer-events:none; }
+/* Narrower than in the code that is only read: here every letter counts on a phone. */
+.editor[data-rows] { --gutter:1.75rem; background:linear-gradient(90deg, transparent calc(var(--gutter) - 2px), var(--panel) 0 var(--gutter), transparent 0); }
+/* On the right just enough for the 36 letters of a for inside a for, at 393px. */
+.editor[data-rows]>:is(pre,textarea) { padding-inline:calc(var(--gutter) + 8px) 10px; }
+.editor[data-rows]>pre { position:relative; counter-reset:row; }
+.row { position:absolute; left:0; counter-increment:row; }
+.row::before { content:counter(row); content:counter(row) / ""; display:block; width:var(--gutter); padding-right:.4rem; box-sizing:border-box; color:var(--code-number); font-size:.88rem; font-style:normal; line-height:1.55rem; text-align:right; }
 .editor textarea { width:100%; height:100%; background:none; color:transparent; caret-color:var(--accent); resize:none; overflow:hidden; }
 .editor textarea::selection { background:var(--line-53); }
 .editor textarea:focus-visible { outline:none; }
@@ -11,4 +18,13 @@
 .editor [data-kind=tag] { color:var(--code-tag-bright); }
 .editor [data-kind=attr] { color:var(--accent); }
 .editor [data-kind=value] { color:var(--code-value); }
+.editor [data-kind=figure] { color:var(--code-figure); }
 .editor [data-kind=quiet] { color:var(--dim); }
+.keys { display:grid; gap:4px; padding:6px; border-bottom:var(--border-thin); background:var(--panel); }
+.keys > div { display:flex; flex-wrap:wrap; gap:4px; }
+.keys button { flex:1 1 auto; min-width:44px; min-height:44px; padding:4px 6px; border:var(--border-thin); background:var(--ink-strong); color:var(--accent); font:600 1.05rem/1 var(--mono); touch-action:manipulation; }
+.keys button:hover { background:var(--text); color:var(--on-accent); }
+@media (hover:none) { .keys button:hover:not(:active) { background:var(--ink-strong); color:var(--accent); } }
+.keys :is(.again,.wipe) { font-family:var(--body); }
+/* Seven signs in a row of 320px. */
+@media (max-width:359px) { .keys { padding:2px; gap:2px; } .keys > div { gap:1px; } .keys button { padding-inline:2px; } }

@@ -93,10 +93,10 @@ async function comic(browser, texture) {
 /** The line of people is let in while the colours change. It has to go on from where it was. */
 async function crowd(browser) {
   const page = await open(browser, "ramai", { texture: "full", motion: "on", size: "normal" }, ["penjawab"]);
-  for (const name of ["Buka halaman Raka", "Bagikan ke grup", "Buka lagi", "Server-nya lagi membalas request orang lain", "Lanjut", "Colek dikit"]) await page.getByRole("button", { name, exact: true }).click();
+  for (const name of ["Buka halaman Raka", "Bagikan ke grup", "Buka lagi", "Server-nya lagi membalas request orang lain", "Lanjut", "Petunjuk"]) await page.getByRole("button", { name, exact: true }).click();
   const line = "canvas:not([role=img]):not([aria-hidden=true][width='1'])", people = () => count(page, line, ["#ff56e0", "#c86400"]);
   const full = (await people())["#ff56e0"];
-  await page.getByRole("button", { name: "Buka pintunya", exact: true }).click();
+  await page.getByRole("button", { name: "Mulai layani", exact: true }).click();
   await page.waitForTimeout(1800);
   const before = (await people())["#ff56e0"];
   assert.ok(before > 0 && before < full * 0.85, `the line is moving: ${before} of ${full}`);

@@ -7,6 +7,7 @@ import { lookAt, noteOf, Sign } from "./Sign";
 import { Hex } from "./SkillTree";
 import tree from "./SkillTree.module.css";
 import css from "./Profile.module.css";
+import { to } from "./lib/route";
 
 /** What someone has to show: proof, the tree in small, and the lessons behind it. */
 export function Profile() {
@@ -32,14 +33,14 @@ export function Profile() {
           <li key={sub.key}><b>{sub.name}</b><span className={css.cells} aria-hidden="true">{sub.skills.map((skill) => <i key={skill.key} data-look={lookAt(skill, trunks)} />)}</span>
             <small>{sub.state === "whole" ? "Lulus ujian" : <>{sub.passed}/{sub.total}<span className="sr"> lulus</span></>}</small></li>
         ))}</ul>
-        <a className="textlink" href="#/skill">Buka skill tree</a>
+        <a className="textlink" href={to("skill")}>Buka skill tree</a>
       </section>
       <section aria-labelledby="p-materi">
         <h2 id="p-materi">Materi</h2>
         {worked.length ? <ul className={css.played}>{worked.map((skill) => {
           const at = resumeAt(skill.lesson), look = lookAt(own.find((one) => one.lesson?.id === skill.lesson.id)!, trunks);
-          return <li key={skill.lesson.id}><a href={`#/${skill.lesson.id}`}><Sign look={look} /><b>{skill.lesson.name}</b><small>{at ? `Bagian ${at + 1} dari ${sizeOf(skill.lesson)}` : noteOf({ ...skill, state: look })}</small></a></li>;
-        })}</ul> : <p>Belum ada. Materi yang kamu mainkan muncul di sini. <a href="#/">Mulai main</a></p>}
+          return <li key={skill.lesson.id}><a href={to(skill.lesson.id)}><Sign look={look} /><b>{skill.lesson.name}</b><small>{at ? `Bagian ${at + 1} dari ${sizeOf(skill.lesson)}` : noteOf({ ...skill, state: look })}</small></a></li>;
+        })}</ul> : <p>Belum ada. Materi yang kamu mainkan muncul di sini. <a href={to("")}>Mulai main</a></p>}
       </section>
     </>
   );

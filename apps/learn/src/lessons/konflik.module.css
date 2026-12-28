@@ -1,0 +1,2 @@
+/* On a phone the file with the two versions is all there is to look at. */
+@media (max-width:699px) { .wide { display:none; } }

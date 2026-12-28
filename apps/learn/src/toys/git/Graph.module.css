@@ -1,0 +1,12 @@
+.graph { margin:0; padding:0; list-style:none; }
+.graph li { position:relative; min-height:40px; display:grid; align-items:center; }
+.graph svg { position:absolute; left:0; top:0; height:100%; }
+.graph path { fill:none; stroke:var(--line); stroke-width:4px; vector-effect:non-scaling-stroke; }
+.graph i { position:absolute; top:50%; width:14px; height:14px; margin:-7px 0 0 -7px; border:3px solid var(--ink-strong); border-radius:50%; background:var(--accent); }
+.graph p { margin:0; padding:4px 0; color:var(--text); font-size:1rem; line-height:1.45; overflow-wrap:anywhere; }
+.graph code { color:var(--accent); font:600 .92em var(--mono); }
+.graph b { display:inline-block; margin-right:6px; padding:0 7px; border:2px solid var(--line); font:600 .92em/1.5 var(--mono); }
+.graph b[data-here] { background:var(--text); border-color:var(--text); color:var(--ink-strong); }
+.graph small { display:block; color:var(--muted); font:600 .9em/1.4 var(--mono); }
+@media (min-width:700px) { .graph li { min-height:52px; } .graph p { font-size:1.08rem; } }
+@media (max-width:699px) { .graph p { padding:3px 0; font-size:.94rem; line-height:1.4; } }

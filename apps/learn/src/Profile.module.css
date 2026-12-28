@@ -43,16 +43,17 @@
   .badges { grid-template-columns:minmax(0,1fr); }
   .played a { grid-template-columns:22px minmax(0,1fr); padding-block:8px; } .played small { grid-column:2; }
 }
-/* Four names side by side need this much room, whatever the window and the size of the type. */
+/* Four names side by side need this much room, whatever the window and the size of the type. The longest word is "Development". */
 .card > section { container-type:inline-size; }
+@container (max-width:31rem) { .trunks { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @container (max-width:26rem) {
   .trunks { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 8px; }
   .trunks > li { --size:46px; grid-template-columns:auto minmax(0,1fr); align-content:center; justify-items:start; gap:0 9px; text-align:left; }
   .trunks :global(.hex) { grid-row:1/3; margin:0; }
   .trunks > li > b { align-self:end; } .trunks small { align-self:start; }
 }
-/* The smallest phone in large type: the name goes under its sign. */
-@container (max-width:16rem) {
+/* A phone: beside its sign there is no room for the longest word, so the name goes under it. */
+@container (max-width:22rem) {
   .trunks > li { grid-template-columns:minmax(0,1fr); justify-items:center; gap:2px; text-align:center; }
   .trunks :global(.hex) { grid-row:auto; margin-bottom:4px; }
 }

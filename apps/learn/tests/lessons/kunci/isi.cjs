@@ -5,7 +5,7 @@ const { press, pick, at, mark, fill, then } = require("../gerak.cjs");
 
 /** A space more or less does not make the page someone's own. */
 async function makeItYours(page) {
-  await testHint(page, "Colek dikit");
+  await testHint(page, "Petunjuk");
   // A space more or less does not make the page someone's own.
   await page.locator('input[aria-label="Judul di halaman"]').fill("Raka ");
   await page.locator('textarea[aria-label="Cerita di halaman"]').fill(" Suka mancing dan nonton bola. ");
@@ -33,6 +33,6 @@ module.exports = {
     { id: "penutup-hilang", wrong: pick('button[aria-label="taruh sini, setelah baris 2"]'), theory: true, hint: true, right: pick('button[aria-label="taruh sini, setelah baris 1"]'),
       board: [["salah", at(".code .slot", -1)], ["benar", at(".code .slot", 0)]] },
     { id: "kucing-hilang", wrong: then(mark(0, "<h1>"), mark(1, "<p>"), mark(2, "<p>")), theory: true, right: then(mark(0, "<p>"), mark(1, "<h1>")) },
-    { id: "ingat-lagi", recall: { "judul utama": "h1", "cuma ada di penutup": "/", "Tag untuk foto": "img", "kalimat biasa": "p", "Nama file foto": "src" } },
+    { id: "ingat-lagi", recall: { "judul utama": "h1", "cuma ada di penutup": "/", "Tag untuk foto": "img", "kalimat biasa": "p", "nama filenya": "src" } },
   ],
 };

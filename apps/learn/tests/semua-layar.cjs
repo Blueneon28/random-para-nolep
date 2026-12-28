@@ -16,7 +16,7 @@ const passed = (...lessons) => lessons.map((lesson) => ({ id: `${lesson}-ok`, v:
 const note = (lesson, scene, kind, more) => ({ id: `${lesson}-${scene}-${kind}`, v: 1, at: days(1), lesson, scene, kind, ...more });
 const at = (lesson, part) => [{ lesson, at: part - 1, changed: days(0) }];
 const me = { id: "u1", username: "contoh", email: "contoh@example.test", photo: null, admin: false }, boss = { ...me, admin: true };
-const WEB = ["isi", "struktur", "alamat", "jarak", "layar", "periksa-ai", "online", "bengkel"], known = passed("penjawab", ...WEB), exams = ["isi-halaman", "tampilan", "interaksi", "cara-kerja"].map((one) => `ujian-${one}`);
+const WEB = ["isi", "struktur", "alamat", "jarak", "layar", "periksa-ai", "online", "bengkel", "variabel", "array", "objek", "referensi", "stack", "heap", "tipe", "banding", "gabung-syarat", "percabangan", "buat-fungsi", "masukan-hasil", "lingkup", "ulang-syarat", "telusur", "ulang-dalam", "jenis-error", "pecah-masalah", "mencari", "mengurutkan", "hitung-langkah", "commit", "riwayat", "branch", "merge", "konflik", "baca-error", "uji-pinggir", "github", "pull-request"], known = passed("penjawab", ...WEB), exams = ["isi-halaman", "tampilan", "interaksi", "cara-kerja"].map((one) => `ujian-${one}`);
 const tried = [...known, note("ujian-tampilan", "jarak", "guess", { ok: false }), note("ujian-tampilan", "nilai", "record", { value: 4 })];
 const sent = (status, remark = null, id = "p1") => ({ id, trunk: "frontend", live_url: "https://a.contoh.test/halaman-yang-alamatnya-panjang-sekali", code_url: "https://b.contoh.test", story: "Menunya susah di HP kecil.", status, remark, sent_at: days(3), decided_at: status === "waiting" ? null : days(1), username: `kucing_${id}` });
 const json = (body) => (to) => to.fulfill({ json: body });
@@ -40,7 +40,7 @@ const REMARK = "Di HP kecil menunya keluar layar.\nCek lebar gambarnya.";
 const SCREENS = {
   "menu baru": [""], "menu jalan": ["", { user: me, saved: passed("penjawab", "isi"), places: at("struktur", 3) }],
   "menu pengaturan": ["", {}, press("Pengaturan tampilan")],
-  "skill tree": ["skill", { saved: known }], "skill tree baru": ["skill"], "skill daftar": ["skill", { saved: known }, press("Versi teks")],
+  "skill tree": ["skill", { saved: known }], "skill tree baru": ["skill"], "skill daftar": ["skill", { saved: known }, press("Versi teks")], "skill cari": ["skill", { saved: known }, press("Cari materi")],
   "catatan kosong": ["catatan"], "catatan": ["catatan", { saved: [...known, note("isi", "judul", "guess", { ok: false, thought: "Judul ditulis pakai p", truth: "Judul utama pakai h1" })] }],
   "kamus kosong": ["kamus"], kamus: ["kamus", { saved: known }],
   "ulang kosong": ["ulang"], ulang: ["ulang", { saved: [...known, { ...passed("ramai")[0], at: days(0) }], places: at("isi", 3) }],
@@ -155,7 +155,7 @@ Object.assign(tests, {
     const { page } = await openAs(browser, origin, "masuk", { saved: known, api: { login: (to, now) => { now.user = me; return to.fulfill({ json: me }); } } });
     assert.deepEqual(await state(page), { title: "Masuk", focus: "Masuk", about: "" });
     await page.locator("[name=email]").fill("contoh@example.test"); await page.locator("[name=password]").fill("kucing suka ngoding"); await page.keyboard.press("Enter");
-    await page.waitForFunction(() => location.hash === "#/"); await still(page);
+    await page.waitForFunction(() => location.pathname === "/"); await still(page);
     const seen = [["", await state(page)]];
     for (const route of ["skill", "catatan", "akun", "isi", ""]) { await page.evaluate((to) => { location.hash = `#/${to}`; }, route); await page.waitForTimeout(150); await still(page); seen.push([route, await state(page)]); }
     assert.deepEqual(seen.map(([route, { title, focus }]) => [route, title, focus]), [["", "Belajar", "Mau ke mana?"], ["skill", "Skill tree", "Skill tree"], ["catatan", "Catatanku", "Kukira, ternyata"], ["akun", "Akun", "contoh"], ["isi", "Rebut halamannya", "Rebut halamannya"], ["", "Belajar", "Mau ke mana?"]]);

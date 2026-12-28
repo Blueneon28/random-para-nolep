@@ -40,7 +40,7 @@ function useHold(act: () => void) {
 }
 
 /** A number inside the code: hold the ends, type it, or use the arrow keys. */
-export function Amount({ label, value, min = 0, max = 60, step = 4, onChange }: { label: string; value: number; min?: number; max?: number; step?: number; onChange: (value: number) => void }) {
+export function Amount({ label, value, min = 0, max = 60, step = 4, unit = "px", onChange }: { label: string; value: number; min?: number; max?: number; step?: number; /** Shown after the number. Empty for a plain number. */ unit?: string; onChange: (value: number) => void }) {
   const clamp = (next: number) => Math.min(max, Math.max(min, Math.round(next) || 0));
   const less = useHold(() => { if (value > min) onChange(clamp(value - step)); });
   const more = useHold(() => { if (value < max) onChange(clamp(value + step)); });
@@ -51,7 +51,7 @@ export function Amount({ label, value, min = 0, max = 60, step = 4, onChange }: 
         type="number" inputMode="numeric" aria-label={label} value={value} min={min} max={max}
         onChange={(event) => onChange(clamp(event.target.valueAsNumber))}
       />
-      <span aria-hidden="true">px</span>
+      {unit && <span aria-hidden="true">{unit}</span>}
       <button type="button" aria-label={`Tambah ${label}`} disabled={value >= max} {...more}>+</button>
     </span>
   );

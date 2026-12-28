@@ -1,0 +1,8 @@
+.code { --gap:2em; justify-self:stretch; max-width:36rem; min-width:0; width:100%; margin:0 auto; padding:10px 16px; border:var(--border-thin); background:var(--bg); color:var(--text); font:600 1.15rem/1.55 var(--mono); text-align:left; white-space:pre-wrap; overflow-wrap:anywhere; }
+@media (max-height:640px) { .code { padding:3px 14px; font-size:1rem; line-height:1.45; } }
+/* A question may name a line, so a program of several lines is numbered like the editor. */
+.code:has(> span:nth-child(2)) { counter-reset:line; }
+/* What does not fit goes on below the code, never below the number. */
+.code > span:not(:only-child) { counter-increment:line; display:block; padding-left:var(--gap); text-indent:calc(var(--gap)*-1); }
+.code > span:not(:only-child)::before { content:counter(line); content:counter(line) / ""; display:inline-block; width:calc(var(--gap) - .6em); margin-right:.6em; text-indent:0; color:var(--muted); text-align:right; }
+@media (max-width:359px) { .code { --gap:1.4em; padding-inline:8px; font-size:.9rem; } }

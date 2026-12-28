@@ -11,10 +11,10 @@ require("../main-dasar.cjs")(process.env.DASAR_PORT, "biner", ["data-digital"], 
 
   // 1/4. Making five is trying, so nothing is written, also after a lamp too many.
   await tap("Coba lampunya");
-  await tap("Lampu 8 · mati");
-  await tap("Lampu 8 · nyala");
-  await tap("Lampu 4 · mati");
-  await tap("Lampu 1 · mati");
+  await tap("Nyalakan lampu 8");
+  await tap("Matikan lampu 8");
+  await tap("Nyalakan lampu 4");
+  await tap("Nyalakan lampu 1");
   assert.match(await drawn(), /Papan 0101.*4 \+ 1 = 5 kue/);
   assert.ok(!(await entries()).some(event => event.kind === "guess"));
   await tap("Baca papan lain");

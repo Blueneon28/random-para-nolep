@@ -7,6 +7,7 @@ import { Reader } from "./LibraryReader";
 import { lastRead, markedBooks, pagePath, readingAt, savedPage } from "./library/reading";
 import { books, kinds, outline, type Book, type Leaf } from "./library/catalog";
 import css from "./Library.module.css";
+import { go, to } from "./lib/route";
 
 function Preview({ book, dismiss, read }: { book: Book; dismiss: () => void; read: () => void }) {
   const modal = useRef<HTMLDialogElement>(null);
@@ -55,7 +56,7 @@ function Room() {
 
 function backToShelf() {
   if (history.state?.fromShelf) history.back();
-  else location.replace("#/library");
+  else go(to("library"), { replace: true });
 }
 
 function Reading({ route }: { route: string }) {
@@ -108,8 +109,7 @@ export default function Library({ route }: { route: string }) {
     shelfY.current = window.scrollY;
     const shelf = { query, kind, showMarks, y: shelfY.current };
     history.replaceState({ ...history.state, shelf }, "");
-    location.hash = "/library/" + pagePath(book, index);
-    history.replaceState({ fromShelf: true, shelf }, "");
+    go(to("library/" + pagePath(book, index)), { state: { fromShelf: true, shelf } });
     pick(undefined);
   }
   function open(book: Book) {
@@ -133,7 +133,7 @@ export default function Library({ route }: { route: string }) {
     origin.current = null;
   }, [reading]);
   return <>
-    <Top><a href="#/">Menu</a></Top>
+    <Top><a href={to("")}>Menu</a></Top>
     <main className={css.library} data-open={reading || !!picked} onPointerMove={e => {
       if (reading || picked || e.pointerType !== "mouse" || isCalm()) return;
       e.currentTarget.style.setProperty("--shift", (e.clientX / innerWidth - .5) * 18 + "px");

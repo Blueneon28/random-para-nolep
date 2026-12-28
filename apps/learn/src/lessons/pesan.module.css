@@ -1,0 +1,15 @@
+/* An error message, as the browser prints it. */
+.message { display:block; padding:8px 12px; border:var(--border-thin); background:var(--bg); color:var(--tone-wrong); font:600 1rem/1.5 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere; }
+.seen { display:grid; gap:10px; min-width:0; }
+/* Its parts, each large enough for a finger. */
+.parts { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0; padding:10px 12px; border:var(--border-thin); background:var(--bg); color:var(--tone-wrong); font:600 1rem/1.4 var(--mono); }
+.parts button { min-width:44px; min-height:44px; padding:6px 10px; border:var(--border-thin); background:var(--ink-strong); color:inherit; font:inherit; text-align:left; }
+.parts button:hover:not(:disabled) { border-color:var(--accent); }
+.parts button:disabled { border-color:var(--tone-right); }
+.parts small { display:block; color:var(--tone-right); font:600 .88rem/1.3 var(--body); }
+.parts i { flex-basis:100%; height:0; }
+.found { margin-left:12px; color:var(--tone-right); font:600 .88rem/1.3 var(--body); }
+.next { font-weight:700; }
+@media (min-width:700px) { .next { display:none; } }
+/* The lines are looked for in a program longer than a phone, so what they are read from stays. */
+@media (max-width:699px) and (min-height:600px) { .stays { position:sticky; top:62px; z-index:3; } }

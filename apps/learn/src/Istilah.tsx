@@ -18,5 +18,5 @@ export function Istilah({ word }: { word: string }) {
 /** For places that also take ready-made pieces: only a plain sentence is read as a script. */
 export const read = (piece: ReactNode) => (typeof piece === "string" ? tell(piece) : piece);
 
-/** A script with its marks turned into words that can be pressed. */
-export const tell = (script: string) => script.split(MARK).map((piece, i) => (i % 2 ? <Istilah key={i} word={piece} /> : <Fragment key={i}>{piece}</Fragment>));
+/** A script with its marks turned into words that can be pressed. A reply may repeat what a learner typed, so a word without a meaning stays as it was written. */
+export const tell = (script: string) => script.split(MARK).map((piece, i) => (i % 2 && terms[piece.toLowerCase()] ? <Istilah key={i} word={piece} /> : <Fragment key={i}>{i % 2 ? `[${piece}]` : piece}</Fragment>));

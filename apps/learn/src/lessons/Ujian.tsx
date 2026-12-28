@@ -14,6 +14,7 @@ import { SettingsButton } from "../Top";
 import { Leaving } from "../Leaving";
 import { Scene } from "./Scene";
 import css from "./Ujian.module.css";
+import { to } from "../lib/route";
 
 /** Remembered while the app is open, so trying again brings other cases. */
 const last: Record<string, string[]> = {};
@@ -42,7 +43,7 @@ export function Exam({ part }: { part: string }) {
   return (
     <div className="play">
       <header className="bar">
-        <a href="#/skill">Keluar</a>
+        <a href={to("skill")}>Keluar</a>
         <span className="serial">UJIAN</span>
         <ol aria-label={`Kasus ${at + 1} dari ${round.length}`}>{round.map((one, i) => <li key={one.id} data-state={i < at ? "done" : i === at ? "now" : "next"} />)}</ol>
         <SettingsButton />
@@ -56,9 +57,9 @@ export function Exam({ part }: { part: string }) {
 function Door({ name, part, skills, onStart }: { name: string; part: string; skills: string[]; onStart: () => void }) {
   const before = examResult(useJournal(), part);
   return (
-    <Screen name="ujian" tone="peta" mark="!" pose="fokus" title={`Ujian ${name}`} bar={<a href="#/skill">Skill</a>} kind="end" tape={{ front: `Ujian ${name}`, back: "Tanpa petunjuk" }} told={!!before}
+    <Screen name="ujian" tone="peta" mark="!" pose="fokus" title={`Ujian ${name}`} bar={<a href={to("skill")}>Skill</a>} kind="end" tape={{ front: `Ujian ${name}`, back: "Tanpa petunjuk" }} told={!!before}
       detail={before ? <><h2>Terakhir {before.right} dari {ASKED}</h2><p>{before.passed ? "Sudah lulus. Ini cuma latihan." : `Masih lemah: ${before.weak.map(nameOf).join(", ")}.`}</p></> : <><h2>Belum pernah dicoba</h2><p>Isinya dari {skills.length} skill yang sudah kamu kenal.</p></>}>
-      <Board action={<ActionButton onClick={onStart}>Mulai ujian</ActionButton>} more={<NavLink href="#/skill">Nanti dulu</NavLink>}>
+      <Board action={<ActionButton onClick={onStart}>Mulai ujian</ActionButton>} more={<NavLink href={to("skill")}>Nanti dulu</NavLink>}>
         <p>Ada {ASKED} halaman rusak dari {skills.map(nameOf).join(", ").replace(/, ([^,]*)$/, ", dan $1")}. Benerin satu per satu.</p>
         <ul className="rules">
           <li>Tanpa petunjuk. Hasilnya keluar di akhir.</li>
@@ -104,14 +105,14 @@ function Result({ name, round, answers, onAgain }: { name: string; round: Case[]
   const right = answers.filter(Boolean).length, passed = isEnough(right), missed = round.filter((_, i) => !answers[i]);
   const weak = [...new Set(missed.map((one) => one.skill))];
   return (
-    <Screen name={`hasil-${passed}`} tone={passed ? "lanjut" : "catatan"} mark={`${right}/${ASKED}`} pose={passed ? "keren" : "fokus"} title={passed ? "Lulus ujian" : "Belum lulus"} bar={<a href="#/skill">Skill</a>} kind="end" tape={{ front: passed ? `${name} dikuasai` : "Coba lagi", back: `${right} dari ${ASKED} betul` }}
+    <Screen name={`hasil-${passed}`} tone={passed ? "lanjut" : "catatan"} mark={`${right}/${ASKED}`} pose={passed ? "keren" : "fokus"} title={passed ? "Lulus ujian" : "Belum lulus"} bar={<a href={to("skill")}>Skill</a>} kind="end" tape={{ front: passed ? `${name} dikuasai` : "Coba lagi", back: `${right} dari ${ASKED} betul` }}
       detail={<><h2>{right} dari {ASKED} betul</h2><p>{passed ? `${name} sekarang utuh di skill tree-mu.` : `Paling banyak boleh salah ${FORGIVEN}.`}</p></>}>
-      <Board action={passed ? <NavLink variant="primary" href="#/skill">Lihat di skill tree</NavLink> : <ActionButton onClick={onAgain}>Coba lagi</ActionButton>}>
+      <Board action={passed ? <NavLink variant="primary" href={to("skill")}>Lihat di skill tree</NavLink> : <ActionButton onClick={onAgain}>Coba lagi</ActionButton>}>
         <p className={css.lead}><b>{right} dari {ASKED} betul.</b> {passed ? `${name} sekarang utuh di skill tree-mu.` : "Ulangi yang masih lemah, lalu coba lagi."}</p>
         {weak.map((skill) => (
           <section key={skill} className={css.weak} aria-label={nameOf(skill)}>
             <ul className={`wrongs ${css.wrongs}`}>{missed.filter((one) => one.skill === skill).map((one) => <li key={one.id}><p>{`"${one.symptom}"`}</p><p>{one.truth}</p></li>)}</ul>
-            {!passed && <NavLink href={`#/${skill}`}>Ulangi {nameOf(skill)}</NavLink>}
+            {!passed && <NavLink href={to(skill)}>Ulangi {nameOf(skill)}</NavLink>}
           </section>
         ))}
       </Board>

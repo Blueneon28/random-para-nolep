@@ -4,9 +4,11 @@ import { Bench, codeOf, MovingSignal, moves, Patterns, Tables } from "./data-dig
 
 const light = (on: number) => on ? "nyala" : "mati";
 const lampsOf = (value: number) => `Lampu kiri ${light(value & 2)}, kanan ${light(value & 1)}.`;
+/** Says what the press does. “Kiri · mati” was read as switching it off. */
+const press = (on: number, lamp: string) => `${on ? "Matikan" : "Nyalakan"} lampu ${lamp}`;
 /** The two switches of every experiment with two lamps. */
 const switches = (value: number, change: (value: number) => Experiment) => [2, 1].map(mask => ({
-  label: `${mask === 2 ? "Kiri" : "Kanan"} · ${light(value & mask)}`, next: () => change(value ^ mask),
+  label: press(value & mask, mask === 2 ? "kiri" : "kanan"), next: () => change(value ^ mask),
 }));
 
 /* 1. Reading: the order of the lamps is part of the pattern. */
@@ -65,7 +67,7 @@ function read(misses: number): Experiment {
     moves: [{ label: "Baca pola lain", next: () => read(misses+1) }],
   }) });
   return {
-    ask: "Angka di lampu sekarang ditutup.", more: "Baca lampunya.", task: "Pola mana yang siap dikirim?",
+    ask: "Angka di lampu sekarang ditutup.", more: "Baca lampunya.", task: "Pola mana yang ditunjukkan kedua lampu?",
     display: covered, says: "Yang ini apa?",
     moves: [
       ...[1, 2].map(n => ({ label: codeOf(n), ...(n === value ? { assessment: "correct" as const, next: (): Experiment => ({
@@ -216,7 +218,7 @@ function third(value: number, used: number[]): Experiment {
     ask: "Lampu ketiga dipasang di ujung kanan. Pada empat pola lama, lampu itu mati.",
     task: "Atur lampu ketiga sampai tidur punya pola sendiri.",
     display, says: "Tambah satu lagi!",
-    moves: [{ label: `Ketiga · ${light(value)}`, next: () => third(value ^ 1, used) }, { label: "Pakai " + code, next: () => value ? count([...used, value]) : {
+    moves: [{ label: press(value, "ketiga"), next: () => third(value ^ 1, used) }, { label: "Pakai " + code, next: () => value ? count([...used, value]) : {
       feedback: "seen", ask: "000 sudah berarti makan.", more: "Dengan lampu ketiga mati, polanya masih sama seperti yang lama.",
       display, says: "Itu pola makan.", moves: [{ label: "Atur lagi", next: () => third(value, used) }],
     } }],

@@ -1,0 +1,9 @@
+.compare { display:grid; gap:10px; min-width:0; }
+.compare p { margin:0; }
+.compare code { color:var(--accent); }
+.versions { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.versions section { min-width:0; border:var(--border-thin); }
+.versions h2 { margin:0; padding:3px 10px; background:var(--line); color:var(--bright); font:600 .92rem/1.5 var(--mono); }
+.versions pre, .file { margin:0; padding:8px 10px; background:var(--bg); color:var(--text); font:600 .98rem/1.5 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere; }
+.file { flex:1; border-left:4px solid var(--line); }
+@media (max-width:699px) { .versions pre, .file { padding:6px 8px; font-size:.88rem; line-height:1.4; } }

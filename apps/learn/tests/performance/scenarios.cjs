@@ -269,10 +269,10 @@ async function runOpenClose(browser, options) {
     await session.page.waitForSelector(".home nav h1", { state: "attached", timeout: 8000 });
     await session.page.evaluate(() => document.fonts.ready);
 
-    await session.page.locator('.home a[href="#/skill"]').first().click();
+    await session.page.locator('.home a[href="/skill"]').first().click();
     await session.page.locator(".map .world .node").first().waitFor({ state: "attached", timeout: 8000 });
     await session.page.waitForTimeout(200);
-    await session.page.locator('.map .bar a[href="#/"]:not(.brand)').first().click();
+    await session.page.locator('.map .bar a[href="/"]:not(.brand)').first().click();
     await session.page.locator(".home nav h1").waitFor({ state: "attached", timeout: 8000 });
     await session.page.waitForTimeout(200);
 
@@ -285,10 +285,10 @@ async function runOpenClose(browser, options) {
     const windowSummary = await measureWindow(session, { trackInputLatency: false }, async () => {
       for (let i = 0; i < cycles; i++) {
         const c0 = performance.now();
-        await session.page.locator('.home a[href="#/skill"]').first().click();
+        await session.page.locator('.home a[href="/skill"]').first().click();
         await session.page.locator(".map .world .node").first().waitFor({ state: "attached", timeout: 8000 });
         await session.page.waitForTimeout(120);
-        await session.page.locator('.map .bar a[href="#/"]:not(.brand)').first().click();
+        await session.page.locator('.map .bar a[href="/"]:not(.brand)').first().click();
         await session.page.locator(".home nav h1").waitFor({ state: "attached", timeout: 8000 });
         await session.page.waitForTimeout(120);
         cycleTimes.push(performance.now() - c0);

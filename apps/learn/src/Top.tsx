@@ -3,11 +3,12 @@ import emblem from "../../landing/src/assets/emblem.svg";
 import { ActionButton } from "./ui/controls/Action";
 import { choose, type Settings, useSettings } from "./lib/settings";
 import css from "./Top.module.css";
+import { to } from "./lib/route";
 
 /** The cat's face and the name. */
 export const Brand = ({ home = true }: { home?: boolean }) => {
   const face = <><img src={emblem} width="36" height="30" alt="" /><span>Random Para Nolep</span></>;
-  return home ? <a className="brand" href="#/" aria-label="Random Para Nolep, ke menu">{face}</a> : <span className="brand">{face}</span>;
+  return home ? <a className="brand" href={to("")} aria-label="Random Para Nolep, ke menu">{face}</a> : <span className="brand">{face}</span>;
 };
 
 /** The bar with the name on it. */

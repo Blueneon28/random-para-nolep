@@ -24,7 +24,7 @@ async function open(browser, { width = 1395, height = 700, account = false, ...r
 /** One of every state: twice passed, due again, passed, open, covered by an exam, locked and not made. */
 const ago = (lesson, days) => ({ ...pass(lesson), id: `${lesson}-${days}`, at: new Date(Date.now() - days * 86_400_000).toISOString() });
 const mixed = [ago("penjawab", 20), ago("penjawab", 10), ago("isi", 9), ago("struktur", 0), ago("ujian-tampilan", 1)];
-const STATES = { penjawab: "firm", ramai: "now", isi: "again", struktur: "done", alamat: "open", jarak: "proven", layar: "proven", bengkel: "locked", git: "none" };
+const STATES = { penjawab: "firm", ramai: "now", isi: "again", struktur: "done", alamat: "open", jarak: "proven", layar: "proven", bengkel: "locked", dengar: "none" };
 const title = (page) => page.locator(".about h2").textContent();
 
 const tests = {
@@ -77,7 +77,7 @@ const tests = {
     await page.evaluate(() => document.querySelector('.node[data-key="skill/bengkel"]').click());
     assert.deepEqual(await page.evaluate(() => [document.querySelector(".about .chip path").getAttribute("d"), ...[...document.querySelectorAll(".about .needed path")].map((one) => one.getAttribute("d"))]), ["locked", "proven", "done", "open"].map((state) => signs.get(state)));
     // The cells at the top of a part say the same as the skills in it.
-    await page.evaluate(() => document.querySelector('.node[data-key="frontend/tampilan"]').click());
+    await page.evaluate(() => document.querySelector('.node[data-key="web/tampilan"]').click());
     const cells = await page.evaluate(() => [...document.querySelectorAll(".about .meter i")].map((one) => [one.dataset.look, getComputedStyle(one).backgroundColor]));
     assert.deepEqual(cells.map(([look]) => look), ["proven", "proven"]);
     await page.evaluate(() => document.querySelector('.node[data-key="frontend/interaksi"]').click());
@@ -103,7 +103,7 @@ const tests = {
     assert.equal(await locked.locator("a").count(), 0);
     assert.match(await locked.textContent(), /Terkunci, butuh Foto yang hilang$/);
     await page.locator(".listed a").first().press("Enter");
-    assert.equal(new URL(page.url()).hash, "#/ramai");
+    assert.equal(new URL(page.url()).pathname, "/materi/queue");
     await close();
   },
   async "choosing closes the legend, whichever way it is done"(browser) {
@@ -116,35 +116,35 @@ const tests = {
       "the arrow to the next step": () => page.evaluate(() => document.querySelector(".pointer").click()),
     };
     // A part, so the panel has rows to press.
-    await page.evaluate(() => document.querySelector('.node[data-key="frontend/isi-halaman"]').click());
+    await page.evaluate(() => document.querySelector('.node[data-key="web/isi-halaman"]').click());
     for (const [way, act] of Object.entries(ways)) {
       await button.focus(); await page.keyboard.press("Enter");
       assert.ok(await isOpen(), `did not open before: ${way}`);
       await act(); await page.waitForTimeout(100);
       assert.ok(!(await isOpen()), `still open after: ${way}`);
-      if (way === "arrow key") await page.evaluate(() => document.querySelector('.node[data-key="frontend/isi-halaman"]').click());
+      if (way === "arrow key") await page.evaluate(() => document.querySelector('.node[data-key="web/isi-halaman"]').click());
     }
     await close();
   },
   async "the suggestion skips what an exam covered, and the skill itself can still be played"(browser) {
     const { page, close } = await open(browser, { saved: [ago("ujian-tampilan", 1)] });
     const go = () => page.locator(".about .go").evaluate((one) => [one.textContent, one.getAttribute("href")]);
-    await page.evaluate(() => document.querySelector('.node[data-key="frontend"]').click());
-    assert.deepEqual(await go(), ["Kerjakan Siapa yang menjawab?", "#/penjawab"]);
+    await page.evaluate(() => document.querySelector('.node[data-key="web"]').click());
+    assert.deepEqual(await go(), ["Kerjakan Siapa yang menjawab?", "/materi/server"]);
     await page.evaluate(() => document.querySelector('.node[data-key="skill/jarak"]').click());
     assert.equal(await title(page), "Tata letak");
-    assert.deepEqual(await go(), ["Mulai", "#/jarak"]);
+    assert.deepEqual(await go(), ["Mulai", "/materi/jarak-css"]);
     await close();
     // Halfway through is another matter: that is what someone is doing now.
     const half = await open(browser, { saved: [ago("ujian-tampilan", 1)], places: [{ lesson: "jarak", at: 2, changed: AT }] });
-    await half.page.evaluate(() => document.querySelector('.node[data-key="frontend"]').click());
+    await half.page.evaluate(() => document.querySelector('.node[data-key="web"]').click());
     assert.equal(await half.page.locator(".about .go").textContent(), "Lanjut: Tarik sampai lega");
     await half.close();
   },
   async "a parent with nothing left to do says that it is all mastered"(browser) {
     const said = (page) => page.locator(".about .soon").textContent();
     const { page, close } = await open(browser, { saved: [...passed, ago("ujian-isi-halaman", 1), ago("ujian-tampilan", 1)].map((one) => ({ ...one, at: ago("x", 0).at })) });
-    await page.evaluate(() => document.querySelector('.node[data-key="frontend"]').click());
+    await page.evaluate(() => document.querySelector('.node[data-key="web"]').click());
     assert.equal(await said(page), "Semua yang sudah jadi di sini sudah kamu kuasai. Sisanya lagi disiapkan.");
     await page.evaluate(() => document.querySelector('.node[data-key="fullstack"]').click());
     assert.equal(await said(page), "Belum ada yang bisa dikerjakan di sini.");
@@ -154,11 +154,11 @@ const tests = {
     const { page, close } = await open(browser, { width: 320, height: 568, size: "big", motion: "on", saved: mixed });
     await page.getByRole("button", { name: "Semua" }).click(); await page.waitForTimeout(500);
     assert.ok(await page.evaluate(() => document.querySelector(".world").hasAttribute("data-far")));
-    // Dots have no letters left, and are still there to tap and to read out by name.
-    assert.ok(await page.evaluate(() => document.querySelector(".world").hasAttribute("data-dots")));
+    // From there the canvas draws them, and they are still there to tap and to read out by name.
+    assert.ok(await page.evaluate(() => document.querySelector(".world").hasAttribute("data-still")));
     const drawn = await page.locator(".node.skill").count();
     assert.equal(await page.getByRole("button", { name: /^[^,]+, ./ }).and(page.locator(".node.skill")).count(), drawn, "a skill is read out without its name");
-    for (const key of ["frontend", "wawasan", "backend", "fullstack"]) {
+    for (const key of ["wawasan", "web", "pemrograman", "git", "frontend", "backend", "fullstack"]) {
       await page.evaluate((one) => document.querySelector(`.node[data-key="${one}"]`).click(), key); await page.waitForTimeout(500);
       assert.ok(!(await page.evaluate(() => document.querySelector(".world").hasAttribute("data-far"))), `${key} leaves the names hidden`);
       await page.getByRole("button", { name: "Semua" }).click(); await page.waitForTimeout(500);
@@ -169,7 +169,7 @@ const tests = {
     const route = ["nurut", "data-digital", "prosesor", "simpan", "memori"].map((lesson) => ago(lesson, 0));
     for (const [width, height, motion] of [[1395, 700, "on"], [360, 740, "off"]]) {
       const { page, close } = await open(browser, { width, height, motion, saved: route });
-      const stand = () => page.evaluate(() => { const { a, e, f } = new DOMMatrix(document.querySelector(".world").style.transform); return [a, e, f].map((one) => Math.round(one * 100) / 100); });
+      const stand = () => page.evaluate(() => { const { a, e, f } = new DOMMatrix(document.querySelector(".world").style.transform); return [a, e, f].map((one, i) => i ? Math.round(one) : Math.round(one * 100) / 100); });
       const held = () => page.evaluate(() => [document.activeElement.tagName, document.activeElement.textContent, document.activeElement.dataset.to ?? null]);
       const kept = () => page.evaluate(() => [localStorage.getItem("rpn.learn.journal.v1"), ...[...document.querySelectorAll(".node")].map((one) => one.dataset.state)]);
       await page.evaluate(() => document.querySelector('.node[data-key="skill/memori"]').click()); await page.waitForTimeout(450);
@@ -190,6 +190,43 @@ const tests = {
         assert.deepEqual(await stand(), from, `the map stands elsewhere after ${name}`);
       }
       assert.deepEqual(await kept(), before);
+      await close();
+    }
+  },
+  async "from far off the tree stands still, and close by it moves again"(browser) {
+    const { page, close } = await open(browser, { motion: "on", saved: mixed });
+    await page.evaluate(() => { const own = CanvasRenderingContext2D.prototype.clearRect; window.painted = 0; CanvasRenderingContext2D.prototype.clearRect = function (...at) { window.painted++; return own.apply(this, at); }; });
+    const paints = async () => { await page.waitForTimeout(600); await page.evaluate(() => { window.painted = 0; }); await page.waitForTimeout(700); return page.evaluate(() => window.painted); };
+    assert.ok(await paints() > 3, "nothing moves up close");
+    await page.getByRole("button", { name: "Semua" }).click();
+    assert.equal(await paints(), 0, "the far tree keeps painting");
+    // What is drawn there has to be there: ink where a skill and a line are.
+    const ink = await page.evaluate(() => { const paper = document.querySelector("canvas.tears"), { data } = paper.getContext("2d").getImageData(0, 0, paper.width, paper.height); let count = 0; for (let i = 3; i < data.length; i += 4) if (data[i] > 40) count++; return count; });
+    assert.ok(ink > 2000, `only ${ink} pixels drawn from far off`);
+    await page.evaluate(() => document.querySelector('.node[data-key="skill/struktur"]').click());
+    assert.ok(await paints() > 3, "it does not wake up again");
+    await close();
+  },
+  async "a skill is found by its name and by opening parent and part, on a phone and a wide screen"(browser) {
+    for (const [width, height] of [[1395, 700], [360, 740]]) {
+      const { page, close } = await open(browser, { width, height, saved: mixed });
+      const door = page.getByRole("button", { name: "Cari materi" }), sheet = page.locator("#cari"), field = sheet.getByRole("searchbox");
+      await door.click();
+      await field.fill("cookie");
+      assert.match(await sheet.locator("li").first().textContent(), /Ingatan situs.*cookie/);
+      await field.fill("zzz");
+      assert.match(await sheet.getByRole("status").textContent(), /Nggak ada materi yang cocok dengan “zzz”/);
+      await sheet.getByRole("button", { name: /^Hapus/ }).click();
+      for (const name of [/Komputer & Internet/, /Data digital/]) { const row = sheet.getByRole("button", { name }).and(sheet.locator("[aria-expanded]")); if (await row.getAttribute("aria-expanded") === "false") await row.click(); assert.equal(await row.getAttribute("aria-expanded"), "true"); }
+      await sheet.locator("li li li button").first().click(); await page.waitForTimeout(450);
+      assert.equal(await sheet.count(), 0, "the list stays over the map");
+      assert.equal(await page.evaluate(() => document.activeElement.tagName), "H2");
+      const chosen = await page.evaluate(() => { const box = document.querySelector(".node[aria-pressed=true] .hex").getBoundingClientRect(), pane = document.querySelector(".pane").getBoundingClientRect(); return box.top >= pane.top && box.bottom <= pane.bottom && box.left >= pane.left && box.right <= pane.right; });
+      assert.ok(chosen, "the map does not show what was chosen");
+      await door.click(); await page.keyboard.press("Escape");
+      assert.equal(await sheet.count(), 0);
+      assert.ok(await door.evaluate((one) => one === document.activeElement), "Escape loses the focus");
+      if (width > 700) { await door.click(); await page.mouse.click(700, 400); assert.equal(await sheet.count(), 0, "a press beside the list leaves it open"); }
       await close();
     }
   },

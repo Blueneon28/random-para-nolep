@@ -12,6 +12,7 @@ import { Stretch, WIDEST } from "../toys/Stretch";
 import { Top } from "../Top";
 import editor from "../toys/Editor.module.css";
 import css from "./Gallery.module.css";
+import { to } from "../lib/route";
 
 const card: Card = {
   name: "Judul dan kalimat",
@@ -26,7 +27,7 @@ const HINTS = ["Cari tulisan yang menyebut nama tempatnya."];
 function Answer({ way }: { way: string }) {
   const [picked, pick] = useState<number | null>(null), [width, setWidth] = useState(WIDEST), [space, setSpace] = useState(12);
   const [small, setSmall] = useState(true);
-  const shop = <><p className="mid">Warung Bu Sri</p><p>Buka tiap hari.</p><p><a href="#/">Lihat menu</a></p></>, moves = <Moves solved={false} next="Lanjut" onNext={() => {}} />;
+  const shop = <><p className="mid">Warung Bu Sri</p><p>Buka tiap hari.</p><p><a href={to("")}>Lihat menu</a></p></>, moves = <Moves solved={false} next="Lanjut" onNext={() => {}} />;
   if (way === "Pilihan jawaban") return (
     <Frame title="Nama warungnya" solved={false} task={<Task ask="Nama warungnya belum kelihatan seperti judul." todo="Pilih tag yang cocok." />} reply={<Reply tone={picked === 1 ? "wrong" : undefined}>{picked === 1 && <p>Itu untuk kalimat biasa.</p>}</Reply>} moves={moves}>
       <Page address="warung-bu-sri.contoh">{shop}</Page>
@@ -72,7 +73,7 @@ export function ExerciseExample({ state }: { state: string }) {
               task={<Task ask="Nama warungnya belum kelihatan seperti judul." todo={solved && left ? "Coba tag yang satunya, lalu lihat bedanya." : "Pilih tag untuk nama warungnya."} done={solved && !left} />}
               reply={<Reply tone={solved ? "right" : wrong ? "wrong" : undefined} hints={solved ? [] : clues.open}>{solved ? <p>Sekarang namanya jadi judul halaman.</p> : wrong && <p>Itu untuk kalimat biasa.</p>}</Reply>}
               moves={<Moves solved={solved} next="Lanjut" onNext={() => pick("")} theory={wrong ? () => book.current?.showModal() : undefined}
-                hint={!solved && clues.more ? { label: "Colek dikit", open: clues.next } : undefined} />}>
+                hint={!solved && clues.more ? { label: "Petunjuk", open: clues.next } : undefined} />}>
               <Page address="warung-bu-sri.contoh">{state === "Penutup hilang" ? <Parsed html="<h1>Warung Bu Sri<p>Buka tiap hari.</p>" /> : <><Made by={tag || "p"} on={!!tag}>{solved ? <h2 className="big">Warung Bu Sri</h2> : <p>Warung Bu Sri</p>}</Made><p>Buka tiap hari.</p></>}</Page>
               <Code title="halaman.html"><Line hot={!!tag}><span className="choice" role="group" aria-label="Tag untuk nama warungnya">{["h1", "p"].map((one) => <button type="button" key={one} aria-pressed={tag === one} onClick={() => pick(one)}>&lt;{one}&gt;</button>)}</span>Warung Bu Sri</Line><Line><Tag>&lt;p&gt;</Tag>Buka tiap hari.<Tag>&lt;/p&gt;</Tag></Line></Code>
             </Frame>}

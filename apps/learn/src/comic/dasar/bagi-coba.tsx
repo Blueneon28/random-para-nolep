@@ -110,13 +110,13 @@ const faults = [
 ];
 const faultRight = (now: Round): Experiment => ({ ask: now.found, more: "Sekarang lihat apa akibatnya untuk Catatan.", display: now.after, says: "Terus catatannya?",
   moves: [{ label: "Cek Catatan", next: () => quiz(harms, "Tanya dua hal: ruangnya dibagi atau tidak, dan apakah proses Catatan masih berjalan?", harmRight) }] });
-const fates = ["Tetap utuh", "Tertimpa", "Berhenti juga"];
+const fates = ["Tetap utuh", "Isinya tertimpa", "Prosesnya dihentikan"];
 const harms: Round[] = [
-  { ask: "Di HP Tante, Game mencoba menulis 99 di kotak 2. Sistem operasi menolaknya.", task: "Bagaimana isi Catatan?", says: "Catatan utang Tante.", before: rooms("CCC  GGG", "UTG  300", [], "HP Tante"), after: rooms("CCC     ", "UTG     ", [1, 2, 3], "HP Tante"),
+  { ask: "Di HP Tante, Game mencoba menulis 99 di kotak 2. Sistem operasi menolaknya.", task: "Apa yang terjadi pada Catatan?", says: "Catatan utang Tante.", before: rooms("CCC  GGG", "UTG  300", [], "HP Tante"), after: rooms("CCC     ", "UTG     ", [1, 2, 3], "HP Tante"),
     choices: [right(fates[0]!), wrong(fates[1]!, "Tulisannya ditolak sebelum sampai ke kotak 2.", scared), wrong(fates[2]!, "Yang dihentikan cuma Game.", scared)], found: "Catatan tetap berjalan, dan isinya masih UTG." },
-  { ask: "HP latihan tanpa pembagi ruang. Game menulis 99 di kotak 2 dan 3, yang sedang dipakai Catatan.", task: "Bagaimana isi Catatan?", says: "Yang tanpa pembagi.", before: rooms(" ".repeat(8), "UTG     ", [], "HP latihan"), after: rooms(" ".repeat(8), "U99     ", [2, 3], "HP latihan"),
+  { ask: "HP latihan tanpa pembagi ruang. Game menulis 99 di kotak 2 dan 3, yang sedang dipakai Catatan.", task: "Apa yang terjadi pada Catatan?", says: "Yang tanpa pembagi.", before: rooms(" ".repeat(8), "UTG     ", [], "HP latihan"), after: rooms(" ".repeat(8), "U99     ", [2, 3], "HP latihan"),
     choices: [wrong(fates[0]!, "Tidak ada yang menolak Game di HP ini.", open), right(fates[1]!), wrong(fates[2]!, "Catatan masih berjalan, tapi isinya berubah.", scared)], found: "Isinya berubah jadi U99, karena tidak ada yang menjaga ruangnya." },
-  { ask: "RAM HP Paman penuh. Catatan tidak tampil dan diam, dan sistem operasi memerlukan ruangnya.", task: "Bagaimana proses Catatan?", says: "Paman belum menyimpan.", before: rooms("CCCGGGVV", "PR 45012", [], "HP Paman"), after: rooms("VVVGGGVV", "   45012", [1, 2, 3], "HP Paman"),
+  { ask: "RAM HP Paman penuh. Catatan tidak tampil dan diam, dan sistem operasi memerlukan ruangnya.", task: "Apa yang terjadi pada Catatan?", says: "Paman belum menyimpan.", before: rooms("CCCGGGVV", "PR 45012", [], "HP Paman"), after: rooms("VVVGGGVV", "   45012", [1, 2, 3], "HP Paman"),
     choices: [wrong(fates[0]!, "Ruangnya diberikan ke proses lain.", mine), wrong(fates[1]!, "Tidak ditimpa diam-diam. Prosesnya dihentikan dulu.", grab), right(fates[2]!)], found: "Catatan dihentikan dulu, baru ruangnya diberikan ke Video." },
 ];
 const harmRight = (now: Round): Experiment => ({ ask: now.found, more: "Selama sistem operasi yang membagi, isi satu proses tidak bisa ditimpa proses lain.", display: now.after, says: "Pantas perlu dibagi.", complete: true });

@@ -71,6 +71,11 @@ ol.list { list-style:decimal; }
   .lesson-text>p:first-child { font-size:1.03rem; line-height:1.4; }
   .sample { padding:var(--inset-label); line-height:1.4; }
   .rule { padding-block:6px 8px; line-height:1.35; }
+  /* A word is never cut in two: a button that cannot hold its longest one moves down, and four stand two by two. */
+  .choices { flex-wrap:wrap; gap:3px; background:var(--text); }
+  .choices button { overflow-wrap:break-word; }
+  .choices button+button { border-left:0; }
+  .choices:has(>:nth-child(4)) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
   .try .lost.small { height:92px; }
   .try .real { width:92px; height:92px; }
 }

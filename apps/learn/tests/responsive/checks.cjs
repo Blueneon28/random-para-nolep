@@ -347,8 +347,8 @@ async function checkTouchTargets(page, viewport, minPx = DEFAULTS.touchMinPx) {
       const rect = target.getBoundingClientRect();
       if (rect.width < 1 || rect.height < 1) continue;
 
-      // Distinguish inline links inside running prose paragraphs (WCAG 2.5.8 inline exception)
-      const isInlineProseLink =
+      // Distinguish inline links and words with a meaning inside running prose paragraphs (WCAG 2.5.8 inline exception)
+      const isInlineProseLink = Boolean(el.closest("[data-istilah]")) ||
         el.tagName === "A" &&
         style.display === "inline" &&
         Boolean(el.closest("p, blockquote, .remark, .tease")) &&

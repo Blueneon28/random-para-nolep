@@ -58,7 +58,7 @@ const CASCADE_TOOL = ["src/styles/check/cascade.cjs", "src/styles/check/winners.
   ...fs.readdirSync(path.join(__dirname, "lessons/kunci")).sort().map((name) => `tests/lessons/kunci/${name}`)];
 
 /** Files of the app that a test tool opens by itself, besides what the browser gets from the build. */
-const READS = ["apps/learn/src/lessons/index.ts", "apps/learn/src/lib/istilah.ts", "apps/learn/public/foto/moci.png", "apps/learn/public/kucing.png"];
+const READS = ["apps/learn/src/lessons/index.ts", "apps/learn/src/lib/istilah.ts", "apps/learn/src/lib/slugs.ts", "apps/learn/src/lib/route.ts", "apps/learn/public/foto/moci.png", "apps/learn/public/kucing.png"];
 /** A pass older than this is checked again, in case something outside the files it was sealed with has changed. */
 const REMEMBERED = 14 * 86400000;
 
@@ -153,10 +153,10 @@ const asWord = (word) => new RegExp(`(?<![\\w-])${word.replace(/[.*+?^${}()|[\]\
 
 /** Turns changed files into checks. Pure, so it can be tested without a browser. */
 function planFor(changed, { graph, indexText, all = false, owned = () => false, reorders = () => false, read = () => "", before = () => null }) {
-  const index = `${SRC}lessons/index.ts`, dictionary = `${SRC}lib/istilah.ts`, lessons = lessonsOf(graph, index, indexText);
+  const index = `${SRC}lessons/index.ts`, dictionary = `${SRC}lib/istilah.ts`, names = `${SRC}lib/slugs.ts`, lessons = lessonsOf(graph, index, indexText);
   // The two lists reach a screen through the entry that is looked up, so their own text says nothing about who shows a word.
   const texts = new Map(), textOf = (file) => { if (!texts.has(file)) texts.set(file, read(file)); return texts.get(file); };
-  const says = (files, find, own = "") => find.some((one) => one.test(own) || [...files].some((file) => file !== index && file !== dictionary && one.test(textOf(file))));
+  const says = (files, find, own = "") => find.some((one) => one.test(own) || [...files].some((file) => file !== index && file !== dictionary && file !== names && one.test(textOf(file))));
   const root = (name) => reach(graph, [`${SRC}${name}`], index);
   const pages = { menu: root("Menu.tsx"), tree: root("SkillTree.tsx"), notes: root("Notes.tsx"), gate: root("Gate.tsx"), gallery: root("dev/Gallery.tsx") }, app = root("App.tsx"), styles = root("styles/index.ts"), exam = root("lessons/Ujian.tsx"), review = reach(graph, [`${SRC}ReviewRound.tsx`, ...[...graph.keys()].filter((file) => REVIEWS.test(file))], index);
   const plan = { code: all, screens: new Set(), lessons: new Set(), layers: all, tools: all, moves: all, palette: all, account: all, tabs: all, exam: all, review: all, looks: all, cascade: false, docs: [], landing: all, api: all, why: [], spared: [] };
@@ -207,6 +207,8 @@ function planFor(changed, { graph, indexText, all = false, owned = () => false, 
       plan.spared.push(`entri ${ids.join(", ")} di daftar materi`);
       continue;
     }
+    // An address is only a name. bun test holds every one of them to its lesson, and the back button is tried with one.
+    if (file === names) { plan.review = true; plan.spared.push("alamat materi"); continue; }
     const edit = file === dictionary ? termsChanged(before(file), read(file)) : null;
     if (edit) {
       // A term reaches a screen where its word is written, or where the lesson that names it says so.
@@ -459,7 +461,7 @@ async function main() {
     shown.push({ name: `aksesibilitas: ${pages.length ? pages.join(", ") : "galeri"}`, uses: "source", run: [node, tool("accessibility/run.cjs"), "--url", dev, "--screen", pages.length ? pages.join(",") : "none", "--out", `${out}/accessibility`] });
   }
   if (web.length) shown.push({ name: `main materi: ${web.join(", ")}`, run: [node, tool("lessons/run.cjs"), "--url", prod, "--only", [...web, "kunci"].join(",")] });
-  const everyWeb = all || [...context().indexText.matchAll(/\{ id: "([\w-]+)", code: "WEB-/g)].every((match) => web.includes(match[1]));
+  const everyWeb = all || [...context().indexText.matchAll(/\{ id: "([\w-]+)", code: "(?:WEB|PRO|GIT)-/g)].every((match) => web.includes(match[1]));
   if (web.length) shown.push({ name: `instruksi di atas jawaban${everyWeb ? "" : `: ${web.join(", ")}`}`, run: [node, tool("lessons/susunan.cjs"), "--url", prod, ...(everyWeb ? [] : ["--only", [...web, ...(plan.exam ? ["ujian"] : [])].join(",")])] });
   for (const id of comics) shown.push({ name: `main materi: ${id}`, run: [node, tool(`${id}.cjs`)], env: { [testOf(id)]: String(prodPort) } });
   // One browser for all of them, four at a time. A browser each took a place in the queue each.

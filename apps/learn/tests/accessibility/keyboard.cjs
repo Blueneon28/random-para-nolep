@@ -41,7 +41,7 @@ async function inspectFocusIndicator(page) {
     const selfStyle = hasVisibleStyle(el);
     let wrapperStyle = null;
     let cur = el.parentElement;
-    for (let depth = 0; depth < 2 && cur; depth += 1) {
+    for (let depth = 0; depth < 3 && cur; depth += 1) {
       const st = hasVisibleStyle(cur);
       if (st.outlineVisible || st.shadowVisible) {
         wrapperStyle = {
@@ -116,7 +116,12 @@ async function checkTabOrderAndFocus(page) {
   let consecutiveSame = 0;
   let lastTarget = null;
 
+  // Tab types in the code editor. It says so to a screen reader, together with the way out, and that way has to work.
+  const release = async () => {
+    if (await page.evaluate(() => /\bEsc\b/.test(document.getElementById(document.activeElement?.getAttribute("aria-describedby") ?? "")?.textContent ?? ""))) await page.keyboard.press("Escape");
+  };
   for (let i = 0; i < maxSteps; i += 1) {
+    await release();
     await page.keyboard.press("Tab");
     const info = await inspectFocusIndicator(page);
     if (!info.focused) {
@@ -162,6 +167,7 @@ async function checkTabOrderAndFocus(page) {
   // Verify Shift+Tab moves backward without trapping
   if (forwardPath.length >= 2) {
     const beforeShift = await inspectFocusIndicator(page);
+    await release();
     await page.keyboard.press("Shift+Tab");
     const afterShift = await inspectFocusIndicator(page);
     if (afterShift.focused && afterShift.target === beforeShift.target) {

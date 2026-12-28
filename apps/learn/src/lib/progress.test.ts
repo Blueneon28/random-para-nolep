@@ -102,9 +102,9 @@ test("the advice: first lesson, then the waiting exam, then what comes after", (
 });
 test("the advice is never something locked, whatever was passed", () => {
   // Every set of the web lessons and the exams, where the rules branch. All sets of all lessons would double with each new one,
-  // so the lessons about the computer join as none, all, and mixed draws from few to many. The draws are the same every time.
-  const web = [...book.lessons.filter((lesson) => !book.isComputer(lesson)).map((lesson) => lesson.id), ...Object.keys(bank.exams).map(bank.examId)];
-  const computer = book.lessons.filter(book.isComputer).map((lesson) => lesson.id);
+  // so the others, about the computer, programming and Git, join as none, all, and mixed draws from few to many. The draws are the same every time.
+  const web = [...book.lessons.filter((lesson) => !lesson.load).map((lesson) => lesson.id), ...Object.keys(bank.exams).map(bank.examId)];
+  const computer = book.lessons.filter((lesson) => lesson.load).map((lesson) => lesson.id);
   let seed = 20261226;
   const chance = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 2 ** 32; };
   const mixed = () => { const share = chance(); return computer.filter(() => chance() < share); };
@@ -145,8 +145,10 @@ test("a parent waits for its project and is whole only once it is accepted", asy
   expect(trunk(exams.slice(1)).ready).toBe(false);
   expect(trunk(exams).ready).toBe(true);
   expect(trunk(exams).mastery).toBeLessThan(1);
-  expect(rules.progressOf([...learned, ...exams]).next?.id).toBe("proyek/frontend");
-  const done = [...learned, ...exams, pass("proyek-frontend")];
+  // The exams of the web parent come first, they are not part of this project.
+  const before = [...learned, ...Object.keys(bank.exams).map((part) => pass(bank.examId(part)))];
+  expect(rules.progressOf([...before, ...exams]).next?.id).toBe("proyek/frontend");
+  const done = [...before, ...exams, pass("proyek-frontend")];
   expect([trunk(done).ready, trunk(done).mastery]).toEqual([false, 1]);
   expect(rules.progressOf(done).next?.kind).not.toBe("project");
 });

@@ -39,7 +39,7 @@ export function predict(): Experiment {
           truth: "Sisa awal 1. Musik melepas 2 kotak, jadi hanya ada 3.",
         },
       })),
-      { label: "Cek pemakaian", next: () => ({
+      { label: "Minta petunjuk", assessment: "hint" as const, next: (): Experiment => ({
         ask: "Di baris RAM, tiap huruf berarti satu kotak terpakai. Ada 3 K, 2 M dan 2 F.",
         more: "F di baris Simpan adalah foto asli. Saat menghitung RAM, cukup lihat baris atas.",
         display: board(initial, "F"), says: "Totalnya delapan.",
@@ -231,14 +231,14 @@ function photo(): Experiment {
     moves: [
       pick("Pindah ke RAM", "Membuka foto memindahkan foto dari penyimpanan ke RAM.", "F di baris Simpan masih ada, jadi fotonya tidak pindah. Yang ada di RAM adalah salinannya."),
       { label: "Disalin ke RAM", assessment: "correct", next: () => copied("F di baris Simpan masih ada. RAM mendapat salinannya.") },
-      pick("Tetap di Simpan saja", "Foto bisa dilihat tanpa memakai RAM.", "Galeri memakai RAM untuk menampilkan foto. F di baris Simpan juga masih ada."),
+      pick("Tetap di penyimpanan saja", "Foto bisa dilihat tanpa memakai RAM.", "Galeri memakai RAM untuk menampilkan foto. F di baris Simpan juga masih ada."),
     ],
   };
 }
 
 function copied(ask: string): Experiment {
   return {
-    ask, more: "Fotonya sama, tapi memakai 1 kotak di Simpan dan 2 kotak di RAM.", task: "Kenapa bisa beda?",
+    ask, more: "Fotonya sama, tapi memakai 1 kotak di penyimpanan dan 2 di RAM.", task: "Kenapa bisa beda?",
     display: board("KKKMMFF", "F"), says: "Kok jadi dua?",
     moves: [{ label: "Lihat satu baris foto", next: row }],
   };

@@ -11,6 +11,7 @@ import { catalog, type Group } from "./catalog";
 import { ExerciseExample } from "./ExerciseExample";
 import { FeedbackExample } from "./FeedbackExample";
 import { MenuExample } from "./MenuExample";
+import { ProgramExample } from "./ProgramExample";
 import tree from "../SkillTree.module.css";
 import css from "./Gallery.module.css";
 
@@ -52,7 +53,7 @@ function ProgressExample({ state }: { state: string }) {
   </main></>;
 }
 
-const examples = { Menu: MenuExample, Formulir: FormExample, Latihan: ExerciseExample, "Umpan balik": FeedbackExample, Halaman: PageExample, Progres: ProgressExample } satisfies Record<Group, unknown>;
+const examples = { Menu: MenuExample, Formulir: FormExample, Latihan: ExerciseExample, Program: ProgramExample, "Umpan balik": FeedbackExample, Halaman: PageExample, Progres: ProgressExample } satisfies Record<Group, unknown>;
 
 function RamPilot() {
   const [run, reset] = useState(0);

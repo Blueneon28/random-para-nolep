@@ -62,6 +62,33 @@ export const terms: Record<string, Term> = {
   scaling: { plain: "menambah server", means: "Mengubah jumlah server supaya pas dengan load-nya.", from: "ramai/namanya", instead: [] },
   refresh: { plain: "muat ulang", means: "Membuka halaman yang sama sekali lagi. Tiap kali, request baru dikirim.", from: "ramai/kejadian-lain", instead: ["muat ulang", "memuat ulang"] },
 
+  variabel: { means: "Nama untuk satu nilai yang diingat program. Isinya bisa diganti.", from: "variabel", instead: [] },
+  repo: { means: "Folder yang riwayat perubahannya dicatat Git.", from: "commit", instead: [] },
+  commit: { means: "Satu versi isi repo yang masuk riwayat, lengkap dengan nomor dan pesannya.", from: "commit", instead: [] },
+  staging: { means: "Tempat perubahan yang sudah dipilih untuk commit berikutnya.", from: "commit", instead: [] },
+  branch: { plain: "cabang", means: "Nama yang menunjuk satu garis commit. Commit baru masuk ke branch yang sedang dipakai.", from: "branch", instead: [] },
+  merge: { plain: "menggabungkan", means: "Membawa commit dari branch lain ke branch yang sedang dipakai.", from: "merge", instead: [] },
+  konflik: { means: "Keadaan waktu dua branch mengubah bagian yang sama, dan Git menunggu kamu memilih isinya.", from: "konflik", instead: [] },
+  tipe: { means: "Jenis sebuah nilai, misalnya angka atau teks. Tipe menentukan apa yang bisa dilakukan dengan nilai itu.", from: "tipe", instead: [] },
+  boolean: { means: "Tipe yang isinya cuma dua: true atau false.", from: "banding", instead: [] },
+  percabangan: { means: "Bagian program yang memilih langkah mana yang jalan, tergantung syaratnya.", from: "percabangan", instead: [] },
+  tracing: { means: "Mengikuti program baris demi baris sambil mencatat isi tiap variabel.", from: "telusur", instead: [] },
+  fungsi: { means: "Beberapa langkah yang disimpan dengan satu nama, dan jalan waktu namanya dipanggil.", from: "buat-fungsi", instead: [] },
+  parameter: { means: "Nama di dalam kurung waktu fungsi dibuat, tempat menerima nilai yang dikirim.", from: "masukan-hasil", instead: [] },
+  argumen: { means: "Nilai yang dikirim ke fungsi waktu fungsinya dipanggil.", from: "masukan-hasil", instead: [] },
+  scope: { means: "Bagian program tempat sebuah nama dikenal.", from: "lingkup", instead: [] },
+  iterasi: { plain: "putaran", means: "Satu kali isi loop dijalankan dari awal sampai akhir.", from: "ulang-syarat", instead: ["putaran"] },
+  kompleksitas: { means: "Pola bertambahnya langkah sebuah algoritma waktu datanya bertambah.", from: "hitung-langkah", instead: [] },
+  algoritma: { means: "Urutan langkah yang jelas untuk menyelesaikan satu masalah, misalnya mencari harga paling mahal.", from: "pecah-masalah", instead: [] },
+  array: { means: "Banyak nilai yang disimpan berurutan di bawah satu nama.", from: "array", instead: [] },
+  indeks: { means: "Nomor yang menunjuk satu isi array. Isi paling depan indeksnya 0.", from: "array", instead: [] },
+  objek: { means: "Kumpulan nilai tentang satu hal. Tiap nilainya dipanggil lewat nama.", from: "objek", instead: [] },
+  properti: { means: "Satu pasang nama dan nilai di dalam objek, misalnya umur dan 3.", from: "objek", instead: [] },
+  referensi: { means: "Penunjuk ke satu array atau objek di memori. Beberapa nama bisa punya referensi ke tempat yang sama.", from: "referensi", instead: [] },
+  stack: { means: "Tumpukan panggilan fungsi yang belum selesai. Yang paling atas yang sedang jalan.", from: "stack", instead: [] },
+  heap: { means: "Bagian memori tempat array dan objek ditaruh. Isinya bertahan selama masih bisa dicapai program.", from: "heap", instead: [] },
+  github: { means: "Situs tempat menaruh repo, supaya orang lain bisa mengambil dan mengirim commit.", from: "github", instead: [] },
+  review: { means: "Memeriksa perubahan orang lain dan memberi tanggapan sebelum digabungkan.", from: "pull-request", instead: [] },
   tag: { plain: "penanda", means: "Tanda pembuka dan penutup yang memberi tahu isinya itu apa, misalnya judul.", from: "isi", instead: ["penanda", "penandanya"] },
   browser: { plain: "aplikasi pembuka web", means: "Aplikasi yang membaca kode lalu menggambar halamannya, misalnya Chrome atau Safari.", from: "isi", instead: ["peramban"] },
   html: { plain: "bahasa isi halaman", means: "Bahasa untuk menulis isi halaman: judul, kalimat, foto, dan link.", from: "isi", instead: [] },
@@ -277,6 +304,7 @@ export const parts: { id: string; file: string }[] = [
   { id: "detektif/cuplikan", file: "library/detektif.tsx" },
 ];
 
-export const MARK = /\[([a-z]{2,}|utf-8)\]/gi;
+/** Right behind a name it is code, as in nilai[letak]. */
+export const MARK = /(?<![\w\])])\[([a-z]{2,}|utf-8)\]/gi;
 /** A script without its marks, for buttons, notes and tight captions. */
 export const plainOf = (script: string) => script.replace(MARK, "$1");

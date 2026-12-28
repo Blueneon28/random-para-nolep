@@ -23,7 +23,7 @@ export function Guided({ steps, marks, address, done, cards, ...props }: Props) 
     journal.add({ lesson: props.lesson, scene: "kerjain-bareng", kind: "guess", ok: false, thought: `"${now.text}" ditandai ${mark}`, truth: now.no });
   };
   return (
-    <Scene {...props} id="kerjain-bareng" title="Kerjain bareng" solved={solved} step={at} card={slip ? cards[now!.mark] : undefined} next="Mulai quiz"
+    <Scene {...props} guess miss={!!slip} id="kerjain-bareng" title="Kerjain bareng" solved={solved} step={at} card={slip ? cards[now!.mark] : undefined} next="Mulai quiz"
       ask={now ? now.think : "Semua baris sudah punya tag."} todo={now ? <>Pilih tag untuk <b>{now.text}</b></> : "Cara mikir yang sama dipakai di quiz."}
       say={solved ? done : slip && <p>{now!.no}.</p>}>
       <Page address={address}>

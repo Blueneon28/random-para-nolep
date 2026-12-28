@@ -97,7 +97,7 @@ async function spaceTogether(page) {
 
 /** Pulled by hand, as a thumb would, and then the numbers it ends on. */
 async function pullApart(page) {
-  await testHint(page, "Colek dikit");
+  await testHint(page, "Petunjuk");
   const padding = await dragSliderTo(page, page.getByRole("slider", { name: "Jarak di dalam kartu, padding" }), 16);
   const gap = await dragSliderTo(page, page.getByRole("slider", { name: "Jarak antar kartu, gap" }), 12);
   assert.ok(padding >= 12 && padding <= 36 && gap >= 8 && gap <= 36, `Unexpected PullApart values: pad=${padding}, gap=${gap}`);
@@ -129,7 +129,7 @@ module.exports = {
     { id: "dalam-luar", wrong: pick(".options button", "Di luar kartu"), right: pick(".options button", "Di dalam kartu") },
     { id: "teori", cards: 4 },
     { id: "kerjain-bareng", play: spaceTogether, board: [["salah", press("margin")], ["benar", press("padding", "gap", "margin", "padding")]] },
-    { id: "tarik-jarak", play: pullApart, board: [["dicolek", press("Colek dikit", "Colek lagi")], ["kelebaran", then(number("gap", 56), number("padding", 56))], ["benar", then(number("gap", 12), number("padding", 16))]] },
+    { id: "tarik-jarak", play: pullApart, board: [["dicolek", press("Petunjuk", "Petunjuk lagi")], ["kelebaran", then(number("gap", 56), number("padding", 56))], ["benar", then(number("gap", 12), number("padding", 16))]] },
     { id: "antrean-kucing", play: catQueue, board: [["margin", then(press("Jeda"), number("margin barisan", 24))], ["lega", then(number("margin barisan", 0), number("padding tombol", 12), number("gap barisan", 10))]] },
     { id: "ingat-lagi", recall: { "isi dan tepi kotaknya": "padding", "di antara kotak": "gap", "mendorong kotak menjauh": "margin", "mengatur tampilan": "css" } },
   ],

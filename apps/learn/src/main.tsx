@@ -1,5 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { followLinks } from "./lib/route";
 import "./styles";
 
 const gallery = () => location.hash === "#/gaya";
@@ -15,4 +16,5 @@ async function mount() {
     : (await import("./App")).App;
   createRoot(document.getElementById("app")!).render(<StrictMode><Root /></StrictMode>);
 }
+followLinks();
 void mount();

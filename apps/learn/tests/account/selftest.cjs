@@ -98,7 +98,7 @@ function createFaultProxy(fault) {
 
         // Fault 3: wipe guest journal when visiting #/daftar so guest progress does not merge.
         if (fault === "guest-progress-lost-on-signup" && contentType.includes("text/html")) {
-          const wipeScript = `<script>const _wipe=()=>{if(location.hash.startsWith("#/daftar")){const cur=localStorage.getItem("rpn.learn.journal.v1");if(cur&&cur!=="[]"){localStorage.setItem("rpn.learn.journal.v1","[]");location.reload();}}};addEventListener("hashchange",_wipe);_wipe();</script>`;
+          const wipeScript = `<script>const _wipe=()=>{if(location.pathname.startsWith("/daftar")){const cur=localStorage.getItem("rpn.learn.journal.v1");if(cur&&cur!=="[]"){localStorage.setItem("rpn.learn.journal.v1","[]");location.reload();}}};addEventListener("hashchange",_wipe);_wipe();</script>`;
           const html = rawBuf.toString("utf8").replace("</head>", `${wipeScript}</head>`);
           const buf = Buffer.from(html);
           outHeaders["content-length"] = String(buf.length);

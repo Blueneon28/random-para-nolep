@@ -248,7 +248,7 @@ async function completeLessonIsiAsGuest(page, origin) {
     { askFragment: "cuma ada di penutup", answer: "/" },
     { askFragment: "Tag untuk foto", answer: "img" },
     { askFragment: "kalimat biasa", answer: "p" },
-    { askFragment: "Nama file foto", answer: "src" },
+    { askFragment: "nama filenya", answer: "src" },
   ];
   for (let t = 0; t < qa.length + 3; t++) {
     const selesai = page.getByRole("button", { name: "Selesai", exact: true });
@@ -280,7 +280,7 @@ async function loginUI(page, origin, email, password) {
   await page.locator('input[name="email"]').fill(email);
   await page.locator('input[name="password"]').fill(password);
   await clickButton(page, "Masuk");
-  await page.waitForFunction(() => !location.hash.startsWith("#/masuk"), null, { timeout: 15000 });
+  await page.waitForFunction(() => !location.pathname.startsWith("/masuk"), null, { timeout: 15000 });
 }
 
 async function signupAndPickUsername(page, origin, email, password, username) {
@@ -290,10 +290,10 @@ async function signupAndPickUsername(page, origin, email, password, username) {
   await page.locator('input[name="email"]').fill(email);
   await page.locator('input[name="password"]').fill(password);
   await clickButton(page, "Bikin akun");
-  await page.waitForFunction(() => location.hash.startsWith("#/kenalan"), null, { timeout: 15000 });
+  await page.waitForFunction(() => location.pathname.startsWith("/kenalan"), null, { timeout: 15000 });
   await page.locator('input[name="username"]').fill(username);
   await clickButton(page, "Pakai ini");
-  await page.waitForFunction(() => !location.hash.startsWith("#/kenalan"), null, { timeout: 15000 });
+  await page.waitForFunction(() => !location.pathname.startsWith("/kenalan"), null, { timeout: 15000 });
   return { signupHeading: heading };
 }
 
@@ -546,7 +546,7 @@ async function run() {
           await d1.page.goto(`${opts.url}/#/akun`);
           await d1.page.locator("h1", { hasText: testUsername }).waitFor({ state: "visible" });
           await clickButton(d1.page, "Keluar dari akun");
-          await d1.page.waitForFunction(() => location.hash.startsWith("#/masuk") || location.hash === "#/" || location.hash === "", null, { timeout: 15000 });
+          await d1.page.waitForFunction(() => location.pathname.startsWith("/masuk") || location.pathname === "/" || location.pathname === "", null, { timeout: 15000 });
           // Wait briefly for post-logout cleanup
           await d1.page.waitForTimeout(400);
 

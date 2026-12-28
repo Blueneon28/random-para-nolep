@@ -23,7 +23,7 @@ const axe = require.resolve("axe-core/axe.min.js");
       };
       await page.goto(`${origin}/#/`);
       await page.addScriptTag({ path: axe });
-      await page.locator('a[href="#/library"]').first().click();
+      await page.locator('a[href="/library"]').first().click();
       const shelf = page.locator("main button, button").filter({ has: page.locator('img[src*="/assets/"]') });
       await page.getByRole("heading", { level: 1, name: "Perpustakaan Moci" }).waitFor();
       await shelf.first().waitFor(); await fits("rak"); await sound("rak");

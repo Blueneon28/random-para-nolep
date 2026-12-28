@@ -1,13 +1,14 @@
-import { type KeyboardEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, type KeyboardEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import css from "./Editor.module.css";
+import { breakAt, fit, type Key, keyOf, nextGap, type Piece } from "./pieces";
 import { tidy } from "./tidy";
 
-type Kind = "tag" | "attr" | "text" | "value" | "quiet";
-type Piece = [Kind | null, string];
+type Kind = "tag" | "attr" | "text" | "value" | "figure" | "quiet";
+type Coloured = [Kind | null, string];
 
 /** Colours by position, like a real editor: an unclosed quote paints everything it swallows. */
-function readHtml(code: string): Piece[] {
-  const out: Piece[] = [];
+function readHtml(code: string): Coloured[] {
+  const out: Coloured[] = [];
   const parts = /(<!--[\s\S]*?(?:-->|$))|(<\/?[a-z][\w-]*)((?:"[^"]*(?:"|$)|'[^']*(?:'|$)|[^>"'])*)(>?)|([^<]+|<)/gi;
   for (const [, comment, tag, inside = "", end = "", text] of code.matchAll(parts)) {
     if (comment) out.push(["quiet", comment]);
@@ -20,8 +21,8 @@ function readHtml(code: string): Piece[] {
   return out;
 }
 
-function readCss(code: string): Piece[] {
-  const out: Piece[] = [];
+function readCss(code: string): Coloured[] {
+  const out: Coloured[] = [];
   const parts = /(\/\*[\s\S]*?(?:\*\/|$))|([{};])|([^{};:]+)(?=:(?![^{};]*\{))|(:)([^{};]*)(?!\{)|([^{};]+)/g;
   for (const [, comment, mark, name, colon, value, other] of code.matchAll(parts)) {
     if (comment) out.push(["quiet", comment]);
@@ -31,6 +32,11 @@ function readCss(code: string): Piece[] {
     else out.push(["tag", other ?? ""]);
   }
   return out;
+}
+
+export function readJs(code: string): Coloured[] {
+  const parts = /(\/\/.*)|("(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?)|(\b\d+(?:\.\d+)?\b)|(\b(?:let|const|if|else|while|for|break|function|return|true|false|null|undefined)\b)|(\bconsole\.log\b)|([;(),{}[\]])|([\p{L}_$][\p{L}\d_$]*|[^\p{L}\d"';(),{}[\]/_$]+|[\s\S])/gu;
+  return [...code.matchAll(parts)].map(([all, comment, text, figure, word, call, mark]): Coloured => [comment || mark ? "quiet" : text ? "value" : figure ? "figure" : word ? "tag" : call ? "attr" : null, all]);
 }
 
 /** Replaces text the way typing does, so undo keeps working. */
@@ -74,6 +80,61 @@ export const TidyButton = ({ title }: { title: string }) => (
   }}>Rapikan</button>
 );
 
+const WORDS: Piece[] = ["let", "console.log( )"], SIGNS: Piece[] = ["=", "+", "-", "*", ";"];
+type KeysProps = {
+  title: string; names?: string[];
+  /** Labels from toys/pieces.ts, or pieces of the lesson's own. A lesson that names some gets a button to the next empty place as well. */
+  words?: Piece[]; signs?: Piece[];
+  /** After a run this one button stands there instead of the pieces, so a phone has room for the result. */
+  onBack?: () => void;
+};
+/**
+ * Pieces of code to press, for a phone whose keyboard hides the signs two layers deep. Pressing one does not open the
+ * keyboard, so a line can be put together without it. A press on the code itself opens it as always.
+ */
+export function Keys({ title, names = [], words = WORDS, signs = SIGNS, onBack }: KeysProps) {
+  const press = (act: (field: HTMLTextAreaElement) => void) => () => {
+    const field = document.getElementById(idOf(title)) as HTMLTextAreaElement | null;
+    if (!field || field.readOnly) return;
+    if (document.activeElement !== field) { field.inputMode = "none"; field.focus({ preventScroll: true }); }
+    act(field);
+  };
+  const put = (key: Key) => press((field) => {
+    const { value, selectionStart: a, selectionEnd: b } = field, { text, cursor } = fit(value, a, key);
+    type(field, a, b, text);
+    field.setSelectionRange(cursor, cursor);
+  });
+  const enter = press((field) => {
+    const { value, selectionStart: a, selectionEnd: b } = field, { at, text } = a === b ? breakAt(value, a) : { at: a, text: "\n" }; type(field, at, Math.max(at, b), text);
+    // Above the first line it is the empty one that someone wants to write on.
+    if (!at && !b && value) field.setSelectionRange(0, 0);
+  });
+  const erase = press((field) => { const { selectionStart: a, selectionEnd: b } = field; if (b) type(field, a === b ? a - 1 : a, b, ""); });
+  const wipe = press((field) => {
+    const { value, selectionStart: a } = field, start = value.lastIndexOf("\n", a - 1) + 1, next = value.indexOf("\n", a), end = next < 0 ? value.length : next;
+    // The line and one of the breaks beside it, so no hole is left.
+    if (value) type(field, next < 0 ? Math.max(0, start - 1) : start, next < 0 ? end : end + 1, "");
+  });
+  const own = words !== WORDS || signs !== SIGNS;
+  const jump = press((field) => { const to = nextGap(field.value, field.selectionEnd); field.setSelectionRange(to, to); });
+  // Holding on to the focus: without this the press would close a keyboard that is open.
+  const hold = { type: "button" as const, onPointerDown: (event: { preventDefault: () => void }) => event.preventDefault() };
+  return (
+    <div className={css.keys} role="group" aria-label="Potongan kode">
+      {onBack ? <button type="button" className={css.again} onClick={onBack}>Ubah kode</button> : <>
+      <div>{[...words.map(keyOf), ...names.map((one): Key => ({ put: one, label: one }))].map((key) => <button {...hold} key={key.label} onClick={put(key)}>{key.label}</button>)}</div>
+      <div>{signs.map(keyOf).map((key) => <button {...hold} key={key.label} aria-label={key.said} onClick={put(key)}>{key.label}</button>)}
+        {own && <button {...hold} aria-label="Ke tempat kosong berikutnya" onClick={jump}>→</button>}
+        <button {...hold} aria-label="Baris baru" onClick={enter}>↵</button>
+        <button {...hold} aria-label="Hapus satu huruf" onClick={erase}>⌫</button>
+        {own && <button {...hold} className={css.wipe} onClick={wipe}>Hapus baris ini</button>}</div></>}
+    </div>
+  );
+}
+
+/** Marks where each line of the file begins. A line that wraps keeps its one number, because the mark stands in the copy, which wraps the same way. */
+const numbered = (text: string) => text.split(/(?<=\n)/).map((line, i) => <Fragment key={i}>{line}{line.endsWith("\n") && <i className={css.row} />}</Fragment>);
+
 /** A plain textarea with the coloured text underneath, so typing, undo and screen readers stay native. */
 export function Editor({ title, value, readOnly, onChange }: { title: string; value: string; readOnly?: boolean; onChange: (text: string) => void }) {
   const field = useRef<HTMLTextAreaElement>(null);
@@ -89,7 +150,11 @@ export function Editor({ title, value, readOnly, onChange }: { title: string; va
     const line = cursorBox(node, node.previousElementSibling!), edge = pane.getBoundingClientRect().bottom;
     if (line && line.bottom > edge) pane.scrollTop += line.bottom - edge;
   }, [value]);
-  const pieces = (title.endsWith(".css") ? readCss : readHtml)(value);
+  // Only what is said about a program counts its lines.
+  const rows = title.endsWith(".js");
+  const pieces = (title.endsWith(".css") ? readCss : title.endsWith(".js") ? readJs : readHtml)(value);
+  // The first press on a piece of code lands on the empty line, or at the end.
+  useEffect(() => { const node = field.current!, gap = /\n *(?=\n)/.exec(node.value), at = gap ? gap.index + gap[0].length : node.value.length; if (title.endsWith(".js")) node.setSelectionRange(at, at); }, []);
 
   function key(event: KeyboardEvent<HTMLTextAreaElement>) {
     const node = event.currentTarget;
@@ -107,9 +172,10 @@ export function Editor({ title, value, readOnly, onChange }: { title: string; va
     if (event.key !== "Shift") leaving.current = false;
   }
   return (
-    <div className={`editor ${css.editor}`}>
-      <pre aria-hidden="true">{pieces.map(([kind, text], i): ReactNode => (kind ? <span key={i} data-kind={kind}>{text}</span> : text))}{"\n"}</pre>
+    <div className={`editor ${css.editor}`} data-rows={rows || undefined}>
+      <pre aria-hidden="true">{rows && <i className={css.row} />}{pieces.map(([kind, text], i): ReactNode => { const said = rows ? numbered(text) : text; return kind ? <span key={i} data-kind={kind}>{said}</span> : <Fragment key={i}>{said}</Fragment>; })}{"\n"}</pre>
       <textarea ref={field} id={idOf(title)} aria-label={title} aria-describedby={`${idOf(title)}-keluar`} value={value} readOnly={readOnly} onKeyDown={key}
+        onPointerDown={({ currentTarget: node }) => { if (node.inputMode === "none") { node.inputMode = ""; node.blur(); } }}
         spellCheck={false} autoCapitalize="off" autoCorrect="off" autoComplete="off" onChange={(event) => onChange(event.target.value)} />
       <p id={`${idOf(title)}-keluar`} className={told ? css.leave : "sr"}>Keluar dari kotak kode: tombol Esc, lalu Tab</p>
     </div>

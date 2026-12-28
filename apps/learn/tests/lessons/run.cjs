@@ -28,7 +28,12 @@ async function verifyLockOrder(browser, opts) {
     { label: "after-isi-jarak", passed: ["isi", "jarak"], expectOpen: ["isi", "struktur", "alamat", "jarak", "layar"] },
     { label: "after-isi-alamat", passed: ["isi", "alamat"], expectOpen: ["isi", "struktur", "alamat", "jarak", "online"] },
     { label: "after-struktur-layar", passed: ["isi", "jarak", "struktur", "layar"], expectOpen: ["isi", "struktur", "alamat", "jarak", "layar", "periksa-ai"] },
-    { label: "after-all-prereqs", passed: ["isi", "jarak", "struktur", "layar", "alamat"], expectOpen: web.map((l) => l.id) },
+    { label: "after-all-prereqs", passed: [...new Set(web.flatMap((l) => l.needs))], expectOpen: web.map((l) => l.id) },
+    // Programming and Git grow by the week, so theirs come from the registry: open with all it needs, shut while one is missing.
+    ...web.filter((l) => /^(PRO|GIT)-/.test(l.code)).flatMap(({ id, needs }) => [
+      { label: `${id} with ${needs}`, passed: needs, expectOpen: [id], only: [id] },
+      ...(needs.length > 1 ? needs.map((one) => ({ label: `${id} without ${one}`, passed: needs.filter((other) => other !== one), expectOpen: [], only: [id] })) : []),
+    ]),
   ];
 
   for (const stage of stages) {
@@ -38,7 +43,7 @@ async function verifyLockOrder(browser, opts) {
       prereqIds: stage.passed,
     });
     try {
-      for (const lesson of web) {
+      for (const lesson of web.filter((l) => !stage.only || stage.only.includes(l.id))) {
         await page.goto(`${opts.url}/#/${lesson.id}`);
         await page.locator("h1").first().waitFor({ state: "visible" });
         await page.evaluate(() => document.fonts.ready);

@@ -46,8 +46,8 @@ const SIZES = [[1395, 700], [360, 740]];
         const probe = document.createElement("i");
         const colour = (token) => { probe.style.color = `var(${token})`; document.body.append(probe); const value = getComputedStyle(probe).color; probe.remove(); return value; };
         return {
-          box: size.width > 40 && size.height > 20 && look.visibility === "visible" && look.backgroundColor,
-          loud: colour("--accent-deep"), quiet: colour("--panel"), tick: ((mark) => mark.content !== "none" && mark.backgroundColor === colour("--accent") && mark.clipPath !== "none")(getComputedStyle(box, "::before")),
+          box: size.width > 40 && size.height > 20 && look.visibility === "visible" && getComputedStyle(box.closest(".todo")).backgroundColor,
+          loud: colour(box.closest(".todo").dataset.guess ? "--tone-guess-back" : "--accent-deep"), quiet: colour("--panel"), tick: ((mark) => mark.content !== "none" && mark.backgroundColor === colour("--tone-right") && mark.clipPath !== "none")(getComputedStyle(box, "::before")),
           tone: say.dataset.tone ?? null, hints: say.querySelectorAll(".hint").length,
           buttons: [...document.querySelectorAll(".dock .moves button")].map((one) => `${one.textContent.trim()}${one.disabled ? " (mati)" : ""}`),
           moving: document.getAnimations().filter((one) => one.playState === "running" && one.effect?.target?.closest?.(".scene")).length,
@@ -63,8 +63,8 @@ const SIZES = [[1395, 700], [360, 740]];
     };
 
     await open("isi", 0);
-    await see("belum dijawab", { tone: null, hints: 0, buttons: ["Colek dikit", "Lanjut (mati)"] });
-    await press("Colek dikit");
+    await see("belum dijawab", { tone: null, hints: 0, buttons: ["Petunjuk", "Lanjut (mati)"] });
+    await press("Petunjuk");
     assert.equal(await written("hint"), 1, "One press is one hint in the journal");
     await see("petunjuk terbuka", { tone: null, hints: 1, buttons: ["Lanjut (mati)"] });
     const lines = page.locator(".toy .code button");
@@ -99,7 +99,7 @@ const SIZES = [[1395, 700], [360, 740]];
     // One frame for three complaints. The next one starts without the hint of the last one.
     await open("online", 3);
     const send = async (name) => { await press(name); await page.locator('[aria-label="Pilih perbaikan"] button').first().waitFor(); };
-    await press("Colek dikit");
+    await press("Petunjuk");
     await send("Kirim request");
     await press("Nyalakan servernya");
     await send("Kirim lagi");
@@ -107,9 +107,9 @@ const SIZES = [[1395, 700], [360, 740]];
     await press("Betulkan nama web di link");
     await press("Kirim lagi");
     await press("Keluhan berikutnya");
-    await see("keluhan kedua", { tone: null, hints: 0, buttons: ["Colek dikit", "Kirim request"] });
+    await see("keluhan kedua", { tone: null, hints: 0, buttons: ["Petunjuk", "Kirim request"] });
     assert.equal(await written("hint"), 1, "Moving on writes no hint");
-    await press("Colek dikit");
+    await press("Petunjuk");
     await see("keluhan kedua, dicolek", { tone: null, hints: 1, buttons: ["Kirim request"] });
     assert.equal(await written("hint"), 2, "A second hint is a second press");
 

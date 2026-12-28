@@ -56,7 +56,7 @@
 :where(.board) :global(.dot) { position:relative; padding-left:20px; }
 :where(.board) :global(.dot::before) { content:""; position:absolute; left:4px; top:.6em; width:7px; height:7px; background:var(--page-ink); border-radius:50%; }
 :where(.board) :global(.lost.words) { width:220px; height:110px; color:var(--page-ink); }
-:where(.board) :global(.options.paths code) { color:inherit; }
+:where(.board) :global(.options.paths code) { color:inherit; overflow-wrap:anywhere; }
 :where(.board) :global(.options.three) { grid-template-columns:repeat(3,minmax(0,1fr)); }
 :where(.board) :global(.options b) { font:italic 700 2rem/1 var(--display); color:var(--accent-deep); }
 :where(.board) :global(.options small) { display:block; font-size:.94rem; font-weight:400; }
@@ -116,7 +116,17 @@
 /* Done keeps its box, darker and ticked, so an instruction never looks like loose text. */
 .board :global(.todo[data-done] .instruction) { position:relative; background:var(--panel); color:var(--text); animation:none; padding-left:calc(var(--at) + 28px); }
 .board :global(.instruction)::before { content:""; position:absolute; left:var(--at); top:.95rem; width:17px; height:17px; border:3px solid var(--bright); }
-.board :global(.todo[data-done] .instruction)::before { content:""; position:absolute; width:17px; height:17px; background:var(--accent); clip-path:polygon(14% 44%,0 62%,42% 100%,100% 20%,84% 6%,40% 68%); left:var(--at); top:.95rem; border:0; }
+.board :global(.todo[data-done] .instruction)::before { content:""; position:absolute; width:17px; height:17px; background:var(--tone-right); clip-path:polygon(14% 44%,0 62%,42% 100%,100% 20%,84% 6%,40% 68%); left:var(--at); top:.95rem; border:0; }
+/* A question that will be judged is purple, as in the comics. The word hangs on the edge, so the sentence keeps its place. */
+.board :global(.todo[data-guess]), .board :global(.todo[data-guess] .instruction) { background:var(--tone-guess-back); }
+.board :global(.todo[data-guess]) { box-shadow:inset 0 0 0 3px var(--tone-guess); }
+.board :global(.todo[data-guess] .instruction) { background:none; }
+.board :global(.todo[data-guess] .instruction)::before { border-color:var(--tone-guess); }
+.board :global(.todo[data-guess])::after { content:"? DUGAAN"; position:absolute; top:-10px; right:10px; padding:0 8px; background:var(--tone-guess); color:var(--on-accent); font:700 .85rem/1.45 var(--mono); pointer-events:none; }
+@media (max-width:699px) {
+  .board :global(.todo[data-guess]) { padding-top:6px; }
+  .board :global(.todo[data-guess])::after { top:-12px; font-size:.75rem; }
+}
 
 .board :global(.toy) { display:grid; min-width:0; grid-template-columns:minmax(0,1fr); gap:var(--rule); align-content:start; background:var(--line); border-top:var(--rule) solid var(--line); }
 .board :global(.toy > *) { border:0; box-shadow:none; }
@@ -126,7 +136,7 @@
 .board :global(.page > header) { display:flex; align-items:center; gap:6px; font:600 .85rem var(--mono); padding:5px 14px; background:var(--muted); color:var(--ink-strong); }
 .board :global(.page > header i) { display:none; }
 .board :global(.page > header span) { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin:0; }
-.board[data-solved] :global(.page > header) { background:var(--accent); }
+.board[data-solved] :global(.page > header) { background:var(--tone-right); }
 .board :global(.paper) { flex:1 1 auto; min-height:0; max-height:none; padding:12px 14px; overflow:auto; }
 .board :global(.paper .lit) { background:var(--made); box-shadow:none; outline:3px dashed var(--accent-deep); outline-offset:2px; }
 .board :global(.paper :is(input,textarea)) { display:block; padding:4px 6px; border:var(--stroke-thin) dashed var(--page-line); border-radius:0; background:none; resize:none; width:100%; min-height:44px; margin:0; field-sizing:content; }
@@ -246,8 +256,8 @@
 .board :global(.say) { display:grid; gap:6px; position:relative; max-width:none; padding:12px 14px; border:0; background:var(--ink-strong); }
 /* Kept while it is empty: a status that appears together with its words is often not read out. */
 .board :global(.say:empty) { min-height:0; padding:0; }
-.board :global(.say[data-tone=wrong]) { background:var(--reply-wrong); }
-.board :global(.say[data-tone=right]) { background:var(--reply-right); }
+.board :global(.say[data-tone=wrong]) { background:var(--tone-wrong-back); }
+.board :global(.say[data-tone=right]) { background:var(--tone-right-back); }
 .board :global(.say[data-tone]:not(:empty))::before {
   justify-self:start;
   margin:-19px 0 2px -4px;
@@ -260,10 +270,10 @@
 }
 @keyframes land { from { scale:1.8; opacity:0; } }
 @media (prefers-reduced-motion:reduce) { .board :global(.say[data-tone]:not(:empty))::before { animation:none; } }
-.board :global(.say[data-tone=wrong]:not(:empty))::before { content:"BELUM"; background:var(--signal); color:var(--on-accent); }
-.board :global(.say[data-tone=right]:not(:empty))::before { content:"MANTAP"; background:var(--accent); color:var(--on-accent); }
+.board :global(.say[data-tone=wrong]:not(:empty))::before { content:"BELUM"; background:var(--tone-wrong); color:var(--on-accent); }
+.board :global(.say[data-tone=right]:not(:empty))::before { content:"MANTAP"; background:var(--tone-right); color:var(--on-accent); }
 .board :global(.hint) { position:relative; padding:8px 10px 8px 32px; border:0; background:var(--panel); font-weight:400; }
-.board :global(.hint)::before { content:""; position:absolute; left:12px; top:1rem; width:10px; height:10px; background:var(--signal); }
+.board :global(.hint)::before { content:""; position:absolute; left:12px; top:1rem; width:10px; height:10px; background:var(--tone-hint); }
 .board :global(.goals) { display:flex; flex-wrap:wrap; gap:4px 16px; }
 
 /* The way on is a slab at the end of the board. It fills with colour once it is open. */
@@ -272,6 +282,9 @@
 .board :global(.moves > *) { flex:1 1 0; min-width:min-content; min-height:56px; padding:8px 12px; border:0; clip-path:none; font-size:1.15rem; white-space:normal; overflow-wrap:normal; }
 .board :global(.moves .quiet) { background:var(--ink-strong); }
 .board :global(.moves .quiet:hover) { background:var(--panel); }
+/* Help is no answer, and has the lamp it has in the comics. */
+.board :global(.moves) .aid { display:flex; align-items:center; justify-content:center; gap:.5em; color:var(--accent); }
+.board :global(.moves) .aid svg { width:1.1em; height:1.1em; flex:none; }
 .board :global(.moves .go) { flex-grow:1.5; }
 .board :global(.moves .go:disabled) { background:var(--panel); color:var(--muted); }
 /* A finger leaves its hover behind, and the next question would start with a white button. */
@@ -346,6 +359,9 @@
   .board :global(.toy > .shop:has(.fit)) { flex:9 1 0; }
   .board :global(.toy:has(> .lesson-text)) { overflow:auto; }
   .board :global(.toy > :is(.lesson-text, .try)) { flex-shrink:0; }
+  /* A program: what it remembers keeps its size, and the name of the file makes room for the pieces to press. */
+  .board :global(.toy > .case:has(+ .files)) { flex:none; min-height:0; padding-block:8px; }
+  .board :global(.files[data-keys] > .tabs) { display:none; }
   /* The last line can be scrolled clear of the stamp. */
   .board :global(.lines) { padding-bottom:10px; }
 }
@@ -371,6 +387,18 @@
   .board :global(.moves > *) { min-height:48px; }
   :global(:root:not([data-size=big])) .board[data-typing]:not(:has(:global(:is(.phone, .stretch)))) :global(.say:not([data-tone])) { position:absolute; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); }
   :global(:root:not([data-size=big])) .board[data-typing]:not(:has(:global(:is(.phone, .stretch)))) :global(.say:not([data-tone]) + .moves) { border-top:0; }
+}
+/*
+ * A program on a phone: memory, code and reply keep the size they need, and the page scrolls when that is more than fits.
+ * The button to run it stays at the bottom, and a run brings what it did into view, see useSight.
+ */
+@media (max-width:699px) {
+  :global(.play):has(.board :global([data-machine])) { height:auto; min-height:100svh; grid-template-rows:auto 1fr; }
+  .board:has(:global([data-machine])) { height:auto; min-height:100%; }
+  .board:has(:global([data-machine])) :global(.toy > *) { flex:none; overflow:visible; min-height:0; }
+  .board:has(:global([data-machine])) :global(.toy > :last-child) { flex-grow:1; }
+  .board:has(:global([data-machine])) :global(.dock) { display:contents; }
+  .board:has(:global([data-machine])) :global(.moves) { position:sticky; bottom:0; z-index:4; border-top:var(--rule) solid var(--line); }
 }
 /* Large words on a small phone leave nothing to share, so that one scrolls as a whole too. */
 @media (max-width:699px) and (max-height:679px) {
@@ -411,6 +439,8 @@
     background:var(--line);
     box-shadow:var(--shadow-hard-xl) var(--panel);
   }
+  /* A terminal has the most to read. */
+  .board:has(:global([data-terminal])) { grid-template-columns:minmax(0,5fr) minmax(0,7fr); margin-block:12px; max-height:calc(100% - 24px); }
   .board > :is(:global(.ask), :global(.toy), :global(.dock)) { display:contents; }
   .board :global(.ask) > h1 { grid-area:1/1; display:grid; align-content:center; padding:14px 22px; font-size:clamp(1.7rem, 3.1vw, 2.9rem); }
   .board :global(.todo) { grid-area:1/2; display:grid; align-content:center; }
@@ -475,7 +505,7 @@
   .board :global(.ask-me input) { font-size:1.7rem; }
   .board :global(.ask-me div .go) { padding-inline:24px; font-size:1.3rem; }
   .board:has(:global(.ask-me)) :global(.say) { grid-area:4/1; }
-  .board:has(:global(.ask-me)) :global(.say + .moves) { grid-area:5/1; }
+  .board:has(:global(.ask-me)) :global(.say:not(:empty) + .moves:not(:empty)) { grid-area:5/1; }
 }
 /* A narrow board has no room beside the title, but the task next to it is tall, so the switch goes under the title. */
 @media (min-width:700px) and (max-width:1099px) and (min-height:641px) {
@@ -483,6 +513,15 @@
   .board :global(.levels button) { flex:1; }
   .board :global(.levels button:first-child) { border-left:0; }
   .board :global(.ask:has(> .levels)) > h1 { padding:14px 22px calc(58px + var(--rule)); }
+}
+/* On a short laptop the reply to a program is small, so at least three lines of the code it speaks of stay in sight. */
+@media (min-width:700px) and (max-height:799px) {
+  .board:where(:has(:global(.toy > .files[data-keys]))) :global(.say[data-tone]:not(:empty)) { gap:5px; padding:7px 16px; font-size:1rem; line-height:1.4; }
+  .board:where(:has(:global(.toy > .files[data-keys]))) :global(.say[data-tone]:not(:empty))::before { margin:-18px 0 0 -4px; padding:1px 12px 3px; font-size:1.5rem; }
+}
+/* With hints open as well the reply scrolls. The cause comes before the hints, so it is still read first. */
+@media (min-width:700px) and (min-height:641px) and (max-height:799px) {
+  .board:has(:global(.toy > .files[data-keys])):has(:global(.say[data-tone=wrong] > .hint)) { grid-template-rows:auto minmax(12.5rem,1fr) minmax(0,auto) auto; }
 }
 @media (min-width:700px) and (max-height:640px) {
   .board :global(.levels button) { padding-inline:12px; font-size:1rem; }
@@ -514,5 +553,10 @@
   .board :global(.options button) { min-height:48px; padding:4px 16px; font-size:1rem; }
   .board :global(.desk > :is(p, ul, label)) { padding:8px 16px; }
   .board :global(.say[data-tone]:not(:empty))::before { margin:-18px 0 0 -4px; padding:1px 12px 3px; font-size:1.5rem; }
+}
+/* A phone on its side in large letters: the task and the goals step down, so the answer keeps more than one line. */
+@media (min-width:700px) and (max-height:500px) {
+  :global([data-size=big]) .board :global(.instruction) { font-size:.98rem; line-height:1.3; }
+  :global([data-size=big]) .board :global(.say:not([data-tone]) .goals) { gap:1px 14px; font-size:.92rem; line-height:1.3; }
 }
 :global([data-texture=off]) .board :global(.say:empty) { background:var(--ink-strong); }

@@ -1,0 +1,4 @@
+/* Two beside each other, so every piece is in sight under the program. On the narrowest phone a sentence needs the whole width. */
+.pieces { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.pieces button:last-child:nth-child(odd) { grid-column:1/-1; }
+@media (max-width:359px) { .pieces { grid-template-columns:minmax(0,1fr); } }

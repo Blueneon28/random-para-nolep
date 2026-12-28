@@ -1,0 +1,5 @@
+.arrows { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+.arrows path:first-child { fill:none; stroke:var(--text); stroke-width:3; }
+.arrows path:last-child { fill:var(--text); }
+.arrows [data-touched] path:first-child { stroke:var(--accent); }
+.arrows [data-touched] path:last-child { fill:var(--accent); }

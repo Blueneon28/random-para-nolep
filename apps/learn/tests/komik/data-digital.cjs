@@ -21,13 +21,13 @@ require("../main-dasar.cjs")(process.env.DASAR_PORT, "data-digital", ["nurut"], 
     await tap("Kirim 00");
     assert.match(await status(), /00 terkirim. Moci diam/);
     await tap("Coba pola lain");
-    await tap("Kanan · mati");
+    await tap("Nyalakan lampu kanan");
     assert.match(await status(), /masih mengikuti kiriman 00/);
     await tap("Kirim 01");
     assert.match(await status(), /ke kanan/);
     await tap("Coba pola lain");
-    await tap("Kiri · mati");
-    await tap("Kanan · nyala");
+    await tap("Nyalakan lampu kiri");
+    await tap("Matikan lampu kanan");
     await tap("Kirim 10");
     assert.match(await status(), /ke kiri/);
     await says("seen");
@@ -70,9 +70,9 @@ require("../main-dasar.cjs")(process.env.DASAR_PORT, "data-digital", ["nurut"], 
     assert.match(await status(), /01 sudah berarti main/);
     await says("seen");
     await tap("Cari pola lain");
-    await tap("Kiri · mati");
+    await tap("Nyalakan lampu kiri");
     await tap("Pakai 11");
-    await tap("Kanan · nyala");
+    await tap("Matikan lampu kanan");
     await tap("Pakai 10");
     await tap("Pakai 10");
     await tap("Sudah habis");
@@ -81,7 +81,7 @@ require("../main-dasar.cjs")(process.env.DASAR_PORT, "data-digital", ["nurut"], 
     await tap("Pasang lampu ketiga");
     await tap("Pakai 000");
     await tap("Atur lagi");
-    await tap("Ketiga · mati");
+    await tap("Nyalakan lampu ketiga");
     await tap("Pakai 001");
     await tap("8 pola");
     await says("right");
@@ -102,7 +102,7 @@ require("../main-dasar.cjs")(process.env.DASAR_PORT, "data-digital", ["nurut"], 
     await tap("Kirim 10");
     await says("seen");
     await tap("Atur lampu");
-    await tap("Kanan · mati");
+    await tap("Nyalakan lampu kanan");
     assert.ok(!(await events()).some(event => event.kind === "solved" && event.scene === "coba"));
     await tap("Kirim 11");
     assert.match(await status(), /sesuai tujuan/);

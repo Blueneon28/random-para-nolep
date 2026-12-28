@@ -43,7 +43,7 @@ export type Damage = {
 };
 export const damages: Damage[] = [
   { id: "penutup-hilang", spot: "title", change: { closed: false }, symptom: "Satu halaman kok teriak semua?", truth: "Penutup </h1> hilang, jadi semua di bawahnya ikut jadi judul" },
-  { id: "judul-biasa", spot: "title", change: { title: "p" }, symptom: "Ini toko apa? Namanya nggak kelihatan.", truth: "Judulnya ditandai <p>, jadi sama kayak kalimat biasa" },
+  { id: "judul-biasa", spot: "title", change: { title: "p" }, symptom: "Nama tokonya kok sekecil tulisan biasa?", truth: "Judulnya ditandai <p>, jadi sama kayak kalimat biasa" },
   { id: "pembuka-teriak", spot: "intro", change: { intro: "h1" }, symptom: "Judulnya kok dua?", truth: "Kalimat pembuka ditandai <h1>, padahal bukan judul" },
   { id: "catatan-teriak", spot: "note", change: { note: "h1" }, symptom: "Catatan kecilnya malah paling heboh.", truth: "Catatan bawah ditandai <h1>, padahal bukan judul" },
   { id: "kartu-kejepit", spot: "cardPadding", change: { cardPadding: 0 }, symptom: "Tulisan di menunya kejepit.", truth: "padding kartunya 0, jadi isi nempel ke tepi" },

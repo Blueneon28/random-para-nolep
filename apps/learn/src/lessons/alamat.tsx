@@ -31,7 +31,7 @@ export function WhichAddress(props: SceneProps) {
     journal.add({ lesson: LESSON, scene: "alamat-mana", kind: "guess", ok: i === 2, ...(i === 2 ? {} : { thought: `Alamat fotonya ${TRIES[i]!.path}`, truth: TRIES[i]!.why }) });
   };
   return (
-    <Scene {...props} miss={at !== null && !solved} id="alamat-mana" title="Fotonya hilang" ask="File foto Moci ada, tapi nggak muncul di halamannya." todo="Cek letak fotonya di folder, lalu pilih alamat yang benar." solved={solved}
+    <Scene {...props} guess miss={at !== null && !solved} id="alamat-mana" title="Fotonya hilang" ask="File foto Moci ada, tapi nggak muncul di halamannya." todo="Cek letak fotonya di folder, lalu pilih alamat yang benar." solved={solved}
       say={at !== null && <>
         <ol className={css.walk} aria-label="Yang dilakukan browser">{TRIES[at]!.walk.map((step) => <li key={step}>{step}</li>)}</ol>
         {solved ? <p><b>Moci pulang.</b> Garis miring artinya "masuk ke folder ini". Alamat kayak gini namanya <b>path</b>.</p> : <p>{TRIES[at]!.why}.</p>}
@@ -95,7 +95,7 @@ export function BeTheBrowser(props: SceneProps) {
     else miss(`${order.path} nggak ada`, `File ${order.path.split("/").at(-1)} ada kok di folder ini`);
   };
   return (
-    <Scene {...props} id="jadi-browser" title="Sekarang kamu browsernya" solved={solved} card={slipped ? 1 : undefined}
+    <Scene {...props} guess id="jadi-browser" title="Sekarang kamu browsernya" solved={solved} card={slipped ? 1 : undefined}
       ask="Halaman butuh empat file, dan kamu yang mengambilkan." step={turn}
       todo={order ? <>Ambil file <Path parts={order.path.split("/")} walked={here} /></> : "Keempat [request] sudah beres."}
       say={<>{note}{solved && <p><b>src</b> buat foto, <b>href</b> buat link. Cara baca alamatnya sama persis.</p>}</>}
@@ -146,7 +146,7 @@ export function SayThePhoto(props: SceneProps) {
     journal.add({ lesson: LESSON, scene: "ceritain-foto", kind: "guess", ok: i === 2, ...(i === 2 ? {} : { thought: `alt cukup diisi "${ALTS[i]!.text}"`, truth: ALTS[i]!.heard }) });
   };
   return (
-    <Scene {...props} id="ceritain-foto" title="Kuotanya habis" solved={solved} card={at !== null && !solved ? 3 : undefined}
+    <Scene {...props} guess id="ceritain-foto" title="Kuotanya habis" solved={solved} card={at !== null && !solved ? 3 : undefined}
       ask={<>Fotonya gagal terbuka di HP temanmu. Yang tampil cuma isi <code>alt</code>.</>} todo="Pilih tulisan yang bikin dia kebayang fotonya."
       say={at !== null && (solved ? <p><b>Kebayang, kan?</b> Orang yang nggak bisa melihat juga dengar tulisan ini dari HP-nya. Itu gunanya <b>alt</b>.</p> : <p>{ALTS[at]!.heard}.</p>)}>
       <Page address="moci.contoh">

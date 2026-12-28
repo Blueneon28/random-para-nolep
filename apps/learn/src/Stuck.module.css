@@ -17,6 +17,8 @@
 @media (max-width:24.4em) {
   :global(.play .bar) [data-how]:has(+ :global(.help) + .open) { display:none; }
 }
+/* Large letters on a small phone: the same step down as the words beside it, in bar.css. */
+@media (max-width:22.44em) { :global([data-size=big] .play .bar) .open { font-size:.9em; } }
 /* The narrowest phones. The arrow of the steps goes first, and beside the theory the words as well. */
 @media (max-width:19em) {
   :global(.play .bar):has(.open) { gap:4px; padding-inline:6px; }

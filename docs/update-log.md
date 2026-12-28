@@ -8,21 +8,24 @@ Hanya memuat rilis terakhir. Tiap rilis isinya ditimpa, dan riwayatnya ada di [C
 - Paling panjang 2.000 karakter, batas satu pesan Discord.
 
 ```md
-**UPDATE LOG · 27 Desember 2026, 19.05 WIB**
-Library dibuka, dan soal materi KOM ditulis ulang.
+**UPDATE LOG · 29 Desember 2026, 00.04 WIB**
+Dasar Pemrograman dan Git lengkap: 30 materi baru.
+
+**Materi baru**
+- `PRO-01` sampai `PRO-23`: variabel, tipe data, syarat, loop, fungsi, scope, array, objek, referensi, stack, heap, binary search, selection sort, kompleksitas, membaca error, menguji
+- `GIT-01` sampai `GIT-07`: commit, riwayat, branch, merge, konflik, GitHub, pull request
+- Kodenya jalan sungguhan baris demi baris, dan memorinya kelihatan. Di HP bisa ditulis lewat tombol potongan kode
 
 **Fitur baru**
-- Library di menu: 1 buku cara kerja internet (sumbernya RFC), 2 komik pendek, 3 cuplikan. Ada bookmark, huruf besar, dan lanjut dari halaman terakhir
-- Ensiklopedia di Library: cari istilah, istilah terkait, materi asal dan sumbernya
-- Kamus istilah di Catatanku, isinya istilah dari materi yang sudah dikuasai
-- Tombol "Bagian ini bikin bingung" di tiap langkah. Tanpa akun, anonim
+- Tombol "Cari materi" di skill tree
+- Alamat tiap materi menyebut isinya, misalnya `/materi/algoritma-pencarian`. Alamat lama tetap jalan
 
 **Improvement**
-- Soal, hint, dan balasan salah di materi `KOM` ditulis ulang supaya jelas apa yang ditanyakan
-- `KOM-05`: tabel aturan UTF-8 (nomor karakter → jumlah byte) tampil sebelum soalnya
-- Komik ikut membesar dari layar 1420 px sampai 4K
-- Lencana profil: syaratnya ditulis dengan kalimat biasa
+- Skill tree dibagi jadi Web, Pemrograman, dan Git, dan lebih ringan waktu dilihat dari jauh
+- Warna tebakan, benar, dan salah sekarang sama di semua materi, dan petunjuk dipisah dari pilihan jawaban
+- Soal yang ambigu di materi web ditulis ulang
+- Frontend, Backend, dan Fullstack ditandai Segera hadir
 
-Masih 58 materi: https://learn.randomparanolep.org
+Sekarang 88 materi: https://learn.randomparanolep.org
 Ada langkah yang bikin bingung? Pencet tombolnya, atau lapor di sini.
 ```

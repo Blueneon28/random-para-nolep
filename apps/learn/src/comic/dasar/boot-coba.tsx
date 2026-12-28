@@ -92,17 +92,19 @@ const again = (): Experiment => ({
   }) }],
 });
 const fates = ["Masih ada", "Hilang", "Ada, belum berjalan"];
-function keep(at: 0 | 1 | 2, ask: string, task: string, says: string, rows: [string, string][], after: [string, string][], found: string, no: Round["choices"]): Round {
+/** An app that is still there and not running is both “masih ada” and “belum berjalan”, so its round asks about running. */
+const runs = ["Langsung berjalan lagi", "Terhapus dari HP", "Harus dibuka lagi"];
+function keep(at: 0 | 1 | 2, ask: string, task: string, says: string, rows: [string, string][], after: [string, string][], found: string, no: Round["choices"], labels = fates): Round {
   const rest = [...no];
-  return { ask, task, says, found, before: sheet(rows, [], ["Sebelum HP dimatikan"]), after: sheet(after, [after.length-1], ["Sesudah HP dinyalakan"]), choices: fates.map((label, i) => i === at ? right(label) : rest.shift()!) };
+  return { ask, task, says, found, before: sheet(rows, [], ["Sebelum HP dimatikan"]), after: sheet(after, [after.length-1], ["Sesudah HP dinyalakan"]), choices: labels.map((label, i) => i === at ? right(label) : rest.shift()!) };
 }
 const keeps = [
   keep(1, "Dini menggambar di Lukis dan belum menyimpannya. HP mati, lalu dinyalakan lagi.", "Bagaimana gambarnya?", "Belum kusimpan!", [["Gambar di RAM", "ada"], ["Gambar di Simpan", "tidak ada"]], [["Gambar di Simpan", "tidak ada"], ["Gambar di RAM", "tidak ada"]], "Gambarnya cuma ada di RAM, jadi hilang saat HP mati.",
     [wrong(fates[0]!, "Gambarnya belum disimpan, dan RAM kosong saat HP mati.", lasting), wrong(fates[2]!, "Gambar bukan aplikasi. Isinya sudah tidak ada di mana pun.", lasting)]),
   keep(0, "Foto Moci sudah disimpan. HP mati, lalu dinyalakan lagi.", "Bagaimana foto Moci?", "Fotonya aman?", [["Foto di Simpan", "ada"]], [["Foto di Simpan", "ada"]], "Foto Moci ada di penyimpanan, jadi tetap ada.",
     [wrong(fates[1]!, "Penyimpanan tidak kosong saat HP mati.", lost), wrong(fates[2]!, "Foto tidak berjalan. Ia disimpan, lalu dibuka saat perlu.", resume)]),
-  keep(2, "Raka memutar Lagu. HP-nya mati, lalu dinyalakan lagi.", "Bagaimana aplikasi Lagu?", "Lagunya lanjut?", [["Proses Lagu", "berjalan"], ["File Lagu", "ada"]], [["File Lagu", "ada"], ["Proses Lagu", "belum ada"]], "File Lagu masih ada, tapi prosesnya belum dimulai lagi.",
-    [wrong(fates[0]!, "File-nya ada, tapi prosesnya hilang bersama isi RAM.", resume), wrong(fates[1]!, "File Lagu masih ada di penyimpanan.", lost)]),
+  keep(2, "Raka memutar Lagu. HP-nya mati, lalu dinyalakan lagi.", "Apa yang terjadi pada aplikasi Lagu?", "Lagunya lanjut?", [["Proses Lagu", "berjalan"], ["File Lagu", "ada"]], [["File Lagu", "ada"], ["Proses Lagu", "belum ada"]], "File Lagu masih ada, tapi prosesnya belum dimulai lagi.",
+    [wrong(runs[0]!, "File-nya ada, tapi prosesnya hilang bersama isi RAM.", resume), wrong(runs[1]!, "File Lagu masih ada di penyimpanan.", lost)], runs),
 ];
 const keepRight = (now: Round): Experiment => ({ ask: now.found, more: "Boot mengisi RAM lagi dari awal. Yang sudah disimpan tetap bisa dibuka.", display: now.after, says: "Simpan itu penting.", complete: true });
 

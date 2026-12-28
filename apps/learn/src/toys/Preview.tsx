@@ -1,7 +1,10 @@
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 
-/** Runs a typed page apart from the app: no scripts, nothing from outside. */
-const SHELL = `<!doctype html><html lang="id"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src ${location.origin}; form-action 'none'">
+/**
+ * Runs a typed page apart from the app: no scripts, nothing from outside. Its files stand at the root, whatever the
+ * address of the screen it is shown on.
+ */
+const SHELL = `<!doctype html><html lang="id"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src ${location.origin}; form-action 'none'"><base href="${location.origin}/">
 <style>*{box-sizing:border-box}html{overflow-x:auto}body{margin:16px;font:17px/1.5 system-ui,sans-serif}h1{margin:0 0 6px;font-size:30px;line-height:1.15}h2{margin:14px 0 4px;font-size:21px;line-height:1.2}p,ul{margin:0 0 12px}img{display:block;margin:0 0 12px}button{font:inherit;border:0;border-radius:0}.menu,.barisan{margin:0 0 14px}a{pointer-events:none}</style><style></style></head><body></body></html>`;
 
 /** Waits for the photos on the page to arrive, or to fail. */

@@ -49,7 +49,7 @@ const EXAMS = ["ujian-isi-halaman", "ujian-tampilan"];
         const toy = document.querySelector(".toy"), dock = document.querySelector(".dock"), way = [...dock.querySelectorAll("button")].at(-1);
         // On the board the dock has no box of its own, so its first visible part stands for it.
         const reply = [dock, ...dock.children].find((one) => one.getBoundingClientRect().height);
-        return { crowded, title: document.querySelector(".ask>h1").textContent, choices: !!toy.lastElementChild.querySelector("button, input, textarea, select"), theory: !!toy.querySelector(":scope>.lesson-text"), task: box(document.querySelector(".instruction")), answer: box(toy.lastElementChild), dock: reply ? box(reply) : { height: 0 }, board: getComputedStyle(dock).display === "contents", way: way && box(way), covered: [...document.querySelectorAll(".ask>.levels button")].some((one) => { const at = one.getBoundingClientRect(); return !one.contains(document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2)); }), wide: document.documentElement.scrollWidth };
+        return { crowded, title: document.querySelector(".ask>h1").textContent, choices: !!toy.lastElementChild.querySelector("button, input, textarea, select"), theory: !!toy.querySelector(":scope>.lesson-text"), task: box(document.querySelector(".instruction")), answer: box(toy.lastElementChild), dock: reply ? box(reply) : { height: 0 }, board: getComputedStyle(dock).display === "contents", way: way && box(way), hidden: [toy.lastElementChild, ...toy.lastElementChild.querySelectorAll("*")].some((one) => one.scrollHeight > one.clientHeight + 1 && /auto|scroll|hidden|clip/.test(getComputedStyle(one).overflowY)), covered: [...document.querySelectorAll(".ask>.levels button")].some((one) => { const at = one.getBoundingClientRect(); return !one.contains(document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2)); }), wide: document.documentElement.scrollWidth };
       });
       const { title, theory, task, answer, dock, way } = seen, say = (what) => wrong.push(`${route} ${at + 1} "${title}" ${width}x${height} ${size}: ${what}`);
       scenes++;
@@ -61,7 +61,8 @@ const EXAMS = ["ujian-isi-halaman", "ujian-tampilan"];
         if (Math.abs(task.left - answer.left) > 2 || task.bottom > answer.top + 1) say("the task is not over the answer");
         if (seen.board && !dock.height) say("nothing under the answer was measured");
         if (dock.height && (Math.abs(dock.left - answer.left) > 2 || answer.bottom > dock.top + 1)) say("the reply is not under the answer");
-        if (seen.choices && answer.height < 60) say(`the answer is ${Math.round(answer.height)}px high`);
+        // One row of short choices is low as well, but then all of it is in sight.
+        if (seen.choices && answer.height < 60 && seen.hidden) say(`the answer is ${Math.round(answer.height)}px high`);
         // The scene may scroll a little with big text; at the normal size everything is in view.
         if (way?.height && size === "normal" && way.bottom > height + 1) say("the way on is below the screen");
       }

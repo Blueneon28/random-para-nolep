@@ -78,7 +78,7 @@ const CASES = [
     name: "catches a locked lesson that opens",
     expectPass: false,
     script: ["run.cjs", "--only", "kunci"],
-    transform: (reqUrl, _ct, body) => (reqUrl.includes("/src/lib/progress.ts") ? body.replace("=> known.has(lesson.id)", "=> true || known.has(lesson.id)") : null),
+    transform: (reqUrl, _ct, body) => (reqUrl.includes("/src/lib/progress.ts") ? body.replace("=> TRIED.includes(lesson.id)", "=> true || TRIED.includes(lesson.id)") : null),
   },
   {
     name: "catches a right answer refused with motion off in layar",
@@ -99,7 +99,7 @@ const CASES = [
     expectPass: false,
     expectText: /benar: the instruction lost its box/,
     script: ["keadaan.cjs"],
-    transform: (reqUrl, _ct, body) => (reqUrl.includes("/src/learning/Board.module.css") ? body.replace("position:relative; background:var(--panel); color:var(--text); animation:none;", "position:relative; background:none; color:var(--text); animation:none;") : null),
+    transform: (reqUrl, _ct, body) => (reqUrl.includes("/src/learning/Board.module.css") ? body.replace("position:relative; background:var(--panel); color:var(--text); animation:none;", "position:relative; background:none; color:var(--text); animation:none;").replace(/(data-done\][^{}]*\{ background:)var\(--panel\); \}/, "$1none; }") : null),
   },
   {
     name: "catches a finished task without its tick on the board",
@@ -184,6 +184,13 @@ const CASES = [
     expectText: /layar 4 salah 375x553 .*the reply covers the choices/,
     script: ["papan.cjs", "--board", "layar"],
     transform: (reqUrl, _ct, body) => (reqUrl.includes("/src/learning/useChosenLine.ts") ? body.replace("if (covered > 0)", "if (false)") : null),
+  },
+  {
+    name: "catches a hint that opens under the buttons",
+    expectPass: false,
+    expectText: /ulang-dalam 4, hint 1 360x740 .*the hint that was opened last is out of sight/,
+    script: ["papan.cjs", "--board", "ulang-dalam"],
+    transform: (reqUrl, _ct, body) => (reqUrl.includes("/src/lessons/Scene.tsx") ? body.replace("useHintInSight(solved ? 0 : clues.open.length)", "void useHintInSight") : null),
   },
   {
     name: "catches faint words on the board",

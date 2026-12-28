@@ -32,7 +32,7 @@ export function FindTitle(props: SceneProps) {
     <button type="button" className={picked === part ? "line hot" : "line"} aria-pressed={picked === part} onClick={() => pick(part)}>{code}</button>
   );
   return (
-    <Scene {...props} miss={!!picked && !solved} id="cari-judul" title="Ini halaman Raka" ask="Yang putih halamannya, yang hitam kodenya." todo="Ketuk baris kode yang bikin tulisan paling besar." solved={solved}
+    <Scene {...props} guess miss={!!picked && !solved} id="cari-judul" title="Ini halaman Raka" ask="Yang putih halamannya, yang hitam kodenya." todo="Ketuk baris kode yang bikin tulisan paling besar." solved={solved}
       say={picked && (solved ? <p><b>Kena.</b> Baris itu yang bikin tulisan besar.</p> : <p>Baris itu bikin <b>{MAKES[picked]}</b>. Lihat yang nyala di halamannya, lalu coba baris lain.</p>)}
       hints={["Cari nama \"Raka\" di kodenya."]}>
       <Page address="raka.contoh">
@@ -96,7 +96,7 @@ export function CloseIt(props: SceneProps) {
     journal.add({ lesson: LESSON, scene: "penutup-hilang", kind: "guess", ok: i === 0, ...(i === 0 ? {} : { thought: `Judul ditutup setelah baris ${i + 1}`, truth: "Semua yang ada sebelum penutup ikut jadi judul" }) });
   };
   return (
-    <Scene {...props} card={slot !== null && !solved ? 1 : undefined} id="penutup-hilang" title="Semuanya jadi teriak" ask="Bu Sri lupa menutup judulnya." todo={<>Taruh <code>&lt;/h1&gt;</code> di tempat judulnya harus selesai.</>} solved={solved}
+    <Scene {...props} guess card={slot !== null && !solved ? 1 : undefined} id="penutup-hilang" title="Semuanya jadi teriak" ask="Bu Sri lupa menutup judulnya." todo={<>Taruh <code>&lt;/h1&gt;</code> di tempat judulnya harus selesai.</>} solved={solved}
       say={slot !== null && (solved
         ? <p><b>Nah.</b> <code>&lt;h1&gt;</code> artinya "mulai judul", <code>&lt;/h1&gt;</code> artinya "judulnya sampai sini". Itu tag, dan bahasanya <Istilah word="HTML" />.</p>
         : <p>Yang ada <b>sebelum</b> penutup masih ikut teriak. Coba taruh lebih awal.</p>)}
@@ -131,7 +131,7 @@ export function MissingCat(props: SceneProps) {
     if (!right) journal.add({ lesson: LESSON, scene: "kucing-hilang", kind: "guess", ok: false, thought: `"${NOTICE[i]}" ditandai ${tag}`, truth: i === 1 ? "Itu judul utamanya" : "Itu kalimat biasa" });
   };
   return (
-    <Scene {...props} id="kucing-hilang" title="Sekarang sendiri" ask="Semua tulisannya sama, jadi nggak ada yang melirik. Kali ini tanpa colekan." todo={<>Pilih <code>h1</code> atau <code>p</code> untuk tiap baris.</>} solved={solved} card={full && !solved ? 2 : undefined}
+    <Scene {...props} guess id="kucing-hilang" title="Sekarang sendiri" ask="Semua tulisannya sama, jadi nggak ada yang melirik. Kali ini tanpa petunjuk." todo={<>Pilih <code>h1</code> atau <code>p</code> untuk tiap baris.</>} solved={solved} card={full && !solved ? 2 : undefined}
       say={full && (solved ? <p><b>Moci bisa ketemu.</b> Orang langsung tahu ini soal apa, walau judulnya bukan di baris pertama.</p> : <p>Coba lihat halamannya dari jauh. Yang paling kelihatan harusnya apa?</p>)}>
       <Page address="papan-rt.contoh">
         {NOTICE.map((text, i) => (tags[i] ? <Made by={tags[i]} on={hot === i} key={text}>{tags[i] === "h1" ? <h2 className="big">{text}</h2> : <p>{text}</p>}</Made> : <span className="plain" key={text}>{text} </span>))}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ActionButton, Board, NavLink, Screen } from "./Form";
-import { type Lesson, lessons } from "./lessons";
+import { isComputer, type Lesson, lessons } from "./lessons";
 import { Fetched } from "./Fetched";
 import css from "./lessons/Brief.module.css";
 import { Explore } from "./lessons/Experiment";
@@ -13,6 +13,7 @@ import { useJournal } from "./lib/useJournal";
 import { countOf, Sign, whenOf } from "./Sign";
 import posters from "./Posters.module.css";
 import { SettingsButton } from "./Top";
+import { go, to } from "./lib/route";
 
 /**
  * A review as one short case. Whether it is its turn is asked once, on the way in: finishing it is what ends the turn,
@@ -21,12 +22,12 @@ import { SettingsButton } from "./Top";
 export function ReviewRound({ id }: { id: string }) {
   const [round] = useState(() => {
     const all = journal.all(), lesson = lessons.find((one) => one.id === id);
-    if (!lesson?.load || !progressOf(all).skills.some((skill) => skill.lesson === lesson && skill.state === "again")) return null;
+    if (!lesson?.load || !isComputer(lesson) || !progressOf(all).skills.some((skill) => skill.lesson === lesson && skill.state === "again")) return null;
     return { lesson, load: lesson.load, ...turnOf(all, id) };
   });
   // The list has another address, so its links to this round keep working.
-  useEffect(() => { if (!round) location.replace("#/ulang"); }, [round]);
-  return round && <Fetched lesson={round.lesson} load={round.load}>{({ cases }) => <Round lesson={round.lesson} one={cases[round.which]} turn={round.turn} />}</Fetched>;
+  useEffect(() => { if (!round) go(to("ulang"), { replace: true }); }, [round]);
+  return round && <Fetched lesson={round.lesson} load={round.load}>{({ cases }) => <Round lesson={round.lesson} one={cases![round.which]} turn={round.turn} />}</Fetched>;
 }
 
 function Round({ lesson, one, turn }: { lesson: Lesson; one: Case; turn: number }) {
@@ -44,7 +45,7 @@ function Round({ lesson, one, turn }: { lesson: Lesson; one: Case; turn: number 
   return (
     <div className="play">
       <header className="bar">
-        <a href="#/ulang">Keluar</a>
+        <a href={to("ulang")}>Keluar</a>
         <span className="serial">{lesson.code}</span>
         <button type="button" className="help" onClick={() => ask(true)}>Petunjuk</button>
         <span className="stage">Tes ulang</span>
@@ -88,10 +89,10 @@ function Result({ lesson, missed, hinted }: { lesson: Lesson; missed: boolean; h
     : ok === undefined ? "Tes ulang ini sudah dimainkan hari ini, jadi putaran barusan tidak mengubah hitungannya."
     : `${missed && hinted ? "Tadi ada yang meleset dan petunjuknya dibuka" : hinted ? "Tadi petunjuknya dibuka" : "Tadi ada yang meleset"}, jadi hari ini belum dihitung. Hasil sebelumnya tetap ada.`;
   return (
-    <Screen name={`ulang-${lesson.id}`} tone="lanjut" mark={lesson.code.slice(-2)} pose={ok ? "keren" : "tanya"} title={ok ? firm ? "Ini udah nempel." : "Berhasil hari ini." : "Belum dihitung."} bar={<a href="#/">Menu</a>} kind="end"
+    <Screen name={`ulang-${lesson.id}`} tone="lanjut" mark={lesson.code.slice(-2)} pose={ok ? "keren" : "tanya"} title={ok ? firm ? "Ini udah nempel." : "Berhasil hari ini." : "Belum dihitung."} bar={<a href={to("")}>Menu</a>} kind="end"
       tape={{ front: `Tes ulang ${lesson.name}`, back: lesson.code }} detail={<><p className="serial">{lesson.code}</p><h2>{lesson.name}</h2><p>{lesson.about}</p></>}>
-      <Board action={left ? <NavLink variant="primary" href="#/ulang">Tes ulang, {left} lagi</NavLink> : <NavLink variant="primary" href={next ? `#/${next.id}` : "#/skill"}>{next?.kind === "lesson" ? `Lanjut: ${next.lesson.name}` : next ? "Lanjut main" : "Lihat skill tree"}</NavLink>}
-        more={<NavLink href={`#/${lesson.id}`}>Main materinya lagi</NavLink>}>
+      <Board action={left ? <NavLink variant="primary" href={to("ulang")}>Tes ulang, {left} lagi</NavLink> : <NavLink variant="primary" href={next ? to(next.id) : to("skill")}>{next?.kind === "lesson" ? `Lanjut: ${next.lesson.name}` : next ? "Lanjut main" : "Lihat skill tree"}</NavLink>}
+        more={<NavLink href={to(lesson.id)}>Main materinya lagi</NavLink>}>
         <p className={posters.lead}>{why}</p>
         <p className={posters.aside}><Sign look={firm ? "firm" : "done"} />{firm ? `${countOf(reviews)}. Nggak diingatkan lagi.` : `Tes ulang ${whenOf(due)}, ${countOf(reviews)}.`}</p>
       </Board>

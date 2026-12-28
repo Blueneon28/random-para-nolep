@@ -9,6 +9,7 @@
  *   node apps/learn/tests/ujian.cjs --url http://127.0.0.1:4771 [--json]
  *   node apps/learn/tests/ujian.cjs --selftest --url http://127.0.0.1:4771
  */
+const { to } = require("./alamat.cjs");
 const assert = require("node:assert/strict");
 const { execFileSync, spawn } = require("node:child_process");
 const fs = require("node:fs");
@@ -264,7 +265,7 @@ async function assertNoLeak(page, bank, { examId, currentCase, partCases, baseli
   assert.equal(snapshot.hints, 0, `${label} [case ${at + 1}]: hint leaked during exam`);
   assert.equal(snapshot.wrongs, 0, `${label} [case ${at + 1}]: .wrongs leaked during exam`);
 
-  for (const forbidden of ["Colek dikit", "Colek lagi", "Lihat teorinya", "Teori", "Cara main"]) {
+  for (const forbidden of ["Petunjuk", "Petunjuk lagi", "Lihat teorinya", "Teori", "Cara main"]) {
     assert.ok(!snapshot.buttons.includes(forbidden), `${label} [case ${at + 1}]: forbidden help button "${forbidden}" visible`);
   }
 
@@ -387,7 +388,7 @@ async function verifyResultAndJournal(page, bank, { examId, part, expectedRight,
     for (const skill of expectedWeak) {
       const link = page.getByRole("link", { name: `Ulangi ${bank.names[skill]}`, exact: true });
       await link.waitFor({ state: "visible" });
-      assert.equal(await link.getAttribute("href"), `#/${skill}`, `${label}: wrong repeat link for ${skill}`);
+      assert.equal(await link.getAttribute("href"), to(skill), `${label}: wrong repeat link for ${skill}`);
     }
   }
 
@@ -475,7 +476,7 @@ async function scenarioMobileLifecycle(browser, origin, bank, motion) {
     const case3 = await readCurrentCase(page, bank, 2);
     await assertNoLeak(page, bank, { examId, currentCase: case3, partCases, baselineJournal: beforeExit, at: 2, label: "hp-exit" });
     await press(page.getByRole("link", { name: "Keluar", exact: true }), true);
-    await page.waitForURL(/#\/skill$/);
+    await page.waitForURL(/\/skill$/);
     await page.locator(".map").waitFor({ state: "visible" });
     assert.deepEqual(await readJournal(page), beforeExit, "hp-exit: leaving midway wrote to journal");
     assert.ok(!(await readPlace(page)).some((p) => p.lesson === examId), "hp-exit: leaving midway saved place");

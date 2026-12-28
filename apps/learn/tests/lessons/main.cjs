@@ -89,7 +89,7 @@ async function playPart(page, id, part, number) {
   if (part.recall) return playRecall(page, id, Object.entries(part.recall).map(([askFragment, answer]) => ({ askFragment, answer })));
   if (part.play) return part.play(page);
   // Help that the key does not name would never be tried, and nobody would notice.
-  if (!part.hint) assert.ok(!(await offered(page, "Colek dikit")), "The lesson offers a hint here that the key does not try: add hint: true");
+  if (!part.hint) assert.ok(!(await offered(page, "Petunjuk")), "The lesson offers a hint here that the key does not try: add hint: true");
   if (part.typed) {
     const { file, right, almost } = part.typed;
     if (part.hint) await testHint(page);

@@ -59,8 +59,8 @@ export const addressView = (at: number) => (
 );
 export const addressQuestions: Question[] = [
   { ask: "Nama sebelum garis miring itu apa?", answer: "folder", fact: "nama sebelum garis miring", card: 1 },
-  { ask: "Alamat foto ditulis di mana?", answer: "src", fact: "alamat foto", card: 3 },
+  { ask: "Di <img>, alamat fotonya ditulis sesudah kata apa?", answer: "src", fact: "alamat foto", card: 3 },
   { ask: "Keterangan waktu foto gagal terbuka?", answer: "alt", fact: "keterangan foto", card: 3 },
-  { ask: "Alamat link ditulis di mana?", answer: "href", fact: "alamat link", card: 3 },
+  { ask: "Di <a>, alamat link-nya ditulis sesudah kata apa?", answer: "href", fact: "alamat link", card: 3 },
   { ask: "Kode waktu file-nya nggak ada?", answer: "404", fact: "filenya nggak ada", card: 0 },
 ];

@@ -143,7 +143,7 @@ function swap(): Experiment {
     } }],
   });
   return {
-    ask: "Dini ingin melihat kacamata Moci lebih dekat, tanpa menambah foto.",
+    feedback: "guess", ask: "Dini ingin melihat kacamata Moci lebih dekat, tanpa menambah foto.",
     task: "Pilih instruksi untuk tombol + di kamera.",
     display: camera("foto"), says: "Kacamatanya mana?",
     moves: [
@@ -260,7 +260,9 @@ function notes(): Experiment {
 }
 
 const start: Desk = { notes: 3, sent: 2, draft: 1 };
-const guesses = { baris: "Dua-duanya baris baru", kirim: "Obrolan mengirim" };
+const guesses = { baris: "Dua-duanya baris baru", kirim: "Catatan baris baru, obrolan mengirim" };
+/** What the notes keep. The same words as before, or an old miss and a new one would stand on two lines. */
+const kept = { baris: "dua-duanya baris baru", kirim: "obrolan mengirim" };
 
 /** The chat's instruction changes sides after every miss, so the other button is never the answer that is left. */
 function both(misses: number, marked = false): Experiment {
@@ -296,7 +298,7 @@ function both(misses: number, marked = false): Experiment {
       ...(["baris", "kirim"] as const).map(pick => ({
         label: guesses[pick], next: () => tryIt(pick),
         assessment: pick === chat ? "correct" as const : {
-          thought: "Instruksi Enter di obrolan sekarang " + enter[chat] + ". Saat Enter ditekan: " + guesses[pick].toLowerCase() + ".",
+          thought: "Instruksi Enter di obrolan sekarang " + enter[chat] + ". Saat Enter ditekan: " + kept[pick] + ".",
           truth: chat === "baris" ? "Obrolan menjalankan instruksi barunya dan membuat baris baru. Pesan terkirim tetap 2."
             : "Obrolan menjalankan instruksinya yang sekarang dan mengirim. Pesan terkirim jadi 3.",
         },

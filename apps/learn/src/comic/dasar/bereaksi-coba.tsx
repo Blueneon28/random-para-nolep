@@ -78,14 +78,14 @@ const cutting = (): Experiment => ({
     }) }],
   }) }],
 });
-const ways = ["Tetap jalan", "Tidak bisa", "Berubah di layar saja"];
+const ways = ["Berhasil sepenuhnya", "Tidak bisa", "Layar berubah, kiriman gagal"];
 function sort(at: 0 | 1 | 2, ask: string, rows: [string, string], says: string, found: string, no: Round["choices"]): Round {
   const others = [...no], table = (told: boolean) => sheet([["Di layar", told ? rows[0] : "?"], ["Di server", told ? rows[1] : "?"]], told ? [at === 0 ? 0 : 1] : [], ["Internet mati"]);
   return { ask, task: "Apa yang terjadi tanpa internet?", says, found, before: table(false), after: table(true), choices: ways.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 const sorts = [
   sort(2, "Dini menekan Suka. Program menaikkan angkanya dulu, lalu mengirimnya ke server.", ["Suka 5", "masih 4"], "Kayaknya berhasil.", "Angkanya naik di layar Dini, tapi server belum tahu.", [wrong(ways[0]!, "Layarnya berubah, tapi kirimannya tidak sampai ke server.", kept), wrong(ways[1]!, "Program menaikkan angkanya dulu sebelum mengirim.", server)]),
-  sort(0, "Dini menekan Perbesar huruf. Semua tulisannya sudah ada di layar.", ["huruf besar", "tidak perlu"], "Biar jelas.", "Yang diubah cuma tampilan di HP Dini.", [wrong(ways[1]!, "Tidak ada yang perlu diminta dari server.", server), wrong(ways[2]!, "Memang cuma di layar, dan itu sudah selesai. Tidak ada yang perlu disimpan di server.", server)]),
+  sort(0, "Dini menekan Perbesar huruf. Semua tulisannya sudah ada di layar.", ["huruf besar", "tidak perlu"], "Biar jelas.", "Yang diubah cuma tampilan di HP Dini.", [wrong(ways[1]!, "Tidak ada yang perlu diminta dari server.", server), wrong(ways[2]!, "Tidak ada yang dikirim. Yang berubah memang cuma layar, dan itu sudah selesai.", server)]),
   sort(1, "Dini menekan Cari foto lama. Foto-foto itu belum pernah diunduh.", ["kosong", "tidak terhubung"], "Moci waktu kecil.", "Fotonya ada di server, dan server tidak bisa dihubungi.", [wrong(ways[0]!, "Foto lamanya belum ada di HP Dini.", need), wrong(ways[2]!, "Tidak ada yang bisa ditampilkan. Fotonya belum ada di HP.", need)]),
 ];
 const sortRight = (now: Round): Experiment => ({ ask: now.found, more: "Mematikan internet sebentar adalah cara mudah untuk tahu mana yang terjadi di HP dan mana di server.", display: now.after, says: "Ketahuan bedanya.", complete: true });

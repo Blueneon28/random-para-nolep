@@ -1,0 +1,5 @@
+.row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
+/* The memory has pale words of its own, and an example stands on white. */
+.dark { padding:10px 12px; background:var(--bg); }
+/* Room for a price of five digits, where the letters are larger than on a phone. */
+@media (min-width:700px) { :global(.code .line) .price :global(.amount) input { width:3.6rem; } }

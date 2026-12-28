@@ -7,15 +7,16 @@
  */
 const assert = require("node:assert/strict");
 const { safeUrl, settle, openAs, runTests } = require("./browser.cjs");
+const { to } = require("./alamat.cjs");
 const option = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : ""), url = safeUrl(option("--url")), { origin } = new URL(url);
 const passed = (lessons, days = 1) => lessons.map((lesson) => ({ id: `${lesson}-${days}`, v: 1, at: new Date(Date.now() - days * 86_400_000).toISOString(), lesson, scene: "akhir", kind: "passed" }));
 const someone = { id: "u1", username: "contoh", email: "contoh@example.test", photo: null, admin: false }, newcomer = { ...someone, username: null };
 
 const open = (browser, route, options) => openAs(browser, origin, route, options);
-const settled = (page, hash) => page.waitForFunction((want) => location.hash === want, hash);
+const settled = (page, hash) => page.waitForFunction((want) => location.pathname === want, hash);
 /** Plays the last part of "Rebut halamannya", since the finish is only reached by finishing. */
 async function finish(page) {
-  const answers = [["judul utama", "h1"], ["cuma ada di penutup", "/"], ["Tag untuk foto", "img"], ["kalimat biasa", "p"], ["Nama file foto", "src"]], done = page.getByRole("button", { name: "Selesai", exact: true });
+  const answers = [["judul utama", "h1"], ["cuma ada di penutup", "/"], ["Tag untuk foto", "img"], ["kalimat biasa", "p"], ["nama filenya", "src"]], done = page.getByRole("button", { name: "Selesai", exact: true });
   for (let i = 0; i < 6 && !(await done.isEnabled()); i++) {
     const ask = await page.locator('label[for="ingat"]').textContent();
     await page.locator("#ingat").fill(answers.find(([part]) => ask.includes(part))[1]);
@@ -178,18 +179,18 @@ Object.assign(tests, {
     await fail(door.page);
     const groups = await door.page.locator("[data-board] section").evaluateAll((all) => all.map((one) => [one.querySelectorAll("li").length, one.querySelector("a").textContent, one.querySelector("a").getAttribute("href")]));
     assert.equal(groups.reduce((sum, [count]) => sum + count, 0), 6);
-    assert.deepEqual(groups.map(([, ...link]) => link).sort(), [["Ulangi Muat di HP teman", "#/layar"], ["Ulangi Tarik sampai lega", "#/jarak"]]);
+    assert.deepEqual(groups.map(([, ...link]) => link).sort(), [["Ulangi Muat di HP teman", "/materi/layar-adaptif"], ["Ulangi Tarik sampai lega", "/materi/jarak-css"]]);
     await door.close();
   },
   async "a lock names every need, how it stands, and where to start"(browser) {
     const look = (page) => page.evaluate(() => ({ said: document.querySelector("[data-board] p").textContent, needs: [...document.querySelectorAll("[data-board] li")].map((one) => [one.querySelector("b").textContent, one.querySelector("small").textContent, !!one.querySelector("svg")]), go: document.querySelector("[data-board] .go").getAttribute("href"), aside: [...document.querySelectorAll("[data-board] p")].slice(1).map((one) => one.textContent) }));
     const fresh = await open(browser, "bengkel");
-    assert.deepEqual(await look(fresh.page), { said: "Syaratnya, 0 dari 3 beres", needs: ["Pecah yang numpuk", "Foto yang hilang", "Muat di HP teman"].map((name) => [name, "Terkunci", true]), go: "#/penjawab", aside: ["Yang terkunci punya syarat juga. Jalannya mulai dari “Siapa yang menjawab?”."] });
-    await fresh.page.locator(ACTION).click(); await settled(fresh.page, "#/penjawab");
+    assert.deepEqual(await look(fresh.page), { said: "Syaratnya, 0 dari 3 beres", needs: ["Pecah yang numpuk", "Foto yang hilang", "Muat di HP teman"].map((name) => [name, "Terkunci", true]), go: "/materi/server", aside: ["Yang terkunci punya syarat juga. Jalannya mulai dari “Siapa yang menjawab?”."] });
+    await fresh.page.locator(ACTION).click(); await settled(fresh.page, "/materi/server");
     await fresh.close();
     // Covered by an exam counts, and the way on is one of the needs itself.
     const near = await open(browser, "bengkel", { saved: [...passed(["penjawab"]), ...passed(["isi", "struktur"]), ...passed(["ujian-tampilan"])] });
-    assert.deepEqual(await look(near.page), { said: "Syaratnya, 2 dari 3 beres", needs: [["Pecah yang numpuk", "Tes ulang", true], ["Foto yang hilang", "Bisa", true], ["Muat di HP teman", "Lewat ujian", true]], go: "#/alamat", aside: [] });
+    assert.deepEqual(await look(near.page), { said: "Syaratnya, 2 dari 3 beres", needs: [["Pecah yang numpuk", "Tes ulang", true], ["Foto yang hilang", "Bisa", true], ["Muat di HP teman", "Lewat ujian", true]], go: "/materi/link-dan-foto", aside: [] });
     await near.close();
     const single = await open(browser, "isi");
     assert.deepEqual((await look(single.page)).needs, [["Siapa yang menjawab?", "Bisa", true]]);
@@ -200,7 +201,7 @@ Object.assign(tests, {
     await finish(page);
     assert.equal(await page.getByText("Kamu bisa mengganti isi halaman lewat kodenya.").filter({ visible: true }).count(), 1);
     assert.match(await page.locator("[data-board]").textContent(), /Tes ulang besok, 0 dari 2 hari berhasil\./);
-    assert.deepEqual(await page.locator(ACTION).evaluate((one) => [one.textContent, one.getAttribute("href")]), ["Lanjut: Seribu orang bareng", "#/ramai"]);
+    assert.deepEqual(await page.locator(ACTION).evaluate((one) => [one.textContent, one.getAttribute("href")]), ["Lanjut: Seribu orang bareng", "/materi/queue"]);
     // Left open overnight. The run of yesterday did count, so it may not say otherwise.
     await page.evaluate(() => {
       const Real = Date, DAY = 86_400_000;
@@ -213,7 +214,7 @@ Object.assign(tests, {
     await page.getByRole("button", { name: "Nanti aja" }).click();
     assert.equal(await page.getByText("Simpan progres ini?").count(), 0);
     assert.ok(await page.evaluate(() => localStorage.getItem("rpn.learn.offer.v1")));
-    await page.locator(ACTION).click(); await settled(page, "#/ramai");
+    await page.locator(ACTION).click(); await settled(page, "/materi/queue");
     await close();
     const own = await open(browser, "isi", { ...lastPart, user: someone });
     await finish(own.page);
@@ -229,8 +230,8 @@ Object.assign(tests, {
       return out;
     };
     const part = passed(["penjawab", "ramai", "struktur", "alamat"]);
-    assert.deepEqual((await ends(part)).go, ["Ikut ujian Isi halaman", "#/ujian-isi-halaman"]);
-    assert.deepEqual((await ends([...part, ...passed(["isi-halaman", "tampilan", "interaksi", "cara-kerja"].map((one) => `ujian-${one}`))])).go, ["Kirim proyek Frontend", "#/proyek/frontend"]);
+    assert.deepEqual((await ends(part)).go, ["Ikut ujian Isi halaman", "/ujian/isi-halaman"]);
+    assert.deepEqual((await ends([...part, ...passed(["isi-halaman", "tampilan", "interaksi", "cara-kerja"].map((one) => `ujian-${one}`))])).go, ["Kirim proyek Frontend", "/proyek/frontend"]);
     const partial = await ends(passed(["penjawab", "isi"], 10));
     // Picked up at the last part, so it is no whole run and today's turn is still there.
     assert.match(partial.said, /Belum dihitung.*Masih bisa hari ini, 0 dari 2 hari/);
@@ -240,15 +241,15 @@ Object.assign(tests, {
     assert.doesNotMatch(again.said, /besok|hari ini/);
   },
   async "everyone is sent where they belong"(browser) {
-    for (const [route, user, to] of [["akun", null, "#/masuk"], ["kenalan", null, "#/masuk"], ["proyek/frontend", null, "#/masuk"], ["masuk", newcomer, "#/kenalan"], ["akun", newcomer, "#/kenalan"], ["masuk", someone, "#/"], ["daftar", someone, "#/"], ["lupa", someone, "#/"], ["kenalan", someone, "#/"]]) {
+    for (const [route, user, ends] of [["akun", null, "/masuk"], ["kenalan", null, "/masuk"], ["proyek/frontend", null, "/masuk"], ["masuk", newcomer, "/kenalan"], ["akun", newcomer, "/kenalan"], ["masuk", someone, "/"], ["daftar", someone, "/"], ["lupa", someone, "/"], ["kenalan", someone, "/"]]) {
       const { page, close } = await open(browser, route, { user });
-      await settled(page, to).catch(() => assert.fail(`${route} as ${user ? user.username ?? "someone without a name" : "a guest"} ends at ${page.url().split("#")[1]}, not ${to}`));
+      await settled(page, ends).catch(() => assert.fail(`${route} as ${user ? user.username ?? "someone without a name" : "a guest"} ends at ${page.url()}, not ${ends}`));
       await close();
     }
     for (const [route, user] of [["atur-ulang/contoh", null], ["atur-ulang/contoh", someone], ["akun", someone]]) {
       const { page, close } = await open(browser, route, { user });
       await page.waitForTimeout(200);
-      assert.equal(new URL(page.url()).hash, `#/${route}`);
+      assert.equal(page.url().slice(origin.length), to(route));
       await close();
     }
   },
@@ -271,16 +272,16 @@ Object.assign(tests, {
       assert.equal(await page.locator("[name=password]").inputValue(), "kucing suka ngoding");
     }
     await page.keyboard.press("Enter"); await page.locator(`${ACTION}[aria-busy=true]`).waitFor(); answer();
-    await settled(page, "#/");
+    await settled(page, "/");
     await close();
   },
   async "a forgotten password, a used link and a new password each say what comes next"(browser) {
     const lost = await open(browser, "lupa", { api: { forgot: (to) => to.fulfill({ status: 204 }) } });
     await lost.page.locator("[name=email]").click(); await lost.page.keyboard.type("aku@contoh.test"); await lost.page.keyboard.press("Enter");
     await lost.page.locator("[role=status]", { hasText: "aku@contoh.test" }).waitFor();
-    assert.equal(await lost.page.locator(ACTION).getAttribute("href"), "#/masuk");
+    assert.equal(await lost.page.locator(ACTION).getAttribute("href"), "/masuk");
     await lost.close();
-    for (const [status, said, to] of [[410, /kedaluwarsa/, "#/lupa"], [204, /sudah diganti/, "#/masuk"]]) {
+    for (const [status, said, to] of [[410, /kedaluwarsa/, "/lupa"], [204, /sudah diganti/, "/masuk"]]) {
       const { page, close } = await open(browser, "atur-ulang/contoh", { api: { reset: (answer) => answer.fulfill({ status, ...(status === 410 && { json: {} }) }) } });
       await page.locator("[name=password]").click(); await page.keyboard.type("kucing suka ngoding"); await page.keyboard.press("Enter");
       await page.locator("[role=status]", { hasText: said }).waitFor();
@@ -320,7 +321,7 @@ Object.assign(tests, {
       let calls = 0;
       const { page, close } = await open(browser, "kenalan", { user: newcomer, api: { username: (to, server) => { calls++; server.user = someone; return to.fulfill({ json: someone }); } } });
       await page.locator("[name=username]").click(); await page.keyboard.type("contoh");
-      await press(page); await settled(page, "#/");
+      await press(page); await settled(page, "/");
       assert.equal(calls, 1);
       await close();
     }

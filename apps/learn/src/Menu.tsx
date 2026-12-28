@@ -10,6 +10,7 @@ import { Steps } from "./Side";
 import { countOf, whenOf } from "./Sign";
 import { type Item, MenuView } from "./MenuView";
 import css from "./Menu.module.css";
+import { to } from "./lib/route";
 
 /** The first screen: pick where to go. The chosen line grows and its side of the screen follows. */
 export function Menu() {
@@ -24,7 +25,7 @@ export function Menu() {
 
   const items: Item[] = [];
   if (next?.kind === "exam") items.push({
-    id: "lanjut", word: "Ujian", href: `#/${next.id}`, mark: "!", pose: "fokus", tape: { front: `Ujian ${exams[next.part]!.name}`, back: "Tanpa petunjuk", label: "UJIAN" }, fill: 1,
+    id: "lanjut", word: "Ujian", href: to(next.id), mark: "!", pose: "fokus", tape: { front: `Ujian ${exams[next.part]!.name}`, back: "Tanpa petunjuk", label: "UJIAN" }, fill: 1,
     detail: <>
       <p className="serial">SIAP UJIAN</p>
       <h2>{exams[next.part]!.name}</h2>
@@ -32,7 +33,7 @@ export function Menu() {
     </>,
   });
   if (next?.kind === "project") items.push({
-    id: "lanjut", word: "Proyek", href: `#/${next.id}`, mark: "!", pose: "sapa", tape: { front: `Proyek ${tasks[next.trunk]!.name}`, back: "Kirim halamanmu", label: "PROYEK" }, fill: 1,
+    id: "lanjut", word: "Proyek", href: to(next.id), mark: "!", pose: "sapa", tape: { front: `Proyek ${tasks[next.trunk]!.name}`, back: "Kirim halamanmu", label: "PROYEK" }, fill: 1,
     detail: <>
       <p className="serial">SIAP DIKIRIM</p>
       <h2>{tasks[next.trunk]!.name}</h2>
@@ -40,7 +41,7 @@ export function Menu() {
     </>,
   });
   if (lesson) items.push({
-    id: "lanjut", word: fresh ? "Mulai" : "Lanjut", href: `#/${lesson.id}`, mark: lesson.code.slice(-2), pose: "sapa", tape: { front: lesson.name, back: lesson.about, label: lesson.code }, fill: at / sizeOf(lesson),
+    id: "lanjut", word: fresh ? "Mulai" : "Lanjut", href: to(lesson.id), mark: lesson.code.slice(-2), pose: "sapa", tape: { front: lesson.name, back: lesson.about, label: lesson.code }, fill: at / sizeOf(lesson),
     detail: <>
       <p className="serial">{lesson.code}</p>
       <h2>{lesson.name}</h2>
@@ -50,14 +51,14 @@ export function Menu() {
     </>,
   });
   const review: Item | undefined = due[0] && {
-    id: "ulang", word: "Tes ulang", href: "#/ulang", ...(!quiet && { count: [`${due.length}`, `${due.length} skill`] as [string, string] }), mark: `${due.length}x`, pose: "tanya", tape: { front: due[0].lesson.name, back: "Latihan harian", label: "TES ULANG" },
+    id: "ulang", word: "Tes ulang", href: to("ulang"), ...(!quiet && { count: [`${due.length}`, `${due.length} skill`] as [string, string] }), mark: `${due.length}x`, pose: "tanya", tape: { front: due[0].lesson.name, back: "Latihan harian", label: "TES ULANG" },
     detail: quiet ? <><h2>Tes ulang</h2><p>Kamu pilih nanti. Besok diingatkan lagi.</p></>
       : due.length > 1 ? <><h2>{due.length} skill</h2><p>Pilih mana dulu. Coba lagi tanpa salah dan tanpa bantuan.</p></>
       : <><p className="serial">{due[0].lesson.code}</p><h2>{due[0].lesson.name}</h2><p>Coba lagi tanpa salah dan tanpa bantuan. {countOf(due[0].reviews)}.</p></>,
   };
   if (review && !quiet) items.push(review);
   items.push({
-    id: "peta", word: "Skill", href: "#/skill", count: [`${passed.size}/${made.length}`, `${passed.size} dari ${made.length} lulus`], mark: `${passed.size}/${made.length}`, pose: "keren", tape: { front: "Skill tree", back: `${passed.size} dari ${made.length} lulus`, label: `SKILL ${passed.size}/${made.length}` }, fill: passed.size / made.length,
+    id: "peta", word: "Skill", href: to("skill"), count: [`${passed.size}/${made.length}`, `${passed.size} dari ${made.length} lulus`], mark: `${passed.size}/${made.length}`, pose: "keren", tape: { front: "Skill tree", back: `${passed.size} dari ${made.length} lulus`, label: `SKILL ${passed.size}/${made.length}` }, fill: passed.size / made.length,
     detail: <>
       <h2>Skill tree</h2>
       <p>{passed.size === made.length ? "Semua materi lulus" : `${passed.size} dari ${made.length} materi yang ada sudah lulus`}{!due.length && (waiting ? `. Tes ulang ${whenOf(waiting.due)}.` : behind > 0 && ". Tes ulang besok.")}</p>
@@ -65,13 +66,13 @@ export function Menu() {
     </>,
   });
   if (!fresh) items.push({
-    id: "catatan", word: "Catatanku", href: "#/catatan", ...(wrong.length && { count: [`${wrong.length}`, `${wrong.length} tebakan meleset`] as [string, string] }), mark: wrong.length ? `${wrong.length}x` : "0", pose: "fokus", tape: { front: "Kukira, ternyata", back: `${wrong.length} tebakan meleset`, label: "CATATAN" },
+    id: "catatan", word: "Catatanku", href: to("catatan"), ...(wrong.length && { count: [`${wrong.length}`, `${wrong.length} tebakan meleset`] as [string, string] }), mark: wrong.length ? `${wrong.length}x` : "0", pose: "fokus", tape: { front: "Kukira, ternyata", back: `${wrong.length} tebakan meleset`, label: "CATATAN" },
     detail: wrong.length
       ? <><h2>Kukira, ternyata</h2><p className={css.guessed}><b>Kukira</b> {wrong[0]!.thought}</p><p className={css.guessed}><b>Ternyata</b> {wrong[0]!.truth}</p></>
       : <><h2>Kukira, ternyata</h2><p>Belum ada tebakan yang meleset. Simpan progres ke file juga dari sini.</p></>,
   });
   items.push({
-    id: "library", word: "Library", href: "#/library", mark: "06", pose: "tanya",
+    id: "library", word: "Library", href: to("library"), mark: "06", pose: "tanya",
     tape: { front: "Perpustakaan Moci", back: "Pilih bacaanmu", label: "BUKU" },
     detail: <><h2>Perpustakaan Moci</h2><p>Buka buku pengetahuan, komik, atau novel.</p></>,
   });
@@ -80,9 +81,9 @@ export function Menu() {
 
   return (
     <MenuView items={items} fresh={fresh}>
-        {user ? <a className="me" href={user.username ? "#/akun" : "#/kenalan"}><img src={user.photo ?? "/kucing.png"} width="32" height="32" alt="" /><span>{user.username ?? "Pilih username"}</span></a>
-          : status === "ready" ? <a href="#/masuk">Masuk</a>
-          : fresh && <a href="#/catatan">Muat progres</a>}
+        {user ? <a className="me" href={user.username ? to("akun") : to("kenalan")}><img src={user.photo ?? "/kucing.png"} width="32" height="32" alt="" /><span>{user.username ?? "Pilih username"}</span></a>
+          : status === "ready" ? <a href={to("masuk")}>Masuk</a>
+          : fresh && <a href={to("catatan")}>Muat progres</a>}
     </MenuView>
   );
 }

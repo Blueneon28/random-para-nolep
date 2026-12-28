@@ -7,6 +7,7 @@ import { internetBook } from "./library/internetBook";
 import { references, sourceURL, type Source } from "./library/references";
 import { ActionButton } from "./ui/controls/Action";
 import css from "./Encyclopedia.module.css";
+import { to } from "./lib/route";
 
 type Reading = { page: number; source: Source; related: string[] };
 const readings: Record<string, Reading> = {
@@ -73,8 +74,8 @@ export default function Encyclopedia({ initial, library, close }: Props) {
       </section>}
       <section>
         <h3>Baca lebih lanjut</h3>
-        {lesson && <a href={`#/${lesson.id}`} target="_blank" rel="noopener noreferrer">Materi Learn · {lesson.name} ↗</a>}
-        {reading && <a href={`#/library/${internetBook.id}/${internetBook.chapter}/${reading.page}`} target="_blank" rel="noopener noreferrer">
+        {lesson && <a href={to(lesson.id)} target="_blank" rel="noopener noreferrer">Materi Learn · {lesson.name} ↗</a>}
+        {reading && <a href={to(`library/${internetBook.id}/${internetBook.chapter}/${reading.page}`)} target="_blank" rel="noopener noreferrer">
           {internetBook.title} · Halaman {reading.page} ↗
         </a>}
         {reading && <a href={sourceURL(reading.source)} target="_blank" rel="noopener noreferrer">

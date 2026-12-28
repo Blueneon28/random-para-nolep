@@ -22,13 +22,13 @@ require("../main-dasar.cjs")(process.env.DASAR_PORT, "io", ["nurut"], [
     assert.match(await strip(), /Tuts mati[\s\S]*Senyap/);
     await tap("Lanjut");
 
-    // 1/4. The same three parts for every place. A right pick leaves no stamp on the next question.
-    await says(null);
+    // 1/4. The same three parts for every place. A right pick does not colour the next question green.
+    await says("guess");
     await tap("Speaker");
     await says("wrong");
     assert.match(await status(), /tidak merasakan jari/);
     await tap("Layar sentuh");
-    await says(null);
+    await says("guess");
     await tap("Aplikasi piano");
     await tap("Aplikasi piano");
     assert.match(await status(), /Bagian lain yang mengeluarkan bunyinya/);

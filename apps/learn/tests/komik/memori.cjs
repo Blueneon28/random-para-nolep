@@ -90,8 +90,9 @@ require("../main-dasar.cjs")(process.env.DASAR_PORT, "memori", ["prosesor", "sim
   async (tap, page) => {
     const entries = () => journal(page, "coba");
     await says(page, "guess");
-    await tap("Cek pemakaian");
-    await says(page, null);
+    // Help stands apart from the answers, and is written down as help.
+    await tap("Minta petunjuk");
+    await says(page, "hint");
     await tap("Buat dugaan");
     await tap("4 kotak");
     await says(page, "guess");
@@ -141,7 +142,7 @@ require("../main-dasar.cjs")(process.env.DASAR_PORT, "memori", ["prosesor", "sim
     await tap("Minta petunjuk");
     await says(page, "hint");
     await tap("Tandai musik");
-    assert.equal((await entries()).filter(event => event.kind === "hint").length, 1);
+    assert.equal((await entries()).filter(event => event.kind === "hint").length, 2);
     await tap("Pilih peta (A)");
     await tap("Yang dibuka pertama pasti berat");
     assert.match(await status(page), /belum tentu berat/);

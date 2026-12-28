@@ -7,7 +7,7 @@ const { watchWords } = require("./istilah.cjs");
 const { runAxeAndBuiltin } = require("./accessibility/axe-runner.cjs");
 const given = process.argv.indexOf("--url"), origin = safeUrl(given > 0 ? process.argv[given + 1] : `http://127.0.0.1:${process.env.RAMAI_PORT || 4651}`), output = process.argv[2]?.startsWith("--") ? "" : process.argv[2];
 const steps = ["Buka halaman Raka", "Bagikan ke grup", "Buka lagi", "HP Dini jadi lemot", "Halamannya jadi lebih besar", "Server-nya lagi membalas request orang lain", "Lanjut",
-  "Colek dikit", "Buka pintunya", "1000 orang", "Buka pintunya", "10 orang", "100 orang", "1 server", "2 server", "5 server", "Buka pintunya", "Lanjut",
+  "Petunjuk", "Mulai layani", "1000 orang", "Mulai layani", "10 orang", "100 orang", "1 server", "2 server", "5 server", "Mulai layani", "Lanjut",
   "Terus?", "Sebelumnya", "Terus?", "Terus?", "Terus?", "Terus?", "Coba di kejadian lain",
   "Server-nya sudah tua", "Semua orang mengirim request di waktu yang sama", "Lanjut", "Aku jadi dilayani duluan", "Queue-nya makin panjang", "Lanjut", "HP-ku jadi lebih kencang", "Yang masuk bareng berkurang, atau server-nya ditambah", "Lanjut", "Buka gambar pertama", "Terus?", "Terus?", "Terus?", "Selesai"];
 const kinds = [["kok-lama", "guess", false], ["kok-lama", "guess", false], ["kok-lama", "guess", true], ["kok-lama", "solved"], ["semua-kebagian", "hint"], ["semua-kebagian", "solved"],
@@ -62,7 +62,7 @@ async function play(browser, width, height, size, texture) {
 async function moving(browser) {
   const page = await open(browser, { width: 360, height: 740, size: "normal", texture: "full", motion: "on" });
   for (const name of steps.slice(0, 3)) await button(page, name).click();
-  for (const name of ["Server-nya lagi membalas request orang lain", "Lanjut", "Buka pintunya"]) await button(page, name).click();
+  for (const name of ["Server-nya lagi membalas request orang lain", "Lanjut", "Mulai layani"]) await button(page, name).click();
   await page.waitForTimeout(700);
   assert.ok((await page.locator("[class*=clock]").textContent()).match(/detik|menit/), "the clock runs");
   await button(page, "Lagi dilayani…").click();
@@ -74,7 +74,7 @@ async function moving(browser) {
   // Leaving halfway keeps the place and the notes, and nothing twice.
   const saved = await written(page);
   await page.reload();
-  await button(page, "Buka pintunya").waitFor();
+  await button(page, "Mulai layani").waitFor();
   assert.deepEqual(await written(page), saved);
   await page.close();
   const fresh = await open(browser, { width: 360, height: 740, passed: false, size: "normal", texture: "full", motion: "on" });

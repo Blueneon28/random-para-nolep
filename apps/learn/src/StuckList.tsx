@@ -7,6 +7,7 @@ import { lessons } from "./lessons";
 import { PARTS } from "./mistakes";
 import { Block, Empty, Page } from "./Page";
 import css from "./StuckList.module.css";
+import { to } from "./lib/route";
 
 const day = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long" });
 /** How many lessons are shown before asking for the rest. */
@@ -41,8 +42,8 @@ export function StuckList() {
   }, [whole]);
   const shown = whole ? list : list?.slice(0, FIRST);
   return (
-    <Page bar={<a href="#/akun">Akun</a>} title={<>Orang <em>nyangkut</em></>}>
-      <p className={css.lead}>Materi yang paling perlu dibenahi ada di atas, dihitung dari kiriman bingung ditambah orang yang berhenti. <NavLink href="#/admin">Periksa proyek</NavLink></p>
+    <Page bar={<a href={to("akun")}>Akun</a>} title={<>Orang <em>nyangkut</em></>}>
+      <p className={css.lead}>Materi yang paling perlu dibenahi ada di atas, dihitung dari kiriman bingung ditambah orang yang berhenti. <NavLink href={to("admin")}>Periksa proyek</NavLink></p>
       {error && <div className={css.failed}><Alert>{error}</Alert><ActionButton variant="quiet" busy={loading} onClick={load}>Coba lagi</ActionButton></div>}
       {!shown ? !error && <p role="status">Memuat rekap...</p>
         : !shown.length ? <Empty pose="keren"><p>Belum ada yang nyangkut. Kiriman bingung, tebakan meleset, dan orang yang berhenti di tengah materi akan muncul di sini.</p></Empty>

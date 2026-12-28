@@ -29,7 +29,7 @@ export function InTheSun(props: SceneProps) {
     journal.add({ lesson: LESSON, scene: "kena-matahari", kind: "guess", ok: !keep, ...(keep ? { thought: "Harga abu-abu muda tetap terbaca di luar", truth: one.why } : {}) });
   };
   return (
-    <Scene {...props} miss={kept === true} id="kena-matahari" title="Bantu Bu Sri" solved={solved}
+    <Scene {...props} guess={noon} miss={kept === true} id="kena-matahari" title="Bantu Bu Sri" solved={solved}
       ask={solved ? null : "Kamu yang menentukan apakah Bu Sri pakai warna dari AI. Harga harus terbaca di luar."}
       step={String(noon)}
       todo={solved ? "Lanjut ke usulan berikutnya." : noon ? "Terima atau tolak warna dari AI." : "Geser cahaya ke siang bolong."}
@@ -132,7 +132,7 @@ function Review({ list, onAgain, ...frame }: SceneProps & { list: Change[]; onAg
     : strict ? "Cek apakah AI memenuhi permintaan Bu Sri." : GUIDE[now.id];
   const tools = strict ? Object.keys(CHECKS) as Check[] : now ? [now.check] : [];
   return (
-    <Scene {...frame} id={id} title={now ? `Pakai usulan AI? ${index + 1}/${list.length}` : "Hasil pemeriksaan"} solved={solved}
+    <Scene {...frame} guess={!!now} miss={!now && !solved} id={id} title={now ? `Pakai usulan AI? ${index + 1}/${list.length}` : "Hasil pemeriksaan"} solved={solved}
       ask={now ? `Bu Sri bilang, “${now.goal}”` : "Ini hasil pilihanmu untuk web Bu Sri."}
       step={index}
       todo={todo}
@@ -185,7 +185,7 @@ export function AskAgain(props: SceneProps) {
     journal.add({ lesson: LESSON, scene: "minta-ulang", kind: "guess", ok: i === 2, ...(i === 2 ? {} : { thought: `Cukup bilang "${ASKS[i]!.text}"`, truth: ASKS[i]!.truth }) });
   };
   return (
-    <Scene {...props} id="minta-ulang" title="Minta yang jelas" solved={solved} card={at !== null && !solved ? 3 : undefined}
+    <Scene {...props} guess id="minta-ulang" title="Minta yang jelas" solved={solved} card={at !== null && !solved ? 3 : undefined}
       ask={solved ? null : "Bu Sri mau tulisan abu-abu tadi lebih gelap. Yang lain harus tetap sama."}
       todo={solved ? "Lanjut ke pemeriksaan terakhir." : "Pilih pesan untuk AI."}
       say={at !== null && (solved ? <p><b>Cuma warnanya yang berubah.</b> Pesanmu jelas. Hasil AI tetap perlu dicek.</p> : <p>{ASKS[at]!.truth}.</p>)}>

@@ -24,11 +24,12 @@ export function KeepOpen({onSolved,onHint,onNext}:{onSolved?:()=>void;onHint?:()
   });
   const change=(set:(value:boolean)=>void,value:boolean)=>{ if(asking) return; setGot(null); set(value); };
   const dini:Mood=got==="page"?"Senang":got==="empty"?"Kaget":"Biasa";
-  return <Frame part="tetap-bisa" stage={stage} shot="wide" tools focus={solved?"solved":"start"}
+  return <Frame part="tetap-bisa" stage={stage} shot="wide" tools focus={solved?"solved":"start"} turn={shown} feedback={solved?"right":undefined}
+    hint={!solved && shown<hints.length ? {label:shown?"Petunjuk lagi":"Petunjuk",open:()=>{ setGot(null); reveal(shown+1); onHint?.(); }} : undefined}
     status={<>
       <p className={css.task}>Laptop Raka harus ditutup, tapi halamannya harus tetap bisa dibuka.</p>
       <p>Cari caranya. Coba-coba saja, nggak ada yang rusak.</p>
-      {solved ? <p className={css.right}>✓ Dapat. Laptopnya tidur, tapi komputer satunya tetap menjawab Dini.</p>
+      {solved ? <p className={css.right}>Dapat. Laptopnya tidur, tapi komputer satunya tetap menjawab Dini.</p>
         : got==="page" ? <p className={css.hint}>Kebuka, tapi laptopnya masih terbuka. Raka kan mau tidur.</p>
         : got==="empty" ? <p className={css.hint}>× Laptopnya tidur, dan halamannya cuma ada di situ. Nggak ada yang bisa menjawab.</p>
         : hints.slice(0,shown).map(hint=><p key={hint} className={css.hint}>{hint}</p>)}
@@ -36,14 +37,11 @@ export function KeepOpen({onSolved,onHint,onNext}:{onSolved?:()=>void;onHint?:()
     actions={solved ? <button onClick={onNext}>Lanjut</button> : <>
       <div className={css.pair}>
         <button className={css.tool} aria-disabled={asking} onClick={()=>change(setOpen,!open)}>{open?"Tutup laptop":"Buka laptop"}</button>
-        <button className={css.tool} aria-disabled={asking} onClick={()=>change(setKept,!kept)}>{kept?"Ambil titipan":"Titipkan halaman"}</button>
+        <button className={css.tool} aria-disabled={asking} onClick={()=>change(setKept,!kept)}>{kept?"Ambil titipan":"Titip ke komputer lain"}</button>
       </div>
-      <div className={css.pair} data-main="">
-        {shown<hints.length && <button className={css.tool} onClick={()=>{ setGot(null); reveal(shown+1); onHint?.(); }}>{shown?"Colek lagi":"Colek dikit"}</button>}
-        <button aria-disabled={asking} onClick={()=>{ if(asking) return; setGot(null); ask(true); }}>{asking?"Lagi jalan…":"Buka halaman Raka"}</button>
-      </div>
+      <button aria-disabled={asking} onClick={()=>{ if(asking) return; setGot(null); ask(true); }}>{asking?"Lagi jalan…":"Buka halaman Raka"}</button>
     </>}>
-    <Actor cat="Dini" mood={dini}>{solved?"Kebuka! Ssst…":got==="page"?"Kebuka!":got==="empty"?"Yah, kosong…":asking?"Aku coba, ya!":"Aku mau lihat lagi!"}</Actor>
+    <Actor cat="Dini" mood={dini} feedback={solved?"right":undefined}>{solved?"Kebuka! Ssst…":got==="page"?"Kebuka!":got==="empty"?"Yah, kosong…":asking?"Aku coba, ya!":"Aku mau lihat lagi!"}</Actor>
     <section className={css.devices}>
       <Drawing view="6 0 452 288">
         <path d="M116 212H270" strokeDasharray="2 13" fill="none"/><path d="M112 172 166 116" strokeDasharray="2 13" fill="none"/>

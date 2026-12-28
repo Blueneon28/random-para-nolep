@@ -5,7 +5,7 @@ import { plainOf } from "../../lib/istilah";
 import { journal } from "../../lib/journal";
 import comic from "../Comic.module.css";
 import { Actor, Frame } from "../Frame";
-import type { Feedback } from "../Feedback";
+import type { Feedback } from "../../ui/art/Mark";
 import { Drawing, Labels } from "../Props";
 import { count, legendOf, names, rows } from "./misi-hp-kotak";
 import css from "./misi-hp-lab.module.css";

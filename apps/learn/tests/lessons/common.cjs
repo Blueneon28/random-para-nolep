@@ -48,18 +48,22 @@ function parseCli(argv = process.argv.slice(2)) {
  */
 function readRegistry(src = fs.readFileSync(path.resolve(__dirname, "../../src/lessons/index.ts"), "utf8")) {
   const entries = [];
-  const rowRe = /\{\s*id:\s*"([^"]+)"\s*,\s*code:\s*"([^"]+)"\s*,\s*mark:\s*"([^"]+)"\s*,\s*needs:\s*\[([^\]]*)\]\s*,\s*name:\s*"([^"]+)"[^}]*?(?:scenes:\s*\[([^\]]+)\]|stages:\s*\[([^\]]+)\],\s*load:)/gs;
+  const rowRe = /\{\s*id:\s*"([^"]+)"\s*,\s*code:\s*"([^"]+)"\s*,\s*mark:\s*"([^"]+)"\s*,\s*needs:\s*\[([^\]]*)\]\s*,\s*name:\s*"([^"]+)"[^}]*?(?:scenes:\s*\[([^\]]+)\]|stages:\s*(\[[^\]]+\]|\w+),\s*load:\s*\(\)\s*=>\s*import\("([^"]+)"\))/gs;
+  const listed = (text) => text.split(",").map((one) => one.trim()).filter(Boolean);
   for (const m of src.matchAll(rowRe)) {
-    // A computer lesson is fetched when it is opened, so the list only names its parts.
-    const [, id, code, mark, needsRaw, name, scenesRaw = m[7]] = m;
+    // A lesson that is fetched when it is opened only names its parts here, by themselves or as a list that several share.
+    const [, id, code, mark, needsRaw, name, scenesRaw, stages, from] = m;
     const needs = [...needsRaw.matchAll(/"([^"]+)"/g)].map((x) => x[1]);
-    const scenes = scenesRaw.split(",").map((s) => s.trim()).filter(Boolean);
-    entries.push({ id, code, mark, needs, name, scenes, sceneCount: scenes.length });
+    const parts = stages && listed(stages.startsWith("[") ? stages.slice(1, -1) : src.match(new RegExp(`const ${stages} = \\[([^\\]]+)\\]`))?.[1] ?? "");
+    // A web lesson says in its own file which scene is which part. The list of an older version may name a file that is gone.
+    const own = from && /^(WEB|PRO|GIT)-/.test(code) ? ["", ".tsx", ".ts"].map((end) => path.resolve(__dirname, "../../src/lessons", from + end)).find((file) => fs.existsSync(file) && fs.statSync(file).isFile()) : undefined;
+    const scenes = scenesRaw ? listed(scenesRaw) : listed((own && fs.readFileSync(own, "utf8").match(/export const scenes(?::[^=]+)? = \[([^\]]+)\]/)?.[1]) ?? parts.join(","));
+    entries.push({ id, code, mark, needs, name, scenes, sceneCount: (parts ?? scenes).length });
   }
-  // Comics and later lessons have tests of their own, so only the web course is counted here.
-  const web = entries.filter((e) => e.code.startsWith("WEB-"));
+  // Comics and later lessons have tests of their own, so only what is played on the exercise board is counted here: web and programming.
+  const web = entries.filter((e) => /^(WEB|PRO|GIT)-/.test(e.code));
   // Read with a pattern, so a lesson written another way would be passed over in silence.
-  const written = (src.match(/code:\s*"WEB-/g) ?? []).length;
+  const written = (src.match(/code:\s*"(?:WEB|PRO|GIT)-/g) ?? []).length;
   assert.equal(web.length, written, `index.ts has ${written} web lessons, ${web.length} were read`);
   return { all: entries, web };
 }
@@ -254,7 +258,7 @@ async function checkInstructionBox(page, sceneLabel, expectDone = true) {
   assert.ok(res.ok, `${sceneLabel}: .instruction box invalid after solved: ${JSON.stringify(res)}`);
 }
 
-async function testHint(page, label = "Colek dikit") {
+async function testHint(page, label = "Petunjuk") {
   const beforeHints = await page.locator(".say .hint").count();
   const beforeEntries = (await getJournal(page)).length;
   await tapButton(page, label);
@@ -262,6 +266,12 @@ async function testHint(page, label = "Colek dikit") {
   assert.ok(afterHints > beforeHints, `Expected hint text to appear after tapping "${label}"`);
   const entries = await getJournal(page);
   assert.ok(entries.slice(beforeEntries).some((e) => e.kind === "hint"), "Expected hint event in journal");
+  // The last hint often holds the code itself, so the first one says little about it.
+  const more = page.getByRole("button", { name: "Petunjuk lagi", exact: true });
+  for (let shown = afterHints; await more.count(); shown++) {
+    await tapButton(page, "Petunjuk lagi");
+    assert.equal(await page.locator(".say .hint").count(), shown + 1, `Expected hint ${shown + 1} after tapping "Petunjuk lagi"`);
+  }
 }
 
 async function testTheoryDialogFromHelp(page) {
@@ -303,6 +313,8 @@ async function playTheory(page, expectedCards, { nextLabel = "Kerjain bareng" } 
 async function testLookBack(page, at) {
   const under = page.locator(".play>main").first(), box = page.getByRole("dialog", { name: "Langkahmu" });
   await under.locator("h1").first().waitFor();
+  // A step first looks at what fits on the screen, and a button may say something else after that.
+  await page.waitForTimeout(100);
   const before = await under.innerText(), written = JSON.stringify(await getJournal(page));
   await page.getByRole("button", { name: /^Langkahmu/ }).click();
   const rows = box.locator("li"), look = async (i) => {
@@ -326,7 +338,7 @@ async function testLookBack(page, at) {
 
 async function testMidExitAndResume(page, origin, lessonId, expectedIndex, totalScenes) {
   const savedBeforeExit = await getJournal(page);
-  await tapLocator(page.locator('header.bar a[href="#/"]'), page, "exit-mid");
+  await tapLocator(page.locator('header.bar a[href="/"]'), page, "exit-mid");
   await page.locator("nav").waitFor({ state: "visible" });
   const places = await getPlaces(page);
   const bm = places.find((p) => p.lesson === lessonId);

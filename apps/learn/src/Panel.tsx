@@ -15,6 +15,7 @@ import { tasks } from "./lessons/proyek";
 import { lookAt, noteOf, Sign, WORDS } from "./Sign";
 import { Barcode, Wall } from "./Vectors";
 import css from "./Panel.module.css";
+import { to } from "./lib/route";
 
 type Spot = Trunk | Sub | Skill;
 type OnPick = (one: Spot) => void;
@@ -27,13 +28,13 @@ const doorOf = (lesson: Lesson, state: string) => (resumeAt(lesson) ? "Lanjut" :
 const chipOf = (spot: Spot, trunks: Trunk[]): [look: string, text: string] => {
   if (spot.kind === "skill") { const look = lookAt(spot, trunks); return [look, WORDS[look]]; }
   const look = lookOf(spot);
-  return [look, look === "whole" ? "Lulus" : look === "ready" ? (spot.kind === "sub" ? "Siap ujian" : "Proyek") : look === "none" ? WORDS.none : `${spot.passed}/${spot.total}`];
+  return [look, look === "whole" ? "Lulus" : look === "ready" ? (spot.kind === "sub" ? "Siap ujian" : "Proyek") : look === "none" || (spot.kind === "trunk" && spot.soon) ? WORDS.none : `${spot.passed}/${spot.total}`];
 };
 
 /** What is chosen in the tree: what it is, how it stands, and always one way to go on. */
-export function About({ spot, ...shared }: { spot: Spot } & Shared) {
+export function About({ spot, inert, ...shared }: { spot: Spot; /** Something lies over it. */ inert?: boolean } & Shared) {
   return (
-    <section className={`about ${css.about}`} aria-label="Skill yang dipilih">
+    <section className={`about ${css.about}`} inert={inert} aria-label="Skill yang dipilih">
       <div className={`board ${css.board}`} aria-hidden="true"><Wall lights /></div>
       {spot.kind === "trunk" ? <AboutTrunk trunk={spot} {...shared} /> : spot.kind === "sub" ? <AboutSub sub={spot} {...shared} /> : <AboutSkill skill={spot} {...shared} />}
       {!journal.isKept() && <p className={css.warn}>Browser ini menolak menyimpan. Progresmu hilang saat halaman ditutup.</p>}
@@ -70,13 +71,13 @@ const Foot = ({ pose, label, children }: { pose: keyof typeof cats; label: strin
 /** Everything left here is locked, so point at what opens it. */
 const Unlock = ({ own, all }: { own: Skill[]; all: Entry[] }) => {
   const shut = own.find((skill) => skill.state === "locked")!, first = firstStep(shut.lesson!, all);
-  return <><p className={`soon ${css.soon}`}>Skill di sini masih terkunci. Ini yang membukanya.</p><a className="go" href={`#/${first.id}`}>Kerjakan {first.name}</a></>;
+  return <><p className={`soon ${css.soon}`}>Skill di sini masih terkunci. Ini yang membukanya.</p><a className="go" href={to(first.id)}>Kerjakan {first.name}</a></>;
 };
 /** Nothing to do here yet, so point at what there is. */
 const Instead = ({ next, say }: { next?: Next; say: string }) => (
   <>
     <p className={`soon ${css.soon}`}>{say}</p>
-    {next && <a className="go" href={`#/${next.id}`}>{next.kind === "lesson" ? `Coba dulu: ${next.lesson.name}` : next.kind === "exam" ? `Coba dulu: Ujian ${exams[next.part]!.name}` : `Coba dulu: Proyek ${tasks[next.trunk]!.name}`}</a>}
+    {next && <a className="go" href={to(next.id)}>{next.kind === "lesson" ? `Coba dulu: ${next.lesson.name}` : next.kind === "exam" ? `Coba dulu: Ujian ${exams[next.part]!.name}` : `Coba dulu: Proyek ${tasks[next.trunk]!.name}`}</a>}
   </>
 );
 const isShut = (own: Skill[]) => own.some((skill) => skill.state === "locked");
@@ -90,27 +91,27 @@ function AboutTrunk({ trunk, trunks, all, next, onPick }: { trunk: Trunk } & Sha
   return (
     <>
       <Head tag="SKILL INDUK" trunks={trunks} spot={trunk} cells={own} />
-      <p>{trunk.about}</p>
+      <p>{trunk.about}{trunk.soon && own.some((skill) => skill.lesson) && " Materinya belum lengkap, tapi yang sudah jadi boleh dicoba."}</p>
       {needs.length > 0 && <Rows title="Syaratnya" items={needs.map((spot) => ({ spot, done: spot.mastery === 1 }))} trunks={trunks} onPick={onPick} />}
       {!whole && <Rows title="Lulus ujian semua ini" items={trunk.subs.map((spot) => ({ spot, done: spot.state === "whole" }))} trunks={trunks} onPick={onPick} />}
       <Foot pose={whole ? "keren" : trunk.ready ? "sapa" : "fokus"} label={trunk.mark}>
         {whole ? <p className={css.proven}>Proyekmu diterima. {trunk.name} sudah kamu kuasai.</p> : !trunk.ready && <p className={css.free}>{task ? "Terakhir, kirim proyekmu." : "Terakhir, kirim proyek. Tugasnya lagi disusun."}</p>}
         {sent?.status === "waiting" && <p className={css.free}>Proyekmu lagi diperiksa.</p>}
         {sent?.status === "returned" && trunk.ready && <p className={css.free}>Proyekmu perlu diperbaiki sedikit lagi.</p>}
-        {trunk.ready ? <a className="go" href={`#/proyek/${trunk.id}`}>{sent?.status === "waiting" ? "Lihat kiriman" : sent ? "Perbaiki proyek" : "Kirim proyek"}</a>
-          : whole ? <a className="quiet" href={`#/proyek/${trunk.id}`}>Lihat proyek</a>
-          : ready ? <a className="go" href={`#/${examId(ready.id)}`}>Ujian {ready.name}</a>
-          : todo && !needs.length ? <a className="go" href={`#/${todo.lesson!.id}`}>{doorOf(todo.lesson!, todo.state)}: {todo.name}</a>
+        {trunk.ready ? <a className="go" href={to(`proyek/${trunk.id}`)}>{sent?.status === "waiting" ? "Lihat kiriman" : sent ? "Perbaiki proyek" : "Kirim proyek"}</a>
+          : whole ? <a className="quiet" href={to(`proyek/${trunk.id}`)}>Lihat proyek</a>
+          : ready ? <a className="go" href={to(examId(ready.id))}>Ujian {ready.name}</a>
+          : todo && !needs.length ? <a className="go" href={to(todo.lesson!.id)}>{doorOf(todo.lesson!, todo.state)}: {todo.name}</a>
           : isShut(own) ? <Unlock own={own} all={all} />
           : <Instead next={next} say={!todo && own.some((skill) => skill.lesson) ? "Semua yang sudah jadi di sini sudah kamu kuasai. Sisanya lagi disiapkan." : "Belum ada yang bisa dikerjakan di sini."} />}
-        {task && !trunk.ready && !whole && <a className={css.over} href={`#/proyek/${trunk.id}`}>Lihat tugas proyeknya</a>}
+        {task && !trunk.ready && !whole && <a className={css.over} href={to(`proyek/${trunk.id}`)}>Lihat tugas proyeknya</a>}
       </Foot>
     </>
   );
 }
 
 function AboutSub({ sub, trunks, all, next, onPick }: { sub: Sub } & Shared) {
-  const todo = toDo(sub.skills, trunks), last = sub.exam ? examResult(all, sub.id) : null, unmade = sub.skills.every((skill) => !skill.lesson), exam = `#/${examId(sub.id)}`;
+  const todo = toDo(sub.skills, trunks), last = sub.exam ? examResult(all, sub.id) : null, unmade = sub.skills.every((skill) => !skill.lesson), exam = to(examId(sub.id));
   return (
     <>
       <Head tag={trunks.find((trunk) => trunk.subs.some((one) => one.key === sub.key))!.name.toUpperCase()} trunks={trunks} spot={sub} cells={sub.skills} />
@@ -124,7 +125,7 @@ function AboutSub({ sub, trunks, all, next, onPick }: { sub: Sub } & Shared) {
           : sub.state === "ready" ? <a className="go" href={exam}>{last ? "Coba ujian lagi" : "Ikut ujian"}</a>
           : sub.state === "whole" ? <a className="quiet" href={exam}>Latihan ujian</a>
           : <>
-            {todo ? <a className="go" href={`#/${todo.lesson!.id}`}>{doorOf(todo.lesson!, todo.state)}: {todo.name}</a> : isShut(sub.skills) ? <Unlock own={sub.skills} all={all} /> : <Instead next={next} say={sub.skills.every((skill) => skill.lesson) ? "Semua skill di sini sudah lulus." : "Yang sudah jadi di sini sudah lulus."} />}
+            {todo ? <a className="go" href={to(todo.lesson!.id)}>{doorOf(todo.lesson!, todo.state)}: {todo.name}</a> : isShut(sub.skills) ? <Unlock own={sub.skills} all={all} /> : <Instead next={next} say={sub.skills.every((skill) => skill.lesson) ? "Semua skill di sini sudah lulus." : "Yang sudah jadi di sini sudah lulus."} />}
             {sub.exam && <a className={css.over} href={exam}>Udah bisa? Langsung ujian</a>}
           </>}
       </Foot>
@@ -155,8 +156,8 @@ function AboutSkill({ skill, skills, trunks, all, next, onPick }: { skill: Skill
         {more}
         <Parts lesson={lesson} at={0} />
         <Foot pose="fokus" label={lesson.code}>
-          <a className="go" href={`#/${first.id}`}>Kerjakan {first.name}</a>
-          {sub.exam && <a className={css.over} href={`#/${examId(sub.id)}`}>Udah bisa? Ujian {sub.name}</a>}
+          <a className="go" href={to(first.id)}>Kerjakan {first.name}</a>
+          {sub.exam && <a className={css.over} href={to(examId(sub.id))}>Udah bisa? Ujian {sub.name}</a>}
         </Foot>
       </>
     );
@@ -172,8 +173,8 @@ function AboutSkill({ skill, skills, trunks, all, next, onPick }: { skill: Skill
       {opens.length > 0 && <Rows title="Membuka" items={opens.map(({ to, reason }) => ({ spot: to, done: isDone(to), reason }))} trunks={trunks} onPick={onPick} />}
       {more}
       <Foot pose={isDone(skill) ? "keren" : "sapa"} label={lesson.code}>
-        <a className="go" href={`#/${lesson.id}`}>{doorOf(lesson, state)}</a>
-        {at > 0 && <a className={css.over} href={`#/${lesson.id}`} onClick={() => place.clear(lesson.id)}>Ulang dari awal</a>}
+        <a className="go" href={to(lesson.id)}>{doorOf(lesson, state)}</a>
+        {at > 0 && <a className={css.over} href={to(lesson.id)} onClick={() => place.clear(lesson.id)}>Ulang dari awal</a>}
       </Foot>
     </>
   );

@@ -1,0 +1,50 @@
+.head { flex:none; display:flex; flex-wrap:wrap; align-items:center; background:var(--line); color:var(--bright); font:600 .9rem/1.3 var(--mono); }
+.head > span { padding:8px 14px; }
+.head > button { min-height:44px; margin-left:auto; padding:4px 14px; border:0; background:var(--on-accent); color:var(--accent); font:600 .95rem/1.2 var(--body); }
+.head > button:hover { background:var(--on-accent); color:var(--bright); }
+.head > button:focus-visible { outline-offset:-4px; }
+.sheet { display:grid; align-content:start; padding:8px 14px 12px; }
+.command { display:block; color:var(--bright); font:600 1rem/1.5 var(--mono); overflow-wrap:anywhere; }
+.command i { color:var(--dim); font-style:normal; }
+.old { min-width:0; padding:2px 0; }
+.old .command { display:inline; color:var(--text); }
+.old summary { display:flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; list-style:none; }
+.old summary::after { content:"jawaban"; flex:none; margin-left:auto; color:var(--accent); font:600 .9rem/1.3 var(--body); text-decoration:underline; }
+.old summary::-webkit-details-marker { display:none; }
+.out { min-width:0; margin:4px 0; padding:8px 10px; border-left:4px solid var(--line); background:var(--bg); color:var(--text); font:500 .92rem/1.45 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere; tab-size:4; }
+.out [data-line] { display:block; margin-inline:-10px; padding-inline:10px; }
+.out [data-line=head] { color:var(--muted); }
+.out [data-line=old] { background:var(--panel); color:var(--text); }
+.out [data-line=new] { background:var(--panel); color:var(--accent); }
+.last { min-width:0; padding-top:4px; }
+.last p { margin:4px 0 0; color:var(--muted); }
+/* In Indonesian, and outside the part that scrolls: this is what a learner reads first. */
+.note { flex:none; margin:0; padding:8px 14px 10px; border-top:var(--border-thin); background:var(--ink-strong); color:var(--bright); line-height:1.4; }
+.prompt { flex:none; display:flex; align-items:center; border-top:var(--border-thin); background:var(--panel); }
+.prompt span { padding-left:14px; color:var(--dim); font:600 1.05rem/1 var(--mono); }
+.prompt input { flex:1; min-width:0; min-height:48px; padding:4px 8px; border:0; background:none; color:var(--bright); font:600 1.02rem/1.3 var(--mono); }
+.prompt input::placeholder { color:var(--muted); font-weight:400; }
+.prompt input:focus-visible { outline:3px solid var(--accent); outline-offset:-3px; }
+.prompt button { min-width:52px; min-height:48px; border:0; border-left:var(--border-thin); background:var(--ink-strong); color:var(--accent); font:600 1.1rem/1 var(--mono); }
+.prompt button:disabled { color:var(--muted); }
+.pieces { flex:none; display:grid; gap:6px; padding:8px; border-top:var(--border-thin); background:var(--panel); }
+.pieces > div { display:flex; flex-wrap:wrap; gap:5px; }
+.pieces button { flex:0 1 auto; min-width:44px; min-height:44px; padding:4px 10px; border:var(--border-thin); background:var(--ink-strong); color:var(--accent); font:600 1rem/1.2 var(--mono); overflow-wrap:anywhere; touch-action:manipulation; }
+.pieces button:hover { background:var(--text); color:var(--on-accent); }
+@media (hover:none) { .pieces button:hover:not(:active) { background:var(--ink-strong); color:var(--accent); } }
+@media (min-width:700px) {
+  .out { margin-block:2px; padding-block:5px; line-height:1.32; }
+  .out[data-large] { padding-block:10px; font-size:1.12rem; line-height:1.5; }
+  /* One row after the other: what is saved here goes to the answer above. */
+  .pieces { display:flex; flex-wrap:wrap; gap:5px; }
+  .pieces > div { display:contents; }
+}
+@media (max-width:699px) {
+  .note { padding:7px 10px 9px; }
+  .sheet { padding:4px 10px 10px; }
+  .command { font-size:.95rem; }
+  .out { padding:6px 8px; font-size:.86rem; line-height:1.4; }
+  .pieces { gap:4px; padding:5px; }
+  .pieces > div { gap:4px; }
+  .pieces button { flex-grow:1; padding-inline:7px; font-size:.95rem; }
+}

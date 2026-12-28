@@ -19,11 +19,12 @@ export function Serve({onSolved,onHint,onNext}:{onSolved?:()=>void;onHint?:()=>v
   const wait=waitOf(people,guards), quick=wait<=GOAL, running=phase==="running", done=phase==="done";
   const change=(set:(value:number)=>void,value:number)=>{ if(running) return; setPhase("ready"); set(value); };
   const dini:Mood=!done?"Biasa":quick?"Senang":wait>60?"Tidur":"Bingung";
-  return <Frame part="seribu" shot="wide" tools focus={solved?"solved":"start"}
+  return <Frame part="seribu" shot="wide" tools focus={solved?"solved":"start"} turn={shown} feedback={solved?"right":undefined}
+    hint={!solved && shown<hints.length ? {label:shown?"Petunjuk lagi":"Petunjuk",open:()=>{ if(running) return; setPhase("ready"); reveal(shown+1); onHint?.(); }} : undefined}
     status={<>
       <p className={css.task}>{tell("Seribu orang mengirim [request] bareng. Dini paling belakang.")}</p>
       <p>Bikin Dini menunggu paling lama {GOAL} detik. Seribu orangnya tetap datang.</p>
-      {solved ? <p className={css.right}>✓ Dapat. Antreannya dibagi ke {guards} server, jadi Dini cuma menunggu {spell(wait)}.</p>
+      {solved ? <p className={css.right}>Dapat. Antreannya dibagi ke {guards} server, jadi Dini cuma menunggu {spell(wait)}.</p>
         : done ? <p className={css.hint}>{quick ? `Cepat, tapi yang datang cuma ${people} orang. Coba waktu seribu orang datang.` : `× Dini menunggu ${spell(wait)}. Server-nya cuma ${guards}, jadi yang lain harus antre.`}</p>
         : hints.slice(0,shown).map(hint=><p key={hint} className={css.hint}>{hint}</p>)}
     </>}
@@ -32,12 +33,9 @@ export function Serve({onSolved,onHint,onNext}:{onSolved?:()=>void;onHint?:()=>v
         <button className={`${css.tool} ${css.cycle}`} aria-disabled={running} onClick={()=>change(setPeople,after(crowds,people))}>{people} orang</button>
         <button className={`${css.tool} ${css.cycle}`} aria-disabled={running} onClick={()=>change(setGuards,after(teams,guards))}>{guards} server</button>
       </div>
-      <div className={css.pair} data-main="">
-        {shown<hints.length && <button className={css.tool} onClick={()=>{ if(running) return; setPhase("ready"); reveal(shown+1); onHint?.(); }}>{shown?"Colek lagi":"Colek dikit"}</button>}
-        <button aria-disabled={running} onClick={()=>{ if(!running) setPhase("running"); }}>{running?"Lagi dilayani…":"Buka pintunya"}</button>
-      </div>
+      <button aria-disabled={running} onClick={()=>{ if(!running) setPhase("running"); }}>{running?"Lagi dilayani…":"Mulai layani"}</button>
     </>}>
-    <Actor cat="Dini" mood={dini}>{!done?(running?"Giliranku kapan?":"Aku paling belakang…"):quick?"Kebuka!":wait>60?"Zzz… sudah belum?":"Lama, ya…"}</Actor>
+    <Actor cat="Dini" mood={dini} feedback={solved?"right":undefined}>{!done?(running?"Giliranku kapan?":"Aku paling belakang…"):quick?"Kebuka!":wait>60?"Zzz… sudah belum?":"Lama, ya…"}</Actor>
     <section className={css.devices}>
       <div className={css.line}>
         <Crowd people={people} guards={guards} phase={phase} clock={clock} onDone={()=>{

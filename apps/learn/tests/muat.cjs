@@ -58,7 +58,7 @@ const OWN = /\/assets\/nurut-[\w-]+\.js$/;
     await poor.context.setOffline(false);
     await again().click();
     await comic(poor.page);
-    assert.equal(await poor.page.evaluate(() => location.hash), "#/nurut");
+    assert.equal(await poor.page.evaluate(() => location.pathname), "/materi/instruksi");
     await poor.context.close();
     console.log("muat.cjs: materi diunduh saat dibuka, jalan tanpa internet, dan bisa dicoba lagi");
   } finally { await browser.close(); }

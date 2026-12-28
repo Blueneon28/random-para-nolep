@@ -4,16 +4,18 @@ import { journal } from "./lib/journal";
 import { knownIn, type Next, passedIn, progressOf, resumeAt } from "./lib/progress";
 import { connections, lookOf, type Skill, type Sub, treeOf, type Trunk } from "./lib/tree";
 import { useJournal } from "./lib/useJournal";
-import { DOT, mountGlitch, type Torn } from "./lib/glitch";
+import { mountGlitch, NEAR, type Thread, type Torn } from "./lib/glitch";
 import { isCalm, useSettings } from "./lib/settings";
 import { usePalette } from "./lib/palette";
+import { Finder } from "./Finder";
 import { About } from "./Panel";
 import { Top } from "./Top";
 import { Strip } from "./Vectors";
 import { examId, exams } from "./lessons/kasus-ujian";
 import { tasks } from "./lessons/proyek";
-import { type Look, lookAt, noteOf, Sign, WORDS } from "./Sign";
+import { type Look, lookAt, noteOf, outlineOf, Sign, WORDS } from "./Sign";
 import css from "./SkillTree.module.css";
+import { to } from "./lib/route";
 
 /** The six-sided cell every skill and badge is drawn in. `broken` runs from 1, torn, to 0, whole. */
 export const Hex = ({ mark, broken, className = "" }: { mark: string; broken?: number; className?: string }) => (
@@ -55,9 +57,12 @@ function routeBetween(from: Skill, to: Skill) {
   return { extent, path: `M${from.x} ${from.y} Q${cx} ${cy} ${to.x} ${to.y}`, arrows };
 }
 
+const SOON = WORDS.none.toLowerCase();
 const labelScale = (zoom: number) => String(Math.max(1, Math.min(3.6, 0.85 / zoom)));
 const [FARTHEST, CLOSEST] = [0.03, 1.7];
 const SIZE = { trunk: 190, sub: 104, skill: 64 };
+/** The zoom from which each kind carries its name. Further away the canvas draws all there is to see of it. */
+const NAMED = { trunk: 0, sub: 0.31, skill: 0.5 };
 type View = { x: number; y: number; k: number };
 const chevrons = "M-23 -14H-12L-1 0L-12 14H-23L-12 0ZM-5 -14H6L18 0L6 14H-5L7 0Z";
 
@@ -137,7 +142,7 @@ function Tree({ onStale }: { onStale: () => void }) {
   const links = connections(skills);
   const focus = spot?.kind === "skill" ? spot : null;
   const near = new Set(links.flatMap(({ from, to }) => from === focus ? [to] : to === focus ? [from] : []));
-  const [list, setList] = useState(false), [legend, setLegend] = useState(false);
+  const [list, setList] = useState(false), [legend, setLegend] = useState(false), [finding, setFinding] = useState(false);
   const lights = currents(trunks, earlier.passed, passed, sent ? picked ?? "" : null);
   const pane = useRef<HTMLDivElement>(null), world = useRef<HTMLDivElement>(null);
   const view = useRef<View>({ x: 0, y: 0, k: 0.8 }), flight = useRef(0);
@@ -177,12 +182,10 @@ function Tree({ onStale }: { onStale: () => void }) {
     // Names stay readable from far away, where only the parents carry one.
     const up = labelScale(k);
     // Scope the inherited value to its consumers instead of the whole map.
-    sheet.querySelectorAll<HTMLElement>(".trunk .name, .guide-cat span, .node:focus").forEach(node => node.style.setProperty("--up", up));
-    sheet.toggleAttribute("data-far", k < 0.5);
-    sheet.toggleAttribute("data-overview", k < 0.31);
-    // First the skills shrink to dots, then the parts as well.
-    sheet.toggleAttribute("data-dots", k * SIZE.skill < DOT);
-    sheet.toggleAttribute("data-bare", k * SIZE.sub < DOT);
+    sheet.querySelectorAll<HTMLElement>(".trunk .name, .guide-cat span, .node:focus").forEach(node => { if (node.style.getPropertyValue("--up") !== up) node.style.setProperty("--up", up); });
+    sheet.toggleAttribute("data-still", k < NEAR);
+    sheet.toggleAttribute("data-far", k < NAMED.skill);
+    sheet.toggleAttribute("data-overview", k < NAMED.sub);
     // Points at the cat when it is out of view.
     const sign = pointer.current, to_ = target.current;
     if (!sign) return;
@@ -193,8 +196,8 @@ function Tree({ onStale }: { onStale: () => void }) {
     sign.hidden = !away || (chosen.current?.key === to_?.key && Math.abs(dx) < w && dy < h && dy > -h);
     if (!sign.hidden) {
       const by = Math.min((w - 34) / Math.abs(dx || 1), (h - 34) / Math.abs(dy || 1));
-      const top = Math.max(66, Math.min(h * 2 - 92, h + dy * by));
-      // Beside the column of buttons, not under it.
+      // Below the button that looks for a name, and beside the column of buttons, not under them.
+      const top = Math.max(w + dx * by < 210 ? 122 : 66, Math.min(h * 2 - 92, h + dy * by));
       const left = toolsLeft > w && top + 30 > toolsTop ? Math.min(toolsLeft - 32, w + dx * by) : w + dx * by;
       sign.style.transform = `translate(${left}px,${top}px)`;
       sign.style.setProperty("--way", `${Math.atan2(dy, dx)}rad`);
@@ -273,17 +276,18 @@ function Tree({ onStale }: { onStale: () => void }) {
 
   const cells = spots.map((one): Torn => {
     const wide = one.kind !== "skill", look = wide ? lookOf(one) : lookAt(one, trunks);
-    return { key: one.key, x: one.x, y: one.y, size: SIZE[one.kind], look, picked: picked === one.key, wait: one.kind === "trunk" ? 1.6 : 1, harm: look === "none" ? 0 : wide ? brokenOf(one) : { locked: 1, open: 0.75, now: 0.75 }[look as string] ?? 0 };
+    return { key: one.key, x: one.x, y: one.y, size: SIZE[one.kind], look, from: NAMED[one.kind], mark: one.kind === "trunk" ? undefined : one.mark, sign: wide ? undefined : outlineOf(look), picked: picked === one.key, wait: one.kind === "trunk" ? 1.6 : 1, harm: look === "none" ? 0 : wide ? brokenOf(one) : { locked: 1, open: 0.75, now: 0.75 }[look as string] ?? 0 };
   });
   const whole = (one: Torn) => ["whole", "done", "again", "firm", "proven"].includes(one.look) && !one.harm;
   // Whole ones come last, so passing a skill does not reshuffle the tears of the others.
   const torn = [...cells.filter((one) => !whole(one)), ...cells.filter((one) => whole(one) && one.size !== SIZE.trunk).map((one) => ({ ...one, whole: true }))];
   const news = JSON.stringify(torn.map((one) => [one.key, one.look, one.harm, one.picked]));
+  const threads = threadsOf(trunks, links, passed), woven = JSON.stringify(threads);
   useEffect(() => {
     if (list) return;
     const box = pane.current!;
     tears.current = mountGlitch(paper.current!, isCalm, colours);
-    tears.current.set(torn);
+    tears.current.set(torn); tears.current.join(threads);
     if (closed && !sent) show({ x: closed.x, y: closed.y, k: Math.min(0.62, box.clientWidth / 560) });
     else if (healed && !sent) {
       // The parent, the part and its skills, all in view, clear of the buttons below.
@@ -316,6 +320,7 @@ function Tree({ onStale }: { onStale: () => void }) {
   useEffect(() => show(view.current), [guide?.key, show]);
 
   useEffect(() => tears.current?.set(torn), [news]);
+  useEffect(() => tears.current?.join(threads), [woven]);
   // Settings change the look of a still picture too.
   const { motion } = useSettings();
   useEffect(() => tears.current?.paint(), [motion]);
@@ -361,7 +366,7 @@ function Tree({ onStale }: { onStale: () => void }) {
   const up = (event: PointerEvent) => { fingers.current.delete(event.pointerId); };
 
   /** Every way to choose goes through here, so the legend never stays open over what was chosen. */
-  const choose = (one: Trunk | Sub | Skill, to: (() => View) | null, way: typeof trail.current = []) => { aim.current = to; trail.current = way; setLegend(false); setPicked(one.key); setSent((count) => count + 1); };
+  const choose = (one: Trunk | Sub | Skill, to: (() => View) | null, way: typeof trail.current = []) => { aim.current = to; trail.current = way; setLegend(false); setFinding(false); setPicked(one.key); setSent((count) => count + 1); };
   const pick = (one: Trunk | Sub | Skill) => {
     if (moved.current) return;
     // From far off, a parent opens up. Up close, the tree stays where the hand left it.
@@ -375,6 +380,8 @@ function Tree({ onStale }: { onStale: () => void }) {
     if (back) choose(one, () => framed(one, last.view), way.slice(0, -1));
     else choose(one, () => centred(one, one.kind === "trunk" ? 0.62 : 0.85), [...way, { from: picked!, to: one.key, view: view.current }]);
   };
+  /** From the list of names: the map goes there, and the panel says what it is. */
+  const visit = (one: Trunk | Sub | Skill) => { moved.current = false; land.current = ""; choose(one, () => centred(one, one.kind === "trunk" ? 0.62 : 0.85)); };
   /** Arrow keys go to the closest skill that way. */
   const steer = (event: KeyboardEvent) => {
     if (event.key === "Escape") return legend ? setLegend(false) : setPicked(null);
@@ -392,7 +399,7 @@ function Tree({ onStale }: { onStale: () => void }) {
 
   const button = (one: Trunk | Sub | Skill) => {
     const wide = one.kind !== "skill", look = wide ? lookOf(one) : lookAt(one, trunks);
-    const count = one.kind === "skill" ? "" : one.kind === "sub" && one.state !== "learning" ? { ready: "siap ujian", whole: "lulus" }[one.state] : one.kind === "trunk" && one.mastery === 1 ? "dikuasai" : one.kind === "trunk" && one.ready ? "proyek" : `${one.passed}/${one.total}`;
+    const count = one.kind === "skill" ? "" : one.kind === "sub" && one.state !== "learning" ? { ready: "siap ujian", whole: "lulus" }[one.state] : one.kind === "trunk" && one.mastery === 1 ? "dikuasai" : one.kind === "trunk" && one.ready ? "proyek" : one.kind === "trunk" && one.soon ? SOON : `${one.passed}/${one.total}`;
     const name = one.kind === "skill" ? one.label ?? one.name : one.name, note = wide ? `. ${one.kind === "trunk" ? "Skill induk" : "Sub-induk"}` : `, ${noteOf({ ...one, state: look as Look })}`;
     const fresh = !wide && !!one.lesson && one.state !== "locked" && earlier.trunks.some((trunk) => trunk.subs.some((sub) => sub.skills.some((old) => old.key === one.key && old.state === "locked")));
     return (
@@ -402,7 +409,7 @@ function Tree({ onStale }: { onStale: () => void }) {
         data-distant={!wide && sent > 0 && focus && near.size > 0 && one !== focus && !near.has(one) || undefined} data-state={look} data-fresh={fresh || undefined} style={{ left: one.x, top: one.y, "--lag": `${(spots.indexOf(one) * 0.71) % 4.6}s` } as CSSProperties} onClick={() => pick(one)}>
         <Hex mark={one.mark} broken={wide ? brokenOf(one) : undefined} />
         {!wide && look !== "none" && <span className={css.badge} data-look={look}><Sign look={look} /></span>}
-        <span className={`name ${css.name}`}>{name}{wide && <small>{count}</small>}</span>
+        <span className={`name ${css.name}`}>{name}{wide && <small data-soon={count === SOON || undefined}>{count}</small>}</span>
         <span className="sr">{note}</span>
       </button>
     );
@@ -410,13 +417,15 @@ function Tree({ onStale }: { onStale: () => void }) {
 
   return (
     <div className={`map ${css.map}`} data-open={(!list && !!spot) || undefined} onPointerDownCapture={touch} onKeyDownCapture={touch} onWheelCapture={touch} onClickCapture={touch}>
-      <Top><button type="button" className="help" onClick={() => setList(!list)}>{list ? "Lihat pohon" : "Versi teks"}</button><a href="#/">Menu</a></Top>
-      <main>
+      <Top><button type="button" className="help" onClick={() => setList(!list)}>{list ? "Lihat pohon" : "Versi teks"}</button><a href={to("")}>Menu</a></Top>
+      {/* The list lies over the buttons of the map, so those are out of reach while it is open. A press beside it closes it. */}
+      <main onClick={(event) => { if (finding && !(event.target as Element).closest("#cari")) setFinding(false); }}>
         <h1 className="sr" aria-describedby={list ? undefined : "versi-teks"}>Skill tree</h1>
         {!list && <p id="versi-teks" className="sr">Ada versi teks. Tombolnya tepat sebelum judul ini.</p>}
         {list ? <List trunks={trunks} next={next} known={knownIn(all)} /> : <>
-          <div className={`pane ${css.pane}`} ref={pane} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={steer}
-            onClick={(event) => { if (!moved.current && !(event.target as Element).closest(".node,.tools,.pointer,#legend")) { setPicked(null); setLegend(false); } }}>
+          <Finder trunks={trunks} spot={spot} open={finding} onOpen={setFinding} onPick={visit} />
+          <div className={`pane ${css.pane}`} ref={pane} inert={finding} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={steer}
+            onClick={(event) => { if (!moved.current && !(event.target as Element).closest(".node,.tools,.pointer,#legend")) { setPicked(null); setLegend(false); setFinding(false); } }}>
             <div className={`world ${css.world}`} ref={world}>
               <svg width="1" height="1" aria-hidden="true">
                 {trunks.flatMap((to) => to.needs.map((id) => { const from = trunks.find((one) => one.id === id)!; return <line key={id + to.id} className={css.join} x1={from.x} y1={from.y} x2={to.x} y2={to.y} data-on={from.mastery >= 0.5 || undefined} />; }))}
@@ -455,7 +464,7 @@ function Tree({ onStale }: { onStale: () => void }) {
               </div>}
             </div>
             <button type="button" className={`pointer ${css.pointer}`} ref={pointer} hidden aria-label="Ke skill yang disarankan" onPointerDown={(event) => event.stopPropagation()} onClick={() => choose(home, homeView)}><i /></button>
-            <Strip className={`status ${css.status}`} text={trunks.map((trunk) => `${trunk.name} ${trunk.passed}/${trunk.total}`).join(" /// ")} />
+            <Strip className={`status ${css.status}`} text={trunks.map((trunk) => `${trunk.name} ${trunk.soon ? SOON : `${trunk.passed}/${trunk.total}`}`).join(" /// ")} />
             <div className={`tools ${css.tools}`} onPointerDown={(event) => event.stopPropagation()}>
               <button type="button" aria-label="Perbesar" onClick={() => centre(1.35)}>+</button>
               <button type="button" aria-label="Perkecil" onClick={() => centre(1 / 1.35)}>-</button>
@@ -464,7 +473,7 @@ function Tree({ onStale }: { onStale: () => void }) {
             </div>
             <Legend open={legend} />
           </div>
-          {spot && <About spot={spot} skills={skills} trunks={trunks} all={all} next={next} onPick={goTo} />}
+          {spot && <About spot={spot} skills={skills} trunks={trunks} all={all} next={next} onPick={goTo} inert={finding && matchMedia("(max-width:699px)").matches} />}
         </>}
       </main>
     </div>
@@ -488,6 +497,25 @@ const lines = (trunks: Trunk[], passed: Set<string>): Line[] => trunks.flatMap((
   ]),
   ...trunks.filter((to) => to.needs.includes(trunk.id) && trunk.mastery >= 0.5).map((to): Line => [trunk, to, "join"]),
 ]);
+/** Every line of the map in a few paths, one for each way a line can look. */
+function threadsOf(trunks: Trunk[], links: ReturnType<typeof connections>, passed: Set<string>): Thread[] {
+  const paths = new Map<string, Thread>();
+  const add = (path: string, tone: Thread["tone"], rest: Omit<Thread, "path" | "tone">) => {
+    const key = tone + JSON.stringify(rest), one = paths.get(key);
+    if (one) one.path += path; else paths.set(key, { path, tone, ...rest });
+  };
+  const line = (from: Trunk | Sub | Skill, to: Trunk | Sub | Skill, on: boolean, wide: number) => add(`M${from.x} ${from.y}L${to.x} ${to.y}`, on ? "--accent" : "--path-off", on ? { wide: wide * 0.6 } : { wide: wide * 0.45, faint: 0.8 });
+  for (const to of trunks) for (const id of to.needs) { const from = trunks.find((one) => one.id === id)!; line(from, to, from.mastery >= 0.5, 18); }
+  for (const { from, to, required } of links) if (required) {
+    const learned = !!from.lesson && passed.has(from.lesson.id);
+    add(routeBetween(from, to).path, learned ? "--accent" : "--path-on", { wide: 3, faint: learned ? 0.6 : 0.45, from: 0.2 });
+  }
+  for (const trunk of trunks) for (const sub of trunk.subs) {
+    line(trunk, sub, sub.passed > 0, 9);
+    for (const skill of sub.skills) line(sub, skill, !!skill.lesson && passed.has(skill.lesson.id), 5);
+  }
+  return [...paths.values()];
+}
 /**
  * Where light runs right now. A skill passed since the last visit sends it once,
  * all the way in. Choosing something sends it three times along what belongs to it.
@@ -520,17 +548,17 @@ const List = ({ trunks, next, known }: { trunks: Trunk[]; next?: Next; known: Se
   const missing = (skill: Skill) => listed.format(all.filter((other) => other.lesson && skill.lesson!.needs.includes(other.lesson.id) && !known.has(other.lesson.id)).map((other) => other.name));
   return (
     <div className={`listed ${css.listed}`}>
-      {next && <a className={`go ${css.first}`} href={`#/${next.id}`}>{doorTo(next, known.size > 0)}</a>}
+      {next && <a className={`go ${css.first}`} href={to(next.id)}>{doorTo(next, known.size > 0)}</a>}
       {trunks.map((trunk) => (
         <section key={trunk.key} aria-labelledby={`l-${trunk.id}`}>
-          <h2 id={`l-${trunk.id}`}>{trunk.name} <small>{trunk.passed}/{trunk.total}</small></h2>
+          <h2 id={`l-${trunk.id}`}>{trunk.name} <small>{trunk.soon ? WORDS.none : `${trunk.passed}/${trunk.total}`}</small></h2>
           <div>{trunk.subs.map((sub) => (
             <div key={sub.key}>
-              <h3>{sub.name}{sub.exam && <a href={`#/${examId(sub.id)}`}>{sub.state === "whole" ? "Lulus ujian" : sub.state === "ready" ? "Siap ujian" : "Ujian"}</a>}</h3>
+              <h3>{sub.name}{sub.exam && <a href={to(examId(sub.id))}>{sub.state === "whole" ? "Lulus ujian" : sub.state === "ready" ? "Siap ujian" : "Ujian"}</a>}</h3>
               {sub.skills.some((skill) => skill.lesson)
                 ? <ul className={css.rows}>{sub.skills.map((skill) => {
                   const look = lookAt(skill, trunks);
-                  return <li key={skill.key} data-look={look}><span className={css.badge} data-look={look}><Sign look={look} /></span>{skill.lesson && look !== "locked" ? <a href={`#/${skill.lesson.id}`}>{skill.name}</a> : <span>{skill.name}</span>}<small>{look === "locked" ? `Terkunci, butuh ${missing(skill)}` : noteOf({ ...skill, state: look })}</small></li>;
+                  return <li key={skill.key} data-look={look}><span className={css.badge} data-look={look}><Sign look={look} /></span>{skill.lesson && look !== "locked" ? <a href={to(skill.lesson.id)}>{skill.name}</a> : <span>{skill.name}</span>}<small>{look === "locked" ? `Terkunci, butuh ${missing(skill)}` : noteOf({ ...skill, state: look })}</small></li>;
                 })}</ul>
                 // Nothing here can be opened yet, so it takes one line instead of a row for each.
                 : <p className={css.soon}>Segera hadir: {listed.format(sub.skills.map((skill) => skill.name))}.</p>}

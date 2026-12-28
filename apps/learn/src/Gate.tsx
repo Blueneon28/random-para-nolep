@@ -12,6 +12,7 @@ import css from "./Profile.module.css";
 import { ProjectPage } from "./Proyek";
 import { Steps } from "./Side";
 import { StuckList } from "./StuckList";
+import { go, to } from "./lib/route";
 
 const ROUTES = ["masuk", "daftar", "lupa", "atur-ulang", "kenalan", "akun", "proyek", "admin"] as const;
 type Name = (typeof ROUTES)[number];
@@ -24,11 +25,11 @@ export function Gate({ route }: { route: string }) {
   const { status, user } = useAccount();
   const inside = ["kenalan", "akun", "proyek", "admin"].includes(name);
   const away = status !== "ready" ? null
-    : inside && !user ? "#/masuk"
-    : user && !user.username && name !== "kenalan" ? "#/kenalan"
-    : user?.username && !["akun", "atur-ulang", "proyek", "admin"].includes(name) ? (name === "masuk" && user.admin && drafts.any() ? "#/admin" : "#/")
+    : inside && !user ? to("masuk")
+    : user && !user.username && name !== "kenalan" ? to("kenalan")
+    : user?.username && !["akun", "atur-ulang", "proyek", "admin"].includes(name) ? (name === "masuk" && user.admin && drafts.any() ? to("admin") : to(""))
     : null;
-  useEffect(() => { if (away) location.replace(away); }, [away]);
+  useEffect(() => { if (away) go(away, { replace: true }); }, [away]);
   if (status === "loading" || away) return <div className="home gate"><Bar /><main><div className="form"><p role="status">Sebentar...</p></div></main></div>;
   if (status === "off") return <Off />;
   if (name === "daftar") return <Signup />;
@@ -47,7 +48,7 @@ function Off() {
   const again = async () => { setBusy(true); await account.load(); setBusy(false); setTries((count) => count + 1); };
   return (
     <Screen name="off" tone="ulang" mark="?" pose="tanya" title="Akun belum bisa dibuka" head="Main tetap jalan" detail={<p>Progresmu tersimpan di browser ini.</p>}>
-      <Board action={<ActionButton busy={busy} onClick={again}>Coba lagi</ActionButton>} more={<NavLink href="#/">Balik ke menu</NavLink>}>
+      <Board action={<ActionButton busy={busy} onClick={again}>Coba lagi</ActionButton>} more={<NavLink href={to("")}>Balik ke menu</NavLink>}>
         <p>Servernya nggak menjawab. Progresmu nggak hilang, dan kamu tetap bisa main.</p>
         <p role="status">{tries > 0 && !busy && "Masih belum menjawab. Coba lagi beberapa menit lagi."}</p>
       </Board>
@@ -84,7 +85,7 @@ function Signup() {
   return (
     <Screen name="daftar" tone="lanjut" mark={`${passed.size}/${made.length}`} pose="sapa" title={all.length ? "Simpan progresmu" : "Bikin akun"}
       head={all.length ? "Ini yang disimpan" : "Mulai dari nol"} detail={<><p>{all.length ? `${passed.size} dari ${made.length} materi lulus, plus catatanmu.` : "Main dulu tanpa akun juga boleh."}</p>{all.length > 0 && <Steps at={passed.size} of={made.length} />}</>}>
-      <Board form={props} action={<Submit busy={busy}>Bikin akun</Submit>} more={<Other ask="Sudah punya akun?" href="#/masuk">Masuk</Other>}>
+      <Board form={props} action={<Submit busy={busy}>Bikin akun</Submit>} more={<Other ask="Sudah punya akun?" href={to("masuk")}>Masuk</Other>}>
         <Google />
         <Field label="Email" name="email" type="email" autoComplete="email" error={errors.email} />
         <Field label="Kata sandi" name="password" type="password" autoComplete="new-password" hint="Minimal 8 huruf. Kalimat pendek juga boleh." error={errors.password} />
@@ -100,7 +101,7 @@ function Login({ came = "" }: { came?: string }) {
   return (
     <Screen name="masuk" tone="peta" mark="Hai" pose="keren" title="Masuk"
       head="Main tanpa akun bisa" detail={<p>Akun cuma buat menyimpan progres dan pindah perangkat.</p>}>
-      <Board form={props} action={<Submit busy={busy}>Masuk</Submit>} more={<><NavLink href="#/lupa">Lupa kata sandi</NavLink><Other ask="Belum punya akun?" href="#/daftar">Bikin akun</Other></>}>
+      <Board form={props} action={<Submit busy={busy}>Masuk</Submit>} more={<><NavLink href={to("lupa")}>Lupa kata sandi</NavLink><Other ask="Belum punya akun?" href={to("daftar")}>Bikin akun</Other></>}>
         {drafts.any() && <p role="status">Kamu sudah keluar dari akun. Catatan proyek yang belum kamu kirim masih ada di tab ini. Masuk lagi untuk melanjutkannya.</p>}
         <Alert>{Object.hasOwn(GOOGLE_SAYS, came) && GOOGLE_SAYS[came]}</Alert>
         <Google />
@@ -125,8 +126,8 @@ function Join() {
   }, (code) => (code === 401 ? { password: "Kata sandinya nggak cocok." } : code === 409 ? { form: "Akun ini sudah tersambung ke akun Google lain." } : {}));
   return (
     <Screen name="sambung" tone="lanjut" mark="+" pose="fokus" title="Sambungkan Google" told head="Cukup sekali" detail={<p>Habis ini kamu bisa masuk pakai Google atau kata sandi.</p>}>
-      <Board form={props} action={email === null ? <NavLink variant="primary" href="#/masuk">Balik ke Masuk</NavLink> : <Submit busy={busy}>Sambungkan</Submit>}
-        more={email !== null && <><NavLink href="#/lupa">Lupa kata sandi</NavLink><NavLink href="#/masuk">Batal</NavLink></>}>
+      <Board form={props} action={email === null ? <NavLink variant="primary" href={to("masuk")}>Balik ke Masuk</NavLink> : <Submit busy={busy}>Sambungkan</Submit>}
+        more={email !== null && <><NavLink href={to("lupa")}>Lupa kata sandi</NavLink><NavLink href={to("masuk")}>Batal</NavLink></>}>
         <div role="status">
           {email === undefined && <p>Sebentar...</p>}
           {email === null && <p>Waktunya habis. Ulangi dari tombol Google di layar Masuk.</p>}
@@ -145,9 +146,9 @@ function Forgot() {
   const [sent, setSent] = useState("");
   const { errors, busy, props } = useForm((read) => ({ email: mailError(read("email")) }), async (read) => { await account.forgot(read("email")); setSent(read("email")); }, () => ({}));
   return (
-    <Screen name="lupa" tone="ulang" mark="***" pose="tanya" title="Lupa kata sandi" bar={<a href="#/masuk">Masuk</a>}
+    <Screen name="lupa" tone="ulang" mark="***" pose="tanya" title="Lupa kata sandi" bar={<a href={to("masuk")}>Masuk</a>}
       head="Lupa itu wajar" detail={<p>Progresmu tetap ada. Yang diganti cuma kata sandinya.</p>}>
-      <Board form={props} action={sent ? <NavLink variant="primary" href="#/masuk">Balik ke Masuk</NavLink> : <Submit busy={busy}>Kirim tautan</Submit>}>
+      <Board form={props} action={sent ? <NavLink variant="primary" href={to("masuk")}>Balik ke Masuk</NavLink> : <Submit busy={busy}>Kirim tautan</Submit>}>
         <div role="status">{sent && <p>Kalau <b>{sent}</b> terdaftar, tautannya sampai dalam beberapa menit. Nggak ada? Cek folder spam. Nggak ada juga? Mungkin kamu daftar pakai email lain.</p>}</div>
         {!sent && <>
           <p>Kami kirim tautan buat bikin kata sandi baru.</p>
@@ -172,7 +173,7 @@ function Reset({ token }: { token: string }) {
   }, () => ({}));
   return (
     <Screen name="atur-ulang" tone="lanjut" mark="***" pose="fokus" title="Kata sandi baru" told head="Semua perangkat keluar" detail={<p>Habis ini kamu masuk lagi pakai kata sandi baru.</p>}>
-      <Board form={props} action={state === "ask" ? <Submit busy={busy}>Ganti kata sandi</Submit> : <NavLink variant="primary" href={state === "done" ? "#/masuk" : "#/lupa"}>{state === "done" ? "Masuk" : "Minta tautan baru"}</NavLink>}>
+      <Board form={props} action={state === "ask" ? <Submit busy={busy}>Ganti kata sandi</Submit> : <NavLink variant="primary" href={state === "done" ? to("masuk") : to("lupa")}>{state === "done" ? "Masuk" : "Minta tautan baru"}</NavLink>}>
         <div role="status">
           {state === "done" && <p>Kata sandinya sudah diganti.</p>}
           {state === "stale" && <p>Tautan ini sudah dipakai atau kedaluwarsa. Minta yang baru.</p>}
@@ -215,10 +216,10 @@ function Mine() {
     try { await leave(); } catch { undo(); setError("Belum keluar. Progresmu harus tersimpan dulu, tapi servernya nggak menjawab. Coba lagi."); setGoing(false); }
   };
   return (
-    <Screen name="akun" tone="peta" mark={`${passed.size}/${made.length}`} pose="keren" title={user!.username!} bar={<a href="#/">Menu</a>} told
+    <Screen name="akun" tone="peta" mark={`${passed.size}/${made.length}`} pose="keren" title={user!.username!} bar={<a href={to("")}>Menu</a>} told
       head="Progresmu" detail={<><p>{passed.size} dari {made.length} materi lulus</p><Steps at={passed.size} of={made.length} /></>}>
       <div className={css.card} data-board>
-        <div><PhotoPicker />{user!.admin && <><a className="textlink" href="#/admin">Periksa kiriman proyek</a><a className="textlink" href="#/admin/nyangkut">Lihat orang nyangkut</a></>}</div>
+        <div><PhotoPicker />{user!.admin && <><a className="textlink" href={to("admin")}>Periksa kiriman proyek</a><a className="textlink" href={to("admin/nyangkut")}>Lihat orang nyangkut</a></>}</div>
         <Profile />
         <section aria-labelledby="p-akun">
           <h2 id="p-akun">Akun</h2>

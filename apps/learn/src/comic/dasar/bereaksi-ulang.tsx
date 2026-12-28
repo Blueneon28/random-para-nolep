@@ -13,7 +13,7 @@ function parcel(at: 0 | 1 | 2, seen: string, now: [string, string, string], says
   return { ask: `Paman mau memesan kurir lewat halaman web. Ia menekan Pesan. ${seen}`, task: "Kenapa pesanannya tidak terkirim?", says, found, reasons, before: table(), after: table([at]), choices: kinds.map((label, i) => i === at ? right(label) : others.shift()!) };
 }
 
-const ways = ["Tetap jalan", "Tidak bisa", "Berubah di layar saja"];
+const ways = ["Berhasil sepenuhnya", "Tidak bisa", "Layar berubah, kiriman gagal"];
 /** The page stays open and the internet is gone. What a button needs decides how far it gets. */
 function map(at: 0 | 1 | 2, ask: string, rows: [string, string], says: string, found: string, no: Choice[], reasons: Choice[]): Variant {
   const others = [...no], table = (told: boolean) => sheet([["Di layar", told ? rows[0] : "?"], ["Di server", told ? rows[1] : "?"]], told ? [at === 0 ? 0 : 1] : [], ["Peta desa, internet mati"]);
@@ -39,7 +39,7 @@ export const bereaksiCases: Cases = [
     same: { ask: "Album Moci dan peta desa diuji dengan cara yang sama.", more: "Tanpa internet, yang tetap jalan berarti selesai di HP. Yang gagal perlu mengirim [request].", lesson: ["Album Moci", "internet", "dimatikan"], today: ["Peta desa", "internet", "mati"] },
     whys: ["Kenapa tetap jalan tanpa internet?", "Kenapa tidak bisa tanpa internet?", "Kenapa cuma berubah di layar Kakak?"],
     variants: [
-      map(0, "Ia menekan Sembunyikan nama jalan.", ["namanya hilang", "tidak perlu"], "Biar rapi.", "Nama jalannya sudah ada di HP, jadi bisa disembunyikan.", [wrong(ways[1]!, "Tidak ada yang perlu diminta dari server.", server), wrong(ways[2]!, "Memang cuma di layar, dan itu sudah selesai. Server tidak perlu tahu.", server)],
+      map(0, "Ia menekan Sembunyikan nama jalan.", ["namanya hilang", "tidak perlu"], "Biar rapi.", "Nama jalannya sudah ada di HP, jadi bisa disembunyikan.", [wrong(ways[1]!, "Tidak ada yang perlu diminta dari server.", server), wrong(ways[2]!, "Tidak ada yang dikirim. Yang berubah memang cuma layar, dan itu sudah selesai.", server)],
         [wrong("Tombolnya besar", "Ukuran tombol tidak menentukan.", same), right("Petanya sudah di HP"), wrong("Kakak pernah ke sana", "Pernah atau belum, tombolnya sama.", same)]),
       map(1, "Ia menekan Lihat letak bus sekarang.", ["kosong", "tidak terhubung"], "Busnya lewat, nggak?", "Letak bus terbaru cuma ada di server.", [wrong(ways[0]!, "Letak bus sekarang belum ada di HP Kakak.", need), wrong(ways[2]!, "Tidak ada yang bisa ditampilkan tanpa kabar dari server.", need)],
         [wrong("Petanya belum terbuka", "Petanya sudah terbuka. Yang belum ada letak busnya.", server), wrong("Busnya sedang berhenti", "Berhenti atau jalan, kabarnya datang dari server.", need), right("Datanya ada di server")]),

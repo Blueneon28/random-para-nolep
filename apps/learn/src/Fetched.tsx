@@ -3,9 +3,10 @@ import { ActionButton, Board, NavLink, Screen } from "./Form";
 import type { Book, Lesson } from "./lessons";
 import { SettingsButton } from "./Top";
 import css from "./Fetched.module.css";
+import { to } from "./lib/route";
 
 /**
- * Waits for the one file a computer lesson is in. It holds the whole lesson and its review, so nothing more is needed from
+ * Waits for the file a lesson is in. It holds the whole lesson and its review, so nothing more is needed from
  * the network once it is open.
  */
 export function Fetched({ lesson, load, children }: { lesson: Lesson; load: () => Promise<Book>; children: (book: Book) => ReactNode }) {
@@ -17,15 +18,15 @@ export function Fetched({ lesson, load, children }: { lesson: Lesson; load: () =
   }, [load]);
   if (book) return children(book);
   if (!failed) return <div className="play">
-    <header className="bar"><a href="#/">Keluar</a><span className="serial">{lesson.code}</span><SettingsButton /></header>
+    <header className="bar"><a href={to("")}>Keluar</a><span className="serial">{lesson.code}</span><SettingsButton /></header>
     <main><p role="status" className={css.wait}>Sebentar...</p></main>
   </div>;
   // A browser may remember that a file failed, or the file may be gone since a release. Loading the page again settles both.
   const again = () => { setBusy(true); load().then(setBook, () => { if (navigator.onLine) location.reload(); else setBusy(false); }); };
   return (
-    <Screen name={`gagal-${lesson.id}`} tone="catatan" mark={lesson.code.slice(-2)} pose="tanya" title="Materinya belum terbuka" bar={<a href="#/">Menu</a>} kind="end" tape={{ front: "Belum terbuka", back: lesson.name }}
+    <Screen name={`gagal-${lesson.id}`} tone="catatan" mark={lesson.code.slice(-2)} pose="tanya" title="Materinya belum terbuka" bar={<a href={to("")}>Menu</a>} kind="end" tape={{ front: "Belum terbuka", back: lesson.name }}
       detail={<><p className="serial">{lesson.code}</p><h2>{lesson.name}</h2><p>{lesson.about}</p></>}>
-      <Board action={<ActionButton busy={busy} onClick={again}>Coba lagi</ActionButton>} more={<NavLink href="#/">Kembali ke menu</NavLink>}>
+      <Board action={<ActionButton busy={busy} onClick={again}>Coba lagi</ActionButton>} more={<NavLink href={to("")}>Kembali ke menu</NavLink>}>
         <p>Isinya gagal diunduh. Cek internetmu, lalu coba lagi. Progresmu masih tersimpan.</p>
       </Board>
     </Screen>

@@ -24,11 +24,11 @@ The shared ones are in `packages/design/tokens/base.css`, the landing page's own
 | `--muted` | `#ccd6ff` | Secondary text |
 | `--line` | `#8792c1` | Quiet borders. In the learn app it is `--line-strong`, because there the lines are the frame |
 | `--accent` | `#47ffff` | The one action, the current choice, "on" |
-| `--signal` | `#ff56e0` | Sparks, wrong answers on the exercise board, small marks. Never a second action colour |
-| `--tone-guess` | `#b79bff` | In a comic: a guess that still has to be tried |
-| `--tone-wrong` | `#ff4f7b` | In a comic: a wrong answer. Redder than `--signal`, which fills the storage boxes there |
-| `--tone-right` | `#5dff8f` | In a comic: a right answer |
-| `--tone-hint` | `#ffe93d` | In a comic: a hint, and the piece of the drawing to look at |
+| `--signal` | `#ff56e0` | Sparks, where a machine stopped, small marks. Never a second action colour |
+| `--tone-guess` | `#b79bff` | In a lesson: a guess that still has to be tried |
+| `--tone-wrong` | `#ff4f7b` | In a lesson: a wrong answer. Redder than `--signal`, which fills the storage boxes there |
+| `--tone-right` | `#5dff8f` | In a lesson: a right answer |
+| `--tone-hint` | `#ffe93d` | In a lesson: a hint, and the piece of the drawing to look at |
 | `--on-accent` | `#080327` | Text on cyan |
 
 Art runs from indigo through violet to blown-out white. Warm yellow (`#ffc46b`) appears only as lamplight from someone's room.
@@ -80,6 +80,7 @@ The app keeps the same style, tokens, type, cell and voice.
 - **Frame:** solid blocks against each other, thick lines, and one word or number so large it is cut by the edge. A menu row is filled as far as that part has come, so the fill is data.
 - **Lit side, dark side:** one flat colour per choice on the lit side, with a huge mark, a printed strip and the cat. The dark side carries grain, halftone and stray cells. Grain never lies on a lit colour, because it turns it to mud.
 - **Things that run without stopping** are an exception to "nothing loops by itself", chosen by Bryan. They live on the menu, the full-screen posters (sign in, finish, exam door and result, project), and the skill tree, where whatever can be learned but is not mastered keeps tearing in thin slices. "Gerak: Mati" or a reduced-motion device stops all of it. Inside a lesson nothing moves on its own, except the queue of cats, which has a pause button.
+- **The tree is alive up close only.** Below `NEAR` it is one still picture, lines included, because everything is in view at once there. What a skill's state is stays readable in its colour and sign.
 - **The tree's glitch** is one canvas (`lib/glitch.ts`), with many small tears and never one over a letter. Add effects there, not as moving elements. How it is drawn is in the Canvas 2D guide below.
 - **Posters** (sign in, a lock, the finish) put what there is to do on one `Board`: the title is its tab, and the one action is a cyan bar along the bottom that stays in the window. On a low window the picture gives way first.
 - **Pages to work through** (`Page.tsx`: notes, the admin queue) have no lit side. Each subject is a `Block`: a white tab with its name, thick lines between its parts, and the answers along the bottom. The account is one such frame beside the cat, and the photo and settings dialogs use the same tab and bar. A decided or removed thing hands its focus to what replaced it.
@@ -98,6 +99,8 @@ Start from what someone does on the screen, not from how it should look. Every f
 | Try something and hear what happened | `Scene` (`lessons/Scene.tsx`), which fills the exercise board in `learning/Frame.tsx` | `MissingCat` in `lessons/isi.tsx`, and `NameTheParts` in `lessons/struktur.tsx` for hints |
 | Do one thing and move on | `Screen` with one `Board` (`Form.tsx`) | `Locked` in `Posters.tsx` |
 | Work through a list | `Page` with a `Block` per subject (`Page.tsx`) | `Notes.tsx` |
+| Write a program and run it | `WriteIt` (`lessons/Jalankan.tsx`), with a `judge` that also tries other numbers | `MakeChange` in `lessons/variabel.tsx` |
+| Run Git commands | `GuessGit`, `OrderGit` or `WorkGit` (`lessons/Perintah.tsx`), with a `judge` that looks at the repo, not at the words typed | `lessons/commit.tsx` |
 | Read a card and press an example | A `Card` with a `Try` (`learning/Theory.tsx`) | `lessons/teori-isi.tsx` |
 
 Two things are called a board. `Board` in `ui/controls` holds a poster's one action. The exercise board is `Frame` with `learning/Board.module.css`. Each has its own styles.
@@ -125,9 +128,19 @@ Two things are called a board. `Board` in `ui/controls` holds a poster's one act
 
 **On a large screen the whole comic grows,** words, drawing and buttons together, in the steps at the top of `.play .comic` in `Comic.module.css`. A step needs both the width and the height, so nothing is pushed off the screen. A canvas in a comic takes its size from `sharpness` in `comic/draw.ts`, or it blurs there.
 
+**Code on a phone is pressed before it is typed.** `Keys` (`toys/Editor.tsx`) puts words, names and signs in without opening the keyboard. A press on the code itself opens it. While someone writes the code has the room, and once the program has run the memory, the screen and the reply take it, with “Ubah kode” as the way back. The page may scroll there. In return the button to run it stays at the bottom, and a run brings its memory into view while it goes on, and the whole reply once it has ended. `trace` in `toys/run.ts` runs the program line by line, and `run.test.ts` holds it to real JavaScript. A new piece of the language goes in both. What a lesson can use of it is in [K42](docs/tickets/curriculum/K42.md), and the gallery shows it under Program.
+
+**A text and a number differ in colour,** because “2” and 2 do: pink and orange, in the code and in the memory. `Js` and `Program` (`toys/Program.tsx`) colour a piece of code like the editor.
+
+**A Git lesson shows three places:** the folder, what is ready, and the history. Each shows its own version of the line that changes, so it can be followed from one to the next. What Git answers stays in English, as in a real terminal, and the Indonesian line under it stands outside the part that scrolls. Only the last answer is open. `toys/git/run.ts` gives the answers, and `git.test.ts` holds it to the Git that is installed.
+
+**The two sides of = keep their colours:** cyan for the name on the left, like the box that is filled, and yellow for what is worked out on the right. `Sides` (`toys/Sides.tsx`) does it in code, in a sentence with kiri and kanan, and in the note of a running line. The words say it too, so nobody needs the colour.
+
 **The learner can look back.** `Explore` keeps the screens that were left. “Tadi” on the right end of the same edge opens them with the answer that was given, to read only. A comic with its own `Frame` gives it a `back`. Every lesson, comic or not, also opens its finished steps from the marks in the bar (`Steps.tsx`). `App` takes the copy when a step is left, so a new scene needs nothing for it. A new kind of lesson that does not run in `App` has to bring both.
 
-**A computer lesson is downloaded when it is opened.** `Fetched` waits for its one file, with a way out, and offers a second try when the file does not come. The file holds every scene and the review cases, so an open lesson goes on without internet.
+**A hint is not an answer.** The button that opens one says “Petunjuk”, then “Petunjuk lagi”, in every lesson. It is dark with a lamp, never cyan like an answer: a learner took it for one of the answers. In a comic with its own `Frame` it is the `hint` of that frame and hangs on the right end of the edge of the box, where its words appear. In `Explore` a move with the assessment `hint` gets the look by itself and comes last, as “Minta petunjuk”. On the exercise board it is `hints` of `Scene`.
+
+**A computer, programming or Git lesson is downloaded when it is opened.** `Fetched` waits for its file, with a way out, and offers a second try when the file does not come. It holds every scene, and the review cases or the theory, so an open lesson goes on without internet.
 
 **Going back by accident asks first.** `Leaving` stands in lessons, reviews and exams. It asks only after the first press and before the end, back closes an open window before anything else, and the safe answer is the main button. Say what is really lost and what is kept. The “Keluar” link does not ask: it says what it does. All six are in the gallery under Umpan balik.
 
@@ -140,6 +153,7 @@ Two things are called a board. `Board` in `ui/controls` holds a poster's one act
 | `right` | Mantap, a tick | An answer was judged. The frame beats once |
 | `hint` | Petunjuk, a lamp | Help was asked for. Point at the piece with `look` |
 
+- **The question is purple by itself.** `Explore` gives `guess` to a screen with buttons that are judged. On the exercise board, `guess` on `Scene` does it, for a scene that judges an answer. Leave it out while something is built or tried freely.
 - **Colour is a verdict.** What was only observed stays without one, and what can be pressed stays cyan in all six.
 - **`seen` is no wrong guess in the journal either.** One wrong guess keeps a day of review from counting, so it may only come from an answer the page called wrong.
 - **The drawing shows what changed.** `spaces` takes `freed` (dashed, with a plus), `waiting` (dashed letters, and what does not fit hangs outside the row) and `look` or `lookSaved` (yellow, with a pointer). Do not mark what the question is about to ask.
@@ -147,7 +161,7 @@ Two things are called a board. `Board` in `ui/controls` holds a poster's one act
 
 **A new component** is worth it when a second screen needs the same thing. Put it beside its first user until then. A shared one goes in `ui/controls`, `ui/art` or `learning`, with its styles in a module next to it and an example in `dev/Gallery.tsx`. `dev/catalog.test.ts` reads a fixed list of files. Add a new file to that list, and it fails until `dev/catalog.ts` names what the file exports.
 
-**A new web lesson** is a line in `lessons/index.ts` and an answer key in `tests/lessons/kunci/<id>.cjs`: for every part a wrong answer and a right one. The play-through, the board test and the cascade check all read that one key, and `bun test` names the lesson and the part when something is missing. Then add its guide to `lessons/briefing.ts`, its place to `lib/tree.ts`, its files to `ALSO` in `istilah.test.ts`, the count to `made` in `dev/MenuExample.tsx`, and when it opens to `stages` in `tests/lessons/run.cjs`. The tests fail without them. A comic has its own frame and its own test, `tests/<id>.cjs`.
+**A new web lesson** is a line in `lessons/index.ts` and an answer key in `tests/lessons/kunci/<id>.cjs`: for every part a wrong answer and a right one. The play-through, the board test and the cascade check all read that one key, and `bun test` names the lesson and the part when something is missing. Then add its address to `lib/slugs.ts`, its guide to `lessons/briefing.ts`, its place to `lib/tree.ts`, its files to `ALSO` in `istilah.test.ts`, the count to `made` in `dev/MenuExample.tsx`, and when it opens to `stages` in `tests/lessons/run.cjs`. The tests fail without them. A comic has its own frame and its own test, `tests/<id>.cjs`.
 
 Where a style goes, which one wins, when a colour becomes a token, and what has gone wrong before: [the styles guide](apps/learn/src/styles/README.md). Which test holds what: [the test guide](apps/learn/tests/README.md).
 

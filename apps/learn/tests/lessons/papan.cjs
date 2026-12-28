@@ -17,7 +17,9 @@ const AXE_IN = new Set(["1395x700 normal", "360x740 big"]);
 /** More sizes for the lessons with the most toys, and where a size once found something the ones above do not show. */
 const MORE = [[942, 472, "big"], [360, 616, "big"], [320, 568, "big"], [568, 320, "normal"]];
 const ALSO = { layar: MORE, bengkel: MORE, alamat: [[942, 472, "big"]] };
-const sizesOf = (id) => [...SIZES, ...(process.argv.includes("--semua-ukuran") ? MORE : ALSO[id] ?? [])];
+/** On this one the reply to a program once stayed under the fold. */
+const PROGRAM = [[320, 568, "big"]];
+const sizesOf = ({ id, code }) => [...SIZES, ...(process.argv.includes("--semua-ukuran") ? MORE : ALSO[id] ?? (code.startsWith("PRO-") ? PROGRAM : []))];
 /** Too little room for the task, both panes and a reply at once, so there the screen itself may scroll. A screen to pull and the phone of the cats need more. */
 const SCROLLS = (width, height, size) => height < 480 || (height < 680 && size === "big" && width < 700);
 /** What to do in each part, by lesson: a name and a move, one after the other. Read from the answer keys in kunci/, which the play-through uses too. */
@@ -27,6 +29,16 @@ const TYPED = { isi: { 4: [["Cerita di halaman", ".paper"], ["Cerita di kode", "
   struktur: { 6: [["halaman.html", ".sheet"]] }, alamat: { 6: [["halaman.html", ".sheet"]] }, online: { 5: [["halaman.html", ".sheet"]] }, layar: { 6: [["gaya.css", ".sheet"]] } };
 /** Pages side by side at most. The selftest runs three of these at once, each with one lesson, and then two pages are enough. */
 const PAGES = 6;
+/** Here every hint of every part is opened one by one, before anything is answered and after the first wrong answer. */
+const HINTED = new Set(["1395x700 normal", "360x740 normal"]);
+/** Runs in the page: what is wrong with the hint that was opened last, or nothing. One taller than its room has to show how it begins. */
+const lastHint = () => {
+  const hint = [...document.querySelectorAll(".say > .hint")].at(-1), ways = document.querySelector(".moves"), box = (one) => one.getBoundingClientRect();
+  if (!hint) return;
+  const at = box(hint), say = hint.parentElement, own = /auto|scroll/.test(getComputedStyle(say).overflowY), dock = getComputedStyle(document.querySelector(".dock")), sticks = getComputedStyle(ways).position === "sticky" || (dock.position === "sticky" && dock.display !== "contents");
+  const top = Math.max(box(document.querySelector(".bar")).bottom, own ? box(say).top : 0), bottom = Math.min(innerHeight, sticks ? box(ways).top : innerHeight, own ? box(say).bottom : innerHeight);
+  if (at.top < top - 1 || at.bottom > bottom + 1 && at.top > top + 1 || at.top > bottom - 20) return `the hint that was opened last is out of sight, ${Math.round(at.top)} to ${Math.round(at.bottom)} between ${Math.round(top)} and ${Math.round(bottom)}`;
+};
 /** Phones to type on. The last one loses part of its height to the keyboard. */
 const KEYBOARDS = [[375, 553, "normal"], [360, 740, "big"], [412, 800, "normal", 500]];
 const STORY = "Suka mancing di kali belakang rumah, nonton bola sampai subuh, lalu buka warung kopi tiap sore bareng Bu Sri.";
@@ -48,15 +60,31 @@ if (require.main === module) (async () => {
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 700 });
     await context.route("**/api/**", (route) => route.abort());
     const page = await context.newPage();
+    // A screen that failed is empty, and an empty screen has nothing that sticks out.
+    let doing = "";
+    page.on("pageerror", (error) => wrong.push(`${doing} ${width}x${height} ${size}: the screen failed, ${error.message.slice(0, 160)}`));
     page.setDefaultTimeout(8000);
     await page.goto(url);
-    const look = async (name) => {
+    const look = async (name, opened) => {
       // Twice: what grows in the first round moves the panes in the second.
       await settle(page);
       await settle(page);
       if (out) await page.screenshot({ path: path.join(out, `${width}x${height}-${size}-${name.replace(/\W+/g, "-")}.png`) });
-      const found = await page.evaluate((scrolls) => {
+      if (!(await page.locator(".scene").count())) { wrong.push(`${name} ${width}x${height} ${size}: the screen is empty`); return; }
+      if (opened && await page.evaluate(() => scrollY)) wrong.push(`${name} ${width}x${height} ${size}: opens scrolled down, with its task out of sight`);
+      const found = await page.evaluate(([all, opened]) => {
         const bad = [], scene = document.querySelector(".scene"), box = (one) => one.getBoundingClientRect();
+        // A program on a phone may scroll. In return the button to run it never leaves the screen, the reply to a run is whole, and what it did is above it where both fit.
+        const program = innerWidth < 700 && scene.querySelector("[data-machine]"), scrolls = all || !!program;
+        if (program) {
+          const ways = box(document.querySelector(".moves")), bar = box(document.querySelector(".bar")).bottom, reply = document.querySelector(".say[data-tone]");
+          if (ways.bottom > innerHeight + 1 || ways.top < bar) bad.push("the button to run it is out of sight");
+          if (reply) {
+            const said = box(reply), room = ways.top - bar;
+            if (said.top < bar - 1 || said.bottom > ways.top + 1 && said.height <= room - 30) bad.push("the reply is cut off");
+            if (said.bottom - box(program).top <= room - 6 && box(program).top < bar - 1) bad.push("what the program did is out of sight");
+          }
+        }
         if (document.documentElement.scrollWidth > document.documentElement.clientWidth + 1) bad.push("wider than the screen");
         // The label of a frame against every line of words inside it.
         for (const frame of document.querySelectorAll("[data-by][data-on], .paper h1")) {
@@ -84,6 +112,14 @@ if (require.main === module) (async () => {
             const pane = scene.querySelector(one);
             if (pane && innerWidth < 700 && getComputedStyle(pane).display !== "none" && box(pane).height < least) bad.push(`the ${name} has only ${Math.round(box(pane).height)}px`);
           }
+          // Beside a reply that says what is wrong, the code it speaks of. The stamp on the reply hangs over its last line.
+          const field = scene.querySelector(".files .sheet textarea"), told = document.querySelector(".say[data-tone=wrong]");
+          if (field && told && innerWidth >= 700) {
+            const style = getComputedStyle(field), row = parseFloat(style.lineHeight), first = box(field).top + parseFloat(style.paddingTop), rows = Math.round((field.scrollHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)) / row);
+            const panes = [field.closest(".sheet"), field.closest(".files")].map(box), top = Math.max(roof, ...panes.map((one) => one.top)), bottom = Math.min(box(told).top - 14, ...panes.map((one) => one.bottom));
+            const whole = Array.from({ length: rows }, (_, i) => first + i * row).filter((at) => at >= top - 1 && at + row <= bottom + 1).length;
+            if (whole < Math.min(3, rows)) bad.push(`only ${whole} lines of the code are in sight beside the reply`);
+          }
           if (hot) sight("chosen line", code, hot);
           const picked = scene.querySelector(".options [aria-pressed=true]");
           if (picked) sight("pressed choice", picked.closest(".stack, .desk") ?? picked.closest(".options"), picked);
@@ -95,9 +131,15 @@ if (require.main === module) (async () => {
           if (example) sight("result of the example", box(around).height ? around : example, example.lastElementChild);
         }
         const ways = scene.querySelector(".options:has([aria-pressed=true])");
-        if (scrolls && ways && reply !== Infinity && box(ways).bottom > reply + 2) bad.push("the reply covers the choices");
+        // A part that was just opened begins with its task, also when a choice below it is pressed already.
+        if (!opened && scrolls && ways && reply !== Infinity && box(ways).bottom > reply + 2) bad.push("the reply covers the choices");
         const answer = document.querySelector("#ingat");
         if (answer && answer.scrollWidth > answer.clientWidth) bad.push("the longest answer does not fit its box");
+        // After a miss, what was typed is compared with the reply, so both are read together.
+        if (answer?.readOnly) {
+          const own = box(answer.parentElement), pane = box(answer.closest(".ask-me")), said = box(document.querySelector(".say")), ways = box(document.querySelector(".moves"));
+          if (own.top < Math.max(pane.top, box(document.querySelector(".bar")).bottom) - 1 || own.bottom > Math.min(pane.bottom, said.top) + 1 || Math.max(said.bottom, ways.bottom) > innerHeight + 1) bad.push("what was typed and the reply to it are not both in full view");
+        }
         const from = scrollY;
         for (const one of scene.querySelectorAll("button, input, select, textarea, a")) {
           if (one.disabled || one.closest("[data-istilah]")) continue;
@@ -108,7 +150,7 @@ if (require.main === module) (async () => {
         }
         scrollTo(0, from);
         return bad;
-      }, SCROLLS(width, height, size) || (width < 700 && height < (size === "big" ? 800 : 680) && !!(await page.locator(".phone, .stretch").count())));
+      }, [SCROLLS(width, height, size) || (width < 700 && height < (size === "big" ? 800 : 680) && !!(await page.locator(".phone, .stretch").count())), !!opened]);
       const axed = AXE_IN.has(`${width}x${height} ${size}`);
       if (axed && !(await page.evaluate(() => !!window.axe))) await page.evaluate(AXE);
       const axe = !axed ? { violations: [] } : await page.evaluate(async () => {
@@ -121,7 +163,8 @@ if (require.main === module) (async () => {
       for (const one of found) wrong.push(`${name} ${width}x${height} ${size}: ${one}`);
       seen++;
     };
-    for (let at = 0; at < lesson.sceneCount; at++) {
+    /** Opens the part anew, with nothing answered. */
+    const enter = async (at) => {
       await page.evaluate(({ lesson, at, size, ids }) => {
         const now = Date.now();
         localStorage.setItem("rpn.learn.settings.v1", JSON.stringify({ texture: "full", motion: "off", size }));
@@ -132,13 +175,37 @@ if (require.main === module) (async () => {
       await page.reload();
       await page.locator(".ask>h1").waitFor();
       await page.evaluate(() => { document.querySelectorAll("dialog[open]").forEach((one) => one.close()); return document.fonts.ready; });
-      await look(`${lesson.id} ${at + 1}`);
+    };
+    const openHints = async (name) => {
+      for (let i = 1; ; i++) {
+        const more = page.locator(".moves button", { hasText: /^Petunjuk/ });
+        if (!(await more.count())) return i > 1;
+        doing = `${name}, hint ${i}`;
+        await more.first().click();
+        await settle(page);
+        await settle(page);
+        const bad = await page.evaluate(lastHint);
+        if (bad) wrong.push(`${doing} ${width}x${height} ${size}: ${bad}`);
+      }
+    };
+    for (let at = 0; at < lesson.sceneCount; at++) {
+      await enter(at);
+      doing = `${lesson.id} ${at + 1}`;
+      await look(doing, true);
       const answers = OPENED.has(`${width}x${height} ${size}`) && !process.argv.includes("--semua-ukuran") ? [] : ANSWERS[lesson.id][at + 1] ?? [];
       for (const [name, act] of answers) {
+        doing = `${lesson.id} ${at + 1} ${name}`;
         // What cannot be pressed is one finding. The other parts are still looked at.
         try { await act(page); } catch (error) { wrong.push(`${lesson.id} ${at + 1} ${name} ${width}x${height} ${size}: ${error.message.split("\n").filter((line) => /Timeout|waiting for (get|loc)|intercepts/.test(line)).slice(0, 3).join(" ")}`); break; }
         await look(`${lesson.id} ${at + 1} ${name}`);
       }
+      if (!HINTED.has(`${width}x${height} ${size}`)) continue;
+      await enter(at);
+      if (!(await openHints(`${lesson.id} ${at + 1}`)) || !/^salah/.test(answers[0]?.[0] ?? "")) continue;
+      await enter(at);
+      await answers[0][1](page);
+      await settle(page);
+      await openHints(`${lesson.id} ${at + 1} ${answers[0][0]}`);
     }
     await context.close();
   };
@@ -221,7 +288,7 @@ if (require.main === module) (async () => {
   };
   try {
     // One browser with a few pages, because this laptop has run out of memory before.
-    const views = board.flatMap((lesson) => sizesOf(lesson.id).map((size) => () => check(lesson, size)));
+    const views = board.flatMap((lesson) => sizesOf(lesson).map((size) => () => check(lesson, size)));
     const typed = board.flatMap(({ id }) => Object.entries(TYPED[id] ?? {}).flatMap(([part, fields]) => fields.flatMap(([label, pane]) => KEYBOARDS.map((one) => () => type(id, part, label, pane, one)))));
     const queue = [still, ...views, ...typed];
     await Promise.all(Array.from({ length: Math.min(PAGES, board.length + 1) }, async () => { for (let one; (one = queue.shift());) await one(); }));

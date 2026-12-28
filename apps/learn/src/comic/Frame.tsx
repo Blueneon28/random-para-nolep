@@ -2,7 +2,8 @@ import { type ReactNode, type RefObject, useLayoutEffect, useRef } from "react";
 import { isCalm, useSettings } from "../lib/settings";
 import { Portrait } from "./Portrait";
 import type { Cat, Mood } from "./draw";
-import { type Feedback, Mark, Tag } from "./Feedback";
+import { type Feedback, Mark } from "../ui/art/Mark";
+import { Tag } from "./Feedback";
 import tones from "./Feedback.module.css";
 import css from "./Comic.module.css";
 
@@ -35,11 +36,13 @@ type FrameProps = {
   tools?:boolean;
   /** Opens the screen before this one. Leave it out when there is none. */
   back?:() => void;
+  /** Opens the next hint. It hangs on the box its words appear in, apart from the buttons that answer. Not together with `back`, which hangs in the same place. */
+  hint?:{label:string;open:() => void};
   /** Mostly text. */
   reading?:boolean;
 };
 /** The page of a comic: panels, then the boxed instruction and what can be pressed. */
-export function Frame({part,shot,stage,children,status,actions,focus,turn,feedback,count,tools,back,reading}:FrameProps) {
+export function Frame({part,shot,stage,children,status,actions,focus,turn,feedback,count,tools,back,hint,reading}:FrameProps) {
   const buttons=useRef<HTMLDivElement>(null), page=useRef<HTMLElement>(null);
   useLayoutEffect(()=>{
     if(focus!==null && !document.querySelector("dialog[open]")) buttons.current?.querySelector("button")?.focus({preventScroll:true});
@@ -55,11 +58,12 @@ export function Frame({part,shot,stage,children,status,actions,focus,turn,feedba
     void panels.offsetWidth;
     panels.style.animation="";
   },[focus,turn]);
-  return <article ref={page} className={`${css.comic} ${tones.tones}`} data-comic={part} data-feedback={feedback} data-tools={tools || undefined} data-reading={reading || undefined} data-back={back || count ? true : undefined}>
+  return <article ref={page} className={`${css.comic} ${tones.tones}`} data-comic={part} data-feedback={feedback} data-tools={tools || undefined} data-reading={reading || undefined} data-back={back || count || hint ? true : undefined}>
     <div ref={stage} className={css.panels} data-shot={shot}>{children}</div>
     <div className={css.dock}>
       <div role="status">{(count || feedback) && <><span className={css.edge}>{count && <b>{count}</b>}{feedback && <Tag key={turn ?? focus} of={feedback}/>}</span>{" "}</>}{status}
-        {back && <button type="button" className={css.back} aria-label="Tadi, lihat layar sebelumnya" onClick={back}><span>‹ Tadi</span></button>}</div>
+        {back && <button type="button" className={css.back} aria-label="Tadi, lihat layar sebelumnya" onClick={back}><span>‹ Tadi</span></button>}
+        {hint && <button type="button" className={`${css.back} ${css.help}`} onClick={hint.open}><span><Mark of="hint"/>{hint.label}</span></button>}</div>
       <div ref={buttons} className={css.actions}>{actions}</div>
     </div>
   </article>;

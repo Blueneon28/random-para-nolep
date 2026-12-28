@@ -10,7 +10,7 @@ const btn = (p,name)=>p.getByRole("button",{name,exact:true});
 const journal = p=>p.evaluate(()=>JSON.parse(localStorage.getItem("rpn.learn.journal.v1") || "[]"));
 const bookmark = p=>p.evaluate(()=>JSON.parse(localStorage.getItem("rpn.learn.place.v1") || "[]").find(x=>x.lesson==="penjawab")?.at);
 const steps=["Buka halaman Raka","Tutup laptop Raka","Buka lagi","HP Dini rusak","Halamannya terhapus","Nggak ada yang menjawab","Lanjut"];
-const rest=["Colek dikit","Tutup laptop","Buka halaman Raka","Titipkan halaman","Buka halaman Raka","Lanjut","Terus?","Sebelumnya","Terus?","Terus?","Terus?","Coba di kejadian lain","HP-ku, walau lagi mati","Server tempat video itu disimpan","Lanjut","Server kalkulatornya masih nyala","Dia nggak perlu mengirim request","Lanjut","HP-ku yang harus diperbaiki","Server-nya lagi berhenti mengirim response","Lanjut","Buka gambar pertama","Terus?","Terus?","Terus?","Selesai"];
+const rest=["Petunjuk","Tutup laptop","Buka halaman Raka","Titip ke komputer lain","Buka halaman Raka","Lanjut","Terus?","Sebelumnya","Terus?","Terus?","Terus?","Coba di kejadian lain","HP-ku, walau lagi mati","Server tempat video itu disimpan","Lanjut","Server kalkulatornya masih nyala","Dia nggak perlu mengirim request","Lanjut","HP-ku yang harus diperbaiki","Server-nya lagi berhenti mengirim response","Lanjut","Buka gambar pertama","Terus?","Terus?","Terus?","Selesai"];
 // What the lesson writes down, in order.
 const written=[["tetap-bisa","hint"],["tetap-bisa","solved"],["namanya-1","solved"],["namanya-2","solved"],["namanya-1","solved"],["namanya-2","solved"],["namanya-3","solved"],["namanya-4","solved"],
   ["lain-video","guess",false,"Siapa yang membalas request temanmu? HP-ku, walau lagi mati","HP yang mati nggak bisa mengirim response. Videonya sudah ada di server"],["lain-video","guess",true],
@@ -69,11 +69,11 @@ async function play(browser,width,height,size,texture) {
     }
     await button.tap();
   }
-  await btn(p,"Titipkan halaman").waitFor();
+  await btn(p,"Titip ke komputer lain").waitFor();
   assert.equal(await bookmark(p),1);
   const saved=await journal(p);
   await p.reload();
-  await btn(p,"Titipkan halaman").waitFor();
+  await btn(p,"Titip ke komputer lain").waitFor();
   assert.deepEqual(await journal(p),saved);
   for(const [i,name] of rest.entries()) {
     const button=btn(p,name);
@@ -101,7 +101,7 @@ async function legacy(browser) {
     localStorage.setItem("rpn.learn.place.v1",JSON.stringify([{lesson:"penjawab",at:1}]));
   },old);
   await p.reload();
-  await btn(p,"Titipkan halaman").waitFor();
+  await btn(p,"Titip ke komputer lain").waitFor();
   assert.deepEqual(await journal(p),old);
   assert.equal(await bookmark(p),1);
   await p.close();
@@ -140,7 +140,7 @@ async function full(browser) {
   await p.keyboard.press("Enter");
   await btn(p,"Lanjut").waitFor();
   await p.keyboard.press("Enter");
-  for(const name of ["Tutup laptop","Titipkan halaman","Buka halaman Raka","Lanjut","Terus?","Terus?","Terus?","Coba di kejadian lain","Server tempat video itu disimpan","Lanjut","Dia nggak perlu mengirim request","Lanjut","Server-nya lagi berhenti mengirim response","Lanjut","Buka gambar pertama","Terus?","Terus?","Terus?","Selesai"])
+  for(const name of ["Tutup laptop","Titip ke komputer lain","Buka halaman Raka","Lanjut","Terus?","Terus?","Terus?","Coba di kejadian lain","Server tempat video itu disimpan","Lanjut","Dia nggak perlu mengirim request","Lanjut","Server-nya lagi berhenti mengirim response","Lanjut","Buka gambar pertama","Terus?","Terus?","Terus?","Selesai"])
     await btn(p,name).click();
   assert.equal(await bookmark(p),0);
   const entries=await journal(p);

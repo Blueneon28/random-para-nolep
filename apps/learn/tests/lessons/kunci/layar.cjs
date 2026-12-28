@@ -40,7 +40,7 @@ async function expectReady(page, want, label) {
 
 /** The edge is pulled by hand until the page is as narrow as a phone, and only then the culprit shows. */
 async function findTheWide(page) {
-  await testHint(page, "Colek dikit");
+  await testHint(page, "Petunjuk");
   const w1 = await dragSliderTo(page, page.getByRole("slider", { name: "Lebar layar" }), 360);
   assert.ok(w1 < 500, `Expected width < 500, got ${w1}`);
   await tapButton(page, "Warung Bu Sri buka tiap hari");
@@ -67,7 +67,7 @@ async function howWide(page) {
 }
 
 async function letThemWrap(page) {
-  await testHint(page, "Colek dikit");
+  await testHint(page, "Petunjuk");
   await tapLocator(page.locator('.code [aria-label="display"]').getByRole("button", { name: "flex", exact: true }), page, "layar-s5-flex");
   await dragSliderTo(page, page.getByRole("slider", { name: "Lebar layar" }), 360);
   await testTheoryDialogFromHelp(page);
@@ -79,7 +79,7 @@ async function letThemWrap(page) {
 
 /** The right answer has to be accepted with movement on and off, on the laptop and on the phone. */
 async function typeTheWidth(page) {
-  await testHint(page, "Colek dikit");
+  await testHint(page, "Petunjuk");
   for (const motion of ["Nyala", "Mati"]) {
     await chooseMotion(page, motion);
     for (const view of ["Laptop", "HP"]) {
@@ -100,14 +100,14 @@ const edge = (width) => slide("Lebar layar", width);
 module.exports = {
   resume: 3,
   parts: [
-    { id: "cari-pelakunya", play: findTheWide, board: [["dicolek", press("Colek dikit", "Colek lagi")], ["sekecil HP", edge(320)], ["salah", press("Warung Bu Sri buka tiap hari")], ["benar", press("Jumat gratis es teh")]] },
+    { id: "cari-pelakunya", play: findTheWide, board: [["dicolek", press("Petunjuk", "Petunjuk lagi")], ["sekecil HP", edge(320)], ["salah", press("Warung Bu Sri buka tiap hari")], ["benar", press("Jumat gratis es teh")]] },
     { id: "teori", cards: 4 },
     { id: "kerjain-bareng", wrong: press("width: 300px"), theory: true, right: press("width: 100%", "display: flex", "flex-wrap: wrap", "Cek lagi di laptop"), next: "Mulai quiz",
       board: [["salah", press("width: 300px")], ["berjajar", press("width: 100%", "display: flex")], ["benar", press("flex-wrap: wrap", "Cek lagi di laptop")]] },
     { id: "seberapa-lebar", play: howWide, board: [["salah", at(".options button", 0)], ["salah lagi", at(".options button", 1)], ["benar", at(".options button", 2)]] },
     { id: "boleh-turun", play: letThemWrap, board: [["keluar", then(press("flex"), edge(320))], ["benar", then(press("wrap"), edge(640))]] },
     { id: "ketik-lebar", play: typeTheWidth,
-      board: [["laptop", press("Laptop")], ["dicolek", press("Colek dikit", "Colek lagi", "Colek lagi", "Colek lagi")], ["selesai", then(write("gaya.css", ANSWER), press("Kumpulkan"))]] },
+      board: [["laptop", press("Laptop")], ["dicolek", press("Petunjuk", "Petunjuk lagi", "Petunjuk lagi", "Petunjuk lagi")], ["selesai", then(write("gaya.css", ANSWER), press("Kumpulkan"))]] },
     { id: "ingat-lagi", recall: { "ikut lebar tempatnya": "%", "display: apa": "flex", "ukuran yang selalu tetap": "px", "flex-wrap: apa": "wrap" } },
   ],
 };

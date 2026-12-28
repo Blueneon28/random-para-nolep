@@ -27,7 +27,7 @@ async function sendAndAwaitOk(page) {
 
 /** Three complaints in a fixed order. The first gets a wrong repair before the right one, and stops again. */
 async function traceIt(page) {
-  await testHint(page, "Colek dikit");
+  await testHint(page, "Petunjuk");
   // Complaint 1: salah-nama (with wrong repair first, then resend to see stop again)
   await sendAndAwaitStops(page, "Kirim request");
   await tapButton(page, "Nyalakan servernya");
@@ -88,10 +88,10 @@ module.exports = {
     { id: "kerjain-bareng", wrong: press("Isi server"), theory: true, right: press("DNS", "Alamat servernya", "404", "200"), next: "Mulai quiz",
       board: [["salah", press("Isi server")], ["di server", press("DNS", "Alamat servernya")], ["benar", press("404", "200")]] },
     { id: "lacak-permintaan", play: traceIt,
-      board: [["dicolek", press("Colek dikit")], ["berhenti", press("Kirim request")], ["diperbaiki", press("Nyalakan servernya")], ["masih berhenti", press("Kirim lagi")], ["jalan", press("Betulkan nama web di link", "Kirim lagi")],
+      board: [["dicolek", press("Petunjuk")], ["berhenti", press("Kirim request")], ["diperbaiki", press("Nyalakan servernya")], ["masih berhenti", press("Kirim lagi")], ["jalan", press("Betulkan nama web di link", "Kirim lagi")],
         ["selesai", press("Keluhan berikutnya", "Kirim request", "Nyalakan servernya", "Kirim lagi", "Keluhan berikutnya", "Kirim request", "Upload file yang diminta", "Kirim lagi")]] },
     { id: "ketik-viewport", hint: true, typed: { file: "halaman.html", right: PAGE, almost: PAGE.replace("width=device-width", "width=900") },
-      board: [["dicolek", press("Colek dikit", "Colek lagi")]] },
+      board: [["dicolek", press("Petunjuk", "Petunjuk lagi")]] },
     // Shuffled every time, so the board only looks at what they all have in common.
     { id: "keluhan-sendiri", play: traceAlone, board: [["berhenti", press("Kirim request")]] },
     { id: "ingat-lagi", recall: { "membagikan halamanmu": "server", "Yang mencarikan": "dns", "filenya nggak ada": "404", "halaman depan": "index.html", "pas di HP": "viewport" } },

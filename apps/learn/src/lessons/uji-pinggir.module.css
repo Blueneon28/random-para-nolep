@@ -1,0 +1,13 @@
+/* What each program answers for the values that were chosen. */
+.table { width:100%; table-layout:fixed; border-collapse:collapse; font:600 1rem/1.4 var(--mono); }
+.table :is(th, td) { padding:6px 8px; border:var(--border-thin); text-align:left; vertical-align:top; }
+.table thead th { background:var(--panel); font:600 .94rem/1.4 var(--body); }
+.table small { display:block; font:600 .86rem/1.3 var(--body); }
+.table [data-broken] { color:var(--tone-wrong); }
+@media (max-width:699px) { .table :is(th, td) { padding:4px 5px; overflow-wrap:anywhere; } .table small { font-size:.8rem; } }
+.sheet { display:grid; gap:10px; min-width:0; }
+.sheet p { margin:0; }
+.lines { display:grid; gap:8px; margin:0; list-style:none; }
+.lines code { font:600 1rem/1.4 var(--mono); }
+/* A choice that cannot be pressed now has to look it. Doubled, to win from the board's own colours, also under a finger. */
+.picks.picks button:disabled:disabled { background:var(--panel); color:var(--muted); }

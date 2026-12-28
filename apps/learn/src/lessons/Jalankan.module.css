@@ -1,0 +1,4 @@
+/* Between the buttons and the code, so it stays in sight while someone writes on a phone. */
+.want { display:flex; flex-wrap:wrap; gap:2px 12px; align-items:baseline; padding:6px 12px; border-bottom:var(--border-thin); background:var(--bg); color:var(--bright); font:600 1rem/1.4 var(--mono); }
+.want b { color:var(--muted); font:600 .92rem/1.5 var(--body); }
+.want pre { margin:0; font:inherit; white-space:pre-wrap; }

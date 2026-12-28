@@ -24,6 +24,8 @@ const SIGNS: Record<Exclude<Look, "none">, string> = {
   firm: "M0 13l3-3 3 3 7-8 3 3-10 11zM10 17l2-2 9-10 3 3-11 12z",
   proven: "M2 3h13v3H5v13h13v-6h3v9H2zM7 11l3-3 3 3 7-8 3 3-10 11z",
 };
+/** The same sign for a canvas. */
+export const outlineOf = (look: string): string | undefined => SIGNS[look as keyof typeof SIGNS];
 export const Sign = ({ look }: { look: string }) => (look in SIGNS ? <svg className={css.sign} viewBox="0 0 24 24" aria-hidden="true"><path fillRule="evenodd" d={SIGNS[look as keyof typeof SIGNS]} /></svg> : null);
 
 /** One or two words for each state. The panel and the legend use the same ones. */

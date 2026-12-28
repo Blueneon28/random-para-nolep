@@ -69,7 +69,7 @@ const calm = (page) => page.waitForTimeout(1700);
 const until = async (what, holds) => { for (let i = 0; i < 60; i++) { if (await holds()) return; await new Promise((done) => setTimeout(done, 100)); } assert.fail(`never happened: ${what}`); };
 /** Playing, without playing: a file with one entry goes through the same journal. */
 const play = async (page, lesson) => {
-  if (!page.url().endsWith("#/catatan")) await page.evaluate(() => { location.hash = "#/catatan"; });
+  if (!page.url().endsWith("/catatan")) await page.evaluate(() => { location.hash = "#/catatan"; });
   await page.locator("input[type=file]").setInputFiles({ name: "p.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ entries: [entry(lesson)] })) });
   await page.getByText("1 catatan masuk.").waitFor();
 };

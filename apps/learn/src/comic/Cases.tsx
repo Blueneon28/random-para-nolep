@@ -15,18 +15,20 @@ export const Unknown = ({x}:{x:number}) => <text x={x} y="140" textAnchor="middl
 
 /** The same idea in places it was never shown. */
 export function Cases({part,cases,onGuess,onSolved,onNext,next}:{part:string;cases:Case[];onGuess?:(guess:Guess)=>void;onSolved?:()=>void;onNext:()=>void;next:string}) {
-  const [at,setAt]=useState(0), [picked,pick]=useState<number|null>(null);
+  const [at,setAt]=useState(0), [picked,pick]=useState<number|null>(null), [turn,count]=useState(0);
   const now=cases[at]!, choice=picked===null?undefined:now.choices[picked]!, right=!!choice?.right, last=at===cases.length-1;
-  return <Frame part={part} shot="duo" tools focus={`${at}${right}`}
+  const feedback=right?"right":choice?"wrong":"guess";
+  return <Frame part={part} shot="duo" tools focus={`${at}${right}`} turn={turn} feedback={feedback}
     status={<>
       <p className={css.task}>{tell(now.ask)}</p>
       <p>{tell(now.todo)}</p>
-      {choice && <p className={right?css.right:css.hint}>{right?"✓":"×"} {tell(choice.why)}</p>}
+      {choice && <p className={right?css.right:css.hint}>{tell(choice.why)}</p>}
     </>}
     actions={right ? <button onClick={()=>{ if(last) return onNext(); setAt(at+1); pick(null); }}>{last?next:"Lanjut"}</button>
       : <Answers list={now.choices.map(one=>one.text)} missed={i=>picked===i} onPick={i=>{
           const one=now.choices[i]!;
           pick(i);
+          count(turn+1);
           onGuess?.({id:now.id,right:!!one.right,thought:`${plainOf(now.todo)} ${one.text}`,truth:one.truth ?? ""});
           if(one.right && last) onSolved?.();
         }}/>}>
@@ -34,6 +36,6 @@ export function Cases({part,cases,onGuess,onSolved,onNext,next}:{part:string;cas
       <Drawing view="0 0 420 180">{now.art(right)}</Drawing>
       <Labels>{now.labels.map(label=><span key={label}>{label}</span>)}</Labels>
     </section>
-    <Actor cat={now.cat} mood={right?"Senang":choice?"Bingung":now.first}>{now.says[right?2:choice?1:0]}</Actor>
+    <Actor cat={now.cat} mood={right?"Senang":choice?"Bingung":now.first} feedback={feedback}>{now.says[right?2:choice?1:0]}</Actor>
   </Frame>;
 }

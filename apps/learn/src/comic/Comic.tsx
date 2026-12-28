@@ -12,7 +12,7 @@ const prompts = {
   closed:"Coba buka lagi halaman yang sama dari HP Dini.",
   retry:"Dini membuka halaman yang sama.",
   ask:"Kenapa kali ini kosong?",
-  solved:"✓ Betul! Laptop Raka tidur saat ditutup. Halamannya masih ada, tapi laptopnya nggak bisa membalas HP Dini.",
+  solved:"Betul! Laptop Raka tidur saat ditutup. Halamannya masih ada, tapi laptopnya nggak bisa membalas HP Dini.",
 };
 type Step = keyof typeof prompts;
 const next = {sending:"success",closing:"closed",retry:"ask"} as const;
@@ -53,7 +53,7 @@ type ComicProps = { onGuess?:(answer:Answer)=>void; onNext:()=>void; next:string
 
 export function Comic({onGuess,onNext,next:nextLabel}:ComicProps) {
   const [step,go]=useState<Step>("start");
-  const [misses,mark]=useState<number[]>([]);
+  const [misses,mark]=useState<number[]>([]), [turn,count]=useState(0);
   const stage=useRef<HTMLDivElement>(null);
   const busy=step in next;
   const close=step==="closing" || step==="closed";
@@ -70,22 +70,24 @@ export function Comic({onGuess,onNext,next:nextLabel}:ComicProps) {
       {transform:"scaleY(.09)",offset:.82},{transform:"scaleY(.09)"}],950);
   },()=>go(next[step as keyof typeof next]));
   const wrong=choices[misses.at(-1) ?? -1];
+  const feedback=solved?"right":!ask?undefined:wrong?"wrong":"guess";
   const action=step==="start"?"Buka halaman Raka":step==="success"?"Tutup laptop Raka":step==="closed"?"Buka lagi":nextLabel;
-  return <Frame part="penjawab" stage={stage} shot={ask?"phone":close?"laptop":"wide"} focus={busy?null:step}
+  return <Frame part="penjawab" stage={stage} shot={ask?"phone":close?"laptop":"wide"} focus={busy?null:step} turn={turn} feedback={feedback}
     status={<>
       <p>{prompts[step]}</p>
-      {ask && wrong && !wrong.right && <p className={css.hint}>× {wrong.hint}</p>}
+      {ask && wrong && !wrong.right && <p className={css.hint}>{wrong.hint}</p>}
     </>}
     actions={ask ? <Answers list={choices.map(one=>one.label)} missed={i=>misses.includes(i)} onPick={i=>{
         const answer=choices[i]!;
         onGuess?.(answer);
+        count(turn+1);
         if(answer.right) go("solved");
         else mark(old=>[...old.filter(v=>v!==i),i]);
       }}/> : <button disabled={busy} onClick={()=>{
         if(solved) return onNext();
         go(step==="start"?"sending":step==="success"?"closing":"retry");
       }}>{busy?(close?"Menutup…":"Mengirim…"):action}</button>}>
-    {!close && <Actor key="dini" cat="Dini" mood={dini}>{ask?(misses.length?"Hmm…":"Lho, kosong?!"):step==="success"?"Wah, kebuka!":solved?"Oh, pantes!":"Aku coba, ya!"}</Actor>}
+    {!close && <Actor key="dini" cat="Dini" mood={dini} feedback={feedback}>{ask?(misses.length?"Hmm…":"Lho, kosong?!"):step==="success"?"Wah, kebuka!":solved?"Oh, pantes!":"Aku coba, ya!"}</Actor>}
     <Devices step={step}/>
     {!ask && <Actor key="raka" cat="Raka" mood={raka}>{step==="start"?"Cek halaman baruku!":step==="success"?"Aku tidur dulu.":solved?"Laptopku ikut tidur!":raka==="Tidur"?"Zzz…":"Coba lihat!"}</Actor>}
   </Frame>;

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { recall, remember } from "./lib/libraryPlace";
 import { choose, useSettings } from "./lib/settings";
+import { here, to } from "./lib/route";
 import { isMarked, pagePath, savePage, setMarked } from "./library/reading";
 import type { Book, Leaf } from "./library/catalog";
 import css from "./LibraryReader.module.css";
@@ -36,8 +37,8 @@ export function Reader({ book, pages, index: initial, close }: {
   }, []);
   useLayoutEffect(() => {
     savePage(book, index);
-    const hash = "#/library/" + pagePath(book, index);
-    if (location.hash !== hash) history.replaceState(history.state, "", hash);
+    const path = to("library/" + pagePath(book, index));
+    if (here() !== path) history.replaceState(history.state, "", path);
   }, [book, index]);
 
   function reveal(n: number) {

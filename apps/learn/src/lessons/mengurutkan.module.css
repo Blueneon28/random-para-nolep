@@ -1,0 +1,5 @@
+.rows { display:grid; gap:12px; }
+.rows p { margin:0 0 5px; color:var(--muted); font:600 .95rem/1.4 var(--mono); }
+.table { padding:14px; background:var(--ink-strong); }
+.shown { display:grid; gap:8px; }
+.shown ul { padding:10px; background:var(--ink-strong); }

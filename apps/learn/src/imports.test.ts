@@ -11,6 +11,7 @@ const ALLOWED: Record<string, string> = {
   "learning/Frame.tsx -> Istilah": "The task and the hints are plain sentences, and [marks] in them become words that can be pressed.",
   "learning/Theory.tsx -> Istilah": "The same for a card of theory.",
   "toys/Page.tsx -> learning/Pane": "The page of an example scrolls like every other pane of the board.",
+  "toys/git/Terminal.tsx -> learning/Pane": "The same for what Git answered.",
   "ui/art/Panel.tsx -> toys/Cells": "The stray cells on the dark side are the ones that fly off a broken page.",
   "lib/progress.ts -> lessons": "What is locked and what comes next is worked out from the list of lessons.",
   "lib/progress.ts -> lessons/kasus-ujian": "Which skills an exam covers.",

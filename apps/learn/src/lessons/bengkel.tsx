@@ -114,9 +114,9 @@ function Round({ level, cases, opening, isFixed, ask, todo, note, address, page,
       next={up ? "Naik ke Sedang" : clean ? "Selesai" : "Kerusakan baru"} onNext={up ? () => onLevel("sedang") : clean ? onNext : onAgain}
       action={solved
         ? clean && <button type="button" className="quiet" onClick={onAgain}>Rusakin lagi</button>
-        : <ActionButton disabled={busy} onClick={opening.open}>{busy ? "Lagi dicek" : "Buka tokonya"}</ActionButton>}
+        : <ActionButton disabled={busy} onClick={opening.open}>{busy ? "Lagi dicek" : "Cek hasilnya"}</ActionButton>}
       say={solved ? (
-        <><p><b>Tokonya hidup lagi.</b> Beres dalam {seconds} detik, {opened === 1 ? "sekali buka langsung mulus" : `${opened} kali buka`}.{clean && Number.isFinite(best) && <> Rekormu <b>{best} detik</b>.</>}</p>
+        <><p><b>Tokonya hidup lagi.</b> Beres dalam {seconds} detik, {opened === 1 ? "sekali cek langsung mulus" : `${opened} kali cek`}.{clean && Number.isFinite(best) && <> Rekormu <b>{best} detik</b>.</>}</p>
           {helped && <p>Tadi kamu sempat nanya pelanggan, jadi belum dihitung lulus. Coba satu lagi, sendirian.</p>}</>
       ) : visit?.done ? <><p>Masih ada yang bikin pelanggan kabur: <b>{Object.values(visit.bad).join(", ")}</b>.</p>{note}</>
         : note ?? (!visit && !opened ? <p>Belum ada yang berani masuk.</p> : undefined)}>

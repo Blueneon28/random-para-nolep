@@ -7,7 +7,7 @@ export function tidy(file: string, text: string) {
   return text.split("\n").map((raw) => {
     const line = raw.trim();
     let change = 0, lowest = 0;
-    const steps = file.endsWith(".css")
+    const steps = /\.(css|js)$/.test(file)
       ? [...line.matchAll(/[{}]/g)].map(([brace]) => (brace === "{" ? 1 : -1))
       : tagsOf(line).filter(({ name }) => !VOID.has(name)).map(({ close }) => (close ? -1 : 1));
     for (const step of steps) { change += step; lowest = Math.min(lowest, change); }
@@ -25,7 +25,7 @@ export function unfinished(file: string, text: string): string | null {
       if (!end) return `Penanda ${name} belum ditutup tanda >`;
       if (VOID.has(name)) continue;
       if (!close) open.push(name);
-      else if (open.pop() !== name) return `Ada </${name}> yang nggak cocok dengan pembukanya`;
+      else if (open.pop() !== name) return `Ada </${name}> yang tidak cocok dengan pembukanya`;
     }
     return open.length ? `<${open.at(-1)}> belum punya penutup` : null;
   }
@@ -36,7 +36,7 @@ export function unfinished(file: string, text: string): string | null {
       const [name, ...rest] = part.split(":"), value = rest.join(":").trim();
       if (!rest.length) return `"${part}" belum jadi aturan lengkap`;
       if (!value) return `${name!.trim()} belum ada isinya. Isi, atau hapus barisnya`;
-      if (!CSS.supports(name!.trim(), value.replace(/!important$/, "").trim())) return `Browser nggak mengerti "${part.replace(/\s+/g, " ")}"`;
+      if (!CSS.supports(name!.trim(), value.replace(/!important$/, "").trim())) return `Browser tidak mengerti "${part.replace(/\s+/g, " ")}"`;
     }
   }
   return null;

@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef } from "react";
+import { Mark } from "../ui/art/Mark";
 import { read } from "../Istilah";
 import { isCalm } from "../lib/settings";
 import { ActionButton } from "../ui/controls/Action";
@@ -55,10 +56,12 @@ type TaskProps = {
   step?: string | number;
   /** Nothing left to do here. The box stays, quieter and ticked. */
   done?: boolean;
+  /** An answer is waited for that will be judged. Leave it out while the learner is free to try. */
+  guess?: boolean;
 };
-export function Task({ ask, todo, step, done }: TaskProps) {
+export function Task({ ask, todo, step, done, guess }: TaskProps) {
   return (
-    <div id="tugas" className="todo" aria-live="polite" aria-atomic="true" data-done={done || undefined}>
+    <div id="tugas" className="todo" aria-live="polite" aria-atomic="true" data-done={done || undefined} data-guess={(guess && !done) || undefined}>
       <div className="instruction" key={step}>
         {ask && <div className="task">{read(ask)}</div>}
         <p>{read(todo)}</p>
@@ -105,7 +108,7 @@ type MovesProps = {
 export function Moves({ solved, hint, theory, action, next, onNext }: MovesProps) {
   return (
     <div className="moves">
-      {hint && !(theory && action) && <ActionButton variant="quiet" onClick={hint.open}>{hint.label}</ActionButton>}
+      {hint && !(theory && action) && <ActionButton variant="quiet" className={css.aid} onClick={hint.open}><Mark of="hint" />{hint.label}</ActionButton>}
       {theory && <ActionButton variant="quiet" onClick={theory}>Lihat teorinya</ActionButton>}
       {action}
       {(solved || (!action && !theory)) && <ActionButton disabled={!solved} onClick={onNext}>{next}</ActionButton>}

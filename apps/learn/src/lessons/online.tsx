@@ -44,7 +44,7 @@ export function WhichLink(props: SceneProps) {
     journal.add({ lesson: LESSON, scene: "kirim-link", kind: "guess", ok: i === 1, ...(i === 1 ? {} : { thought: "Alamat file di laptop bisa dibuka teman", truth: "Alamat itu cuma berlaku di laptopmu sendiri" }) });
   };
   return (
-    <Scene {...props} id="kirim-link" title="Di laptopku jalan kok" solved={solved}
+    <Scene {...props} guess id="kirim-link" title="Di laptopku jalan kok" solved={solved}
       ask="Halamanmu sudah jadi, dan kamu mau pamer ke teman." todo="Pilih link yang kamu kirim." miss={at === 0}
       say={at !== null && (solved ? <p><b>Kebuka.</b> Alamat ini menunjuk ke komputer yang bisa dihubungi siapa saja lewat internet.</p> : <p>Awalan <b>file:///C:/</b> itu alamat folder di laptopmu sendiri. HP temanmu nggak punya isi laptopmu.</p>)}>
       <div className="case"><div className={css.friend} data-ok={solved || undefined}><small>HP temanmu</small>{at === null ? <p>Mana link-nya?</p> : solved ? <><p className={css.big}>Kopi Raka</p><p>Buka tiap sore.</p></> : <p>Halaman nggak bisa dibuka.</p>}</div></div>
@@ -112,7 +112,7 @@ function Desk({ start, need, strict, ...props }: SceneProps & { start: () => Com
   }
   const waiting = at < 0;
   return (
-    <Scene {...props} id={id} title={strict ? "Meja keluhan" : "Berhenti di mana?"} solved={solved} next="Lanjut" step={`${now.id}${waiting}${fixed}`}
+    <Scene {...props} guess={!!answer && !fixed} miss={slipped && !!answer && !fixed} id={id} title={strict ? "Meja keluhan" : "Berhenti di mana?"} solved={solved} next="Lanjut" step={`${now.id}${waiting}${fixed}`}
       card={!strict && slipped && !fixed ? (answer?.at === 1 ? 1 : answer?.at === 2 ? 0 : 3) : undefined}
       hit={fixed} hints={strict || fixed ? [] : ["Lihat kotak yang berubah pink. Masalahnya ada di situ, bukan sebelum atau sesudahnya."]}
       ask={`Temanmu bilang, "${now.says}"`}

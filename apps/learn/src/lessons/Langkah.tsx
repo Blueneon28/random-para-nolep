@@ -17,7 +17,7 @@ export function Walk({ turns, view, done, ...props }: SceneProps & { turns: Turn
     journal.add({ lesson: props.lesson, scene: "kerjain-bareng", kind: "guess", ok: false, thought: now.options[i], truth: now.no });
   };
   return (
-    <Scene {...props} id="kerjain-bareng" title="Kerjain bareng" solved={solved} step={at} next="Mulai quiz" card={slip === null ? undefined : now?.card}
+    <Scene {...props} guess id="kerjain-bareng" title="Kerjain bareng" solved={solved} step={at} next="Mulai quiz" card={slip === null ? undefined : now?.card}
       ask={now ? now.think : "Kasusnya beres."} todo={now ? now.ask : "Cara mikir yang sama dipakai di quiz."}
       say={solved ? done : slip === null ? <p>Langkah {at + 1} dari {turns.length}.</p> : <p>{now!.no}.</p>}>
       <div className="case" tabIndex={0} role="group" aria-label="Kasusnya" aria-live="polite">{view(at)}</div>

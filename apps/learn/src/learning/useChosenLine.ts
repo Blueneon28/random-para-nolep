@@ -50,15 +50,20 @@ export function useChosenLine(root: RefObject<HTMLElement | null>) {
   }, [root]);
   // On a low phone the whole screen scrolls, and a reply that grows at the bottom may cover the ways to answer. Then they move up from under it.
   useEffect(() => {
-    const dock = root.current!.querySelector(".dock")!;
+    const board = root.current!, dock = board.querySelector(".dock")!;
+    // An observer also calls once when it starts. A part that opens with a choice pressed would then hide its own task.
+    let used = false;
+    const use = () => { used = true; };
     const watcher = new ResizeObserver(() => {
+      if (!used) return;
       const ways = root.current?.querySelector(".options:has([aria-pressed=true])");
       if (!ways || getComputedStyle(dock).position !== "sticky" || document.documentElement.scrollHeight <= innerHeight + 1) return;
       const covered = ways.getBoundingClientRect().bottom - dock.getBoundingClientRect().top;
       if (covered > 0) scrollBy({ top: covered });
     });
+    board.addEventListener("click", use);
     watcher.observe(dock);
-    return () => watcher.disconnect();
+    return () => { watcher.disconnect(); board.removeEventListener("click", use); };
   }, [root]);
   // An example in the theory: what it does may lie below the fold of its pane.
   useEffect(() => {

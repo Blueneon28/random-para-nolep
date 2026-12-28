@@ -127,17 +127,18 @@
 /* Set apart, so what there is to do is found without reading the rest. */
 .dock .task + p { margin-top:.7em; }
 .dock .task + .task { margin-top:.35em; }
-.right { margin-top:6px; color:var(--accent); font-size:1rem; }
+.right { margin-top:6px; color:var(--tone,var(--accent)); font-size:1rem; }
 .told { display:grid; gap:5px; font-weight:400; }
 .told small { color:var(--accent); font:600 .85rem var(--mono); }
 .told p { font-weight:600; }
 .told .more { font-weight:400; font-size:1rem; line-height:1.4; }
 .told em { font-weight:700; }
 .pair { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-.pair[data-main]:has(button+button) { grid-template-columns:auto 1fr; }
-.pair[data-main]:not(:has(button+button)) { grid-template-columns:1fr; }
 .actions .tool { background:var(--ink-strong); color:var(--text); border:var(--border-thin); }
 .actions .tool:hover { background:var(--panel); }
+/* Help is no answer: it is dark, has a lamp and stands a little further down. */
+.actions .aid { display:flex; align-items:center; justify-content:center; gap:.5em; margin-top:4px; background:var(--ink-strong); color:var(--accent); border:2px solid var(--accent); }
+.actions .aid svg { width:1.1em; height:1.1em; flex:none; }
 .actions button[aria-disabled=true] { opacity:.6; cursor:not-allowed; }
 .comic[data-tools] .actions { flex:0 1 auto; min-width:min(40%,380px); }
 @media(max-width:700px) {
@@ -216,6 +217,11 @@
 .back > span { padding:0 .5em; border:2px solid var(--tone,var(--line)); background:var(--ink-strong); color:var(--text); font:700 .9rem/1.35 var(--mono); text-transform:uppercase; white-space:nowrap; }
 .back:hover > span { background:var(--text); color:var(--ink-strong); }
 @media(max-height:440px),(max-width:700px) { .back { right:8px; } .back > span { font-size:.8rem; } }
+/* A hint hangs there too. The lamp and the cyan edge tell it from the way back. */
+.help > span { display:flex; align-items:center; gap:.4em; border-color:var(--accent); color:var(--accent); }
+/* After a tap the hover would stay, and read as switched off. */
+@media(hover:none) { .help:hover > span { background:var(--ink-strong); color:var(--accent); } }
+.help svg { width:1em; height:1em; flex:none; }
 /* Two ways to walk through what was. */
 .walk { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:8px; }
 

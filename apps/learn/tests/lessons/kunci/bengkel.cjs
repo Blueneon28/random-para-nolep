@@ -64,7 +64,7 @@ ${shop.items.map(([name, price]) => `  <div class="kartu"><b>${name}</b> <span>$
 }
 
 async function openShopAndAwaitResult(page) {
-  await tapButton(page, "Buka tokonya");
+  await tapButton(page, "Cek hasilnya");
   await page.waitForFunction(() => {
     const say = document.querySelector(".say")?.textContent ?? "";
     return say.includes("Tokonya hidup lagi.") || say.includes("Masih ada yang bikin pelanggan kabur");
@@ -156,7 +156,7 @@ async function workshop(page) {
 }
 
 /** Opens the shop and waits until the cats have looked around. */
-const serve = (said) => async (page) => { await press("Buka tokonya")(page); await page.locator(".say", { hasText: said }).waitFor(); };
+const serve = (said) => async (page) => { await press("Cek hasilnya")(page); await page.locator(".say", { hasText: said }).waitFor(); };
 /** Every number and tag of the shop the way it should be, broken or not. */
 const mend = async (page) => {
   await press("halaman.html")(page);

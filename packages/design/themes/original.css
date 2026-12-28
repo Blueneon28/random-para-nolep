@@ -10,7 +10,6 @@
   --bright: #fff;
 
   /* An exercise on the board: the reply, the line numbers, and the piece of the page a line makes. */
-  --reply-right: #07434f;
   --reply-wrong: #4a1450;
   --code-number: #9597a4;
   --made: #b9ffff;
@@ -33,12 +32,13 @@
   --skill-open: #8d86ff;
   --skill-open-fill: #3129b8;
 
-  /* Words that step back, complain, or are part of code. */
+  /* Words that step back, complain, or are part of code. A text and a number differ, because “2” and 2 do. */
   --dim: #a9b0dc;
   --complaint: #ff8bea;
   --code-tag: #a9a2ff;
   --code-tag-bright: #b5afff;
   --code-value: #ff9bee;
+  --code-figure: #ffab5c;
 
   /* What is off or waiting, and what is only an edge. */
   --button-off: #23245c;

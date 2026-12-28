@@ -32,7 +32,7 @@ require("../main-dasar.cjs")(process.env.DASAR_PORT, "nurut", [], [
     await says("right");
     assert.match(await status(), /Suara naik dari 3 ke 4\. Foto tetap 2/);
     await tap("Cari sebabnya");
-    await says(null);
+    await says("guess");
     await tap("Keinginan Dini");
     await says("wrong");
     assert.match(await status(), /dua kali HP melakukan hal lain/);
@@ -84,7 +84,7 @@ require("../main-dasar.cjs")(process.env.DASAR_PORT, "nurut", [], [
     await tap("Ganti instruksi obrolan");
     // Whoever only switches to the other button after a miss has to miss again.
     const hint = page.getByRole("button", { name: "Minta petunjuk" });
-    await tap("Obrolan mengirim");
+    await tap("Catatan baris baru, obrolan mengirim");
     await says("guess");
     await tap("Enter di catatan");
     await tap("Enter di obrolan");

@@ -1,5 +1,6 @@
 /** The short rounds of the NOL lessons: one that counts, one with help, one that is left, and what each leaves in the journal. */
 const assert = require("node:assert/strict"), { chromium } = require("playwright-core"), { safeUrl, chromiumPath } = require("./browser.cjs");
+const { to } = require("./alamat.cjs");
 const { origin } = new URL(safeUrl(process.argv[process.argv.indexOf("--url") + 1])), ID = "data-digital";
 
 (async () => {
@@ -22,25 +23,25 @@ const { origin } = new URL(safeUrl(process.argv[process.argv.indexOf("--url") + 
     const told = () => page.locator("[data-board]").innerText();
     const mine = () => page.evaluate((id) => JSON.parse(localStorage.getItem("rpn.learn.journal.v1")).filter((one) => one.lesson === id), ID);
     const results = async () => (await mine()).filter((one) => one.kind === "passed").map((one) => one.ok);
-    const start = async () => { await page.goto(`${origin}/#/ulang`); await page.locator(`a[href="#/ulang/${ID}"]`).click(); await page.locator("[data-comic]").waitFor(); };
+    const start = async () => { await page.goto(`${origin}/#/ulang`); await page.locator(`a[href="${to(`ulang/${ID}`)}"]`).click(); await page.locator("[data-comic]").waitFor(); };
 
     // Before its turn there is no round, only the list. So it cannot pass a lesson or be played twice on one day.
     await page.goto(`${origin}/#/ulang/${ID}`);
-    await page.waitForURL(/#\/ulang$/);
+    await page.waitForURL(/\/ulang$/);
     // A lesson that was never passed cannot be passed here either, and one without cases is still played whole.
-    for (const other of ["memori", "isi"]) { await page.goto(`${origin}/#/ulang/${other}`); await page.waitForURL(/#\/ulang$/); }
+    for (const other of ["memori", "isi"]) { await page.goto(`${origin}/#/ulang/${other}`); await page.waitForURL(/\/ulang$/); }
 
     // Tuesday, on their own.
     await day(3); await page.goto(`${origin}/#/ulang`);
-    await page.locator('a[href="#/isi"]').waitFor();
+    await page.locator('a[href="/materi/html"]').waitFor();
     await start();
     assert.match(await status(), /belum menekan Kirim/);
     await tap("Tutup"); await tap("Cari sebabnya");
-    assert.equal(await page.locator("[data-comic]").getAttribute("data-feedback"), null);
+    assert.equal(await page.locator("[data-comic]").getAttribute("data-feedback"), "guess");
     await tap("Jumlah kiriman masih 3"); await tap("Lanjut");
     assert.match(await told(), /tanpa salah dan tanpa petunjuk, jadi hari ini dihitung[\s\S]*besok, 1 dari 2 hari berhasil/);
     assert.deepEqual(await results(), [undefined, true]);
-    await page.reload(); await page.waitForURL(/#\/ulang$/);
+    await page.reload(); await page.waitForURL(/\/ulang$/);
 
     // Wednesday, another case. Left after a miss, it takes no turn, and the next round is not the question just explained.
     await day(4); await start();
@@ -67,7 +68,7 @@ const { origin } = new URL(safeUrl(process.argv[process.argv.indexOf("--url") + 
     assert.match(await told(), /2 dari 2 hari berhasil/);
     assert.deepEqual(await results(), [undefined, true, false, true]);
     await page.goto(`${origin}/#/ulang`); await page.reload();
-    assert.equal(await page.locator(`a[href="#/ulang/${ID}"]`).count(), 0);
+    assert.equal(await page.locator(`a[href="${to(`ulang/${ID}`)}"]`).count(), 0);
 
     // The bookmark in the lesson is where it was, and everything written here belongs to the round.
     assert.equal(await page.evaluate((id) => JSON.parse(localStorage.getItem("rpn.learn.place.v1")).find((one) => one.lesson === id).at, ID), 1);

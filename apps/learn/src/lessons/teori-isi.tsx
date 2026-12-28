@@ -39,5 +39,5 @@ export const firstQuestions: Question[] = [
   { ask: "Tanda apa yang cuma ada di penutup?", answer: "/", fact: "garis miring di penutup", card: 1 },
   { ask: "Tag untuk foto?", answer: "img", fact: "foto, tanpa penutup", card: 3 },
   { ask: "Tag untuk kalimat biasa?", answer: "p", fact: "kalimat biasa", card: 2 },
-  { ask: "Nama file foto ditulis di mana?", answer: "src", fact: "tempat nama file foto", card: 3 },
+  { ask: "Di tag foto, nama filenya ditulis sesudah kata apa?", answer: "src", fact: "tempat nama file foto", card: 3 },
 ];

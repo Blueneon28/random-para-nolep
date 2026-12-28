@@ -6,6 +6,7 @@ import { treeOf } from "./lib/tree";
 import { useJournal } from "./lib/useJournal";
 import { tasks } from "./lessons/proyek";
 import css from "./Proyek.module.css";
+import { to } from "./lib/route";
 
 const day = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long" });
 /** People paste addresses without the front part. */
@@ -24,7 +25,7 @@ export function ProjectPage({ trunk: id }: { trunk: string }) {
   const state = trunk?.mastery === 1 ? "accepted" : sent?.status === "waiting" ? "waiting" : trunk?.ready ? (sent ? "returned" : "ready") : "early";
   if (!trunk || !task) return (
     <Screen name="proyek" tone="ulang" mark="?" pose="tanya" title="Belum ada proyeknya" head="Segera hadir" detail={<p>Tugas untuk skill ini lagi disusun.</p>}>
-      <Board action={<NavLink variant="primary" href="#/skill">Lihat skill tree</NavLink>}><p>Tugas untuk skill ini lagi disusun.</p></Board>
+      <Board action={<NavLink variant="primary" href={to("skill")}>Lihat skill tree</NavLink>}><p>Tugas untuk skill ini lagi disusun.</p></Board>
     </Screen>
   );
   const work = <>
@@ -33,7 +34,7 @@ export function ProjectPage({ trunk: id }: { trunk: string }) {
   </>;
   const done = trunk.subs.filter((sub) => sub.state === "whole").length;
   return (
-    <Screen key={state} name={`proyek-${state}`} tone={state === "accepted" ? "lanjut" : state === "returned" ? "catatan" : "peta"} mark={trunk.mark} pose={{ accepted: "keren", waiting: "tanya", returned: "fokus", ready: "sapa", early: "fokus" }[state] as "keren"} title={`Proyek ${task.name}`} bar={<a href="#/skill">Skill</a>}
+    <Screen key={state} name={`proyek-${state}`} tone={state === "accepted" ? "lanjut" : state === "returned" ? "catatan" : "peta"} mark={trunk.mark} pose={{ accepted: "keren", waiting: "tanya", returned: "fokus", ready: "sapa", early: "fokus" }[state] as "keren"} title={`Proyek ${task.name}`} bar={<a href={to("skill")}>Skill</a>}
       told head={{ accepted: "Diterima", waiting: "Lagi diperiksa", returned: "Perlu diperbaiki", ready: "Siap dikirim", early: "Belum bisa dikirim" }[state]}
       detail={{
         accepted: <p>{task.name} utuh di skill tree-mu.</p>,
@@ -42,9 +43,9 @@ export function ProjectPage({ trunk: id }: { trunk: string }) {
         ready: <p>Semua ujiannya sudah lulus. Tinggal ini.</p>,
         early: <p>{done} dari {trunk.subs.length} ujian sudah lulus.</p>,
       }[state]}>
-      {state === "accepted" && <Board action={<NavLink variant="primary" href="#/skill">Lihat di skill tree</NavLink>}>{sent?.remark ? <Remark text={sent.remark} /> : <p>{task.goal}</p>}</Board>}
+      {state === "accepted" && <Board action={<NavLink variant="primary" href={to("skill")}>Lihat di skill tree</NavLink>}>{sent?.remark ? <Remark text={sent.remark} /> : <p>{task.goal}</p>}</Board>}
       {state === "waiting" && <Waiting sent={sent!} />}
-      {state === "early" && <Board action={<NavLink variant="primary" href="#/skill">Lihat skill tree</NavLink>}>
+      {state === "early" && <Board action={<NavLink variant="primary" href={to("skill")}>Lihat skill tree</NavLink>}>
         <p>Yang belum: <b>{trunk.subs.filter((sub) => sub.state !== "whole").map((sub) => sub.name).join(", ")}</b>.</p>
         {work}
       </Board>}
@@ -71,7 +72,7 @@ function Waiting({ sent }: { sent: Project }) {
     setBusy(false);
   };
   return (
-    <Board action={<NavLink variant="primary" href="#/skill">Lihat skill tree</NavLink>}
+    <Board action={<NavLink variant="primary" href={to("skill")}>Lihat skill tree</NavLink>}
       // "Nggak jadi" keeps the whole width of the button it replaces, so a second press can never land on "Ya, batalkan".
       more={sure ? <><span className={css.stay} data-room={WITHDRAW}><button ref={keep} type="button" className="textlink" onClick={() => setSure(false)}>Nggak jadi</button></span><button type="button" className="textlink" aria-disabled={busy || undefined} onClick={withdraw}>Ya, batalkan</button></>
         : <button ref={ask} type="button" className="textlink" onClick={() => setSure(true)}>{WITHDRAW}</button>}>

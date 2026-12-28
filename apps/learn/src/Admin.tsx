@@ -9,6 +9,7 @@ import { Block, Empty, Page } from "./Page";
 import { Links } from "./Proyek";
 import { createSubmitGuard } from "./ui/controls/useForm";
 import css from "./Admin.module.css";
+import { to } from "./lib/route";
 
 const day = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 const since = (sent: string) => { const days = Math.floor((Date.now() - Date.parse(sent)) / 86_400_000); return days > 0 ? `${days} hari menunggu` : "Baru hari ini"; };
@@ -88,13 +89,13 @@ export function AdminPage() {
   useEffect(() => { if (told.say && document.activeElement === document.body) status.current?.focus(); }, [told]);
   const waiting = list?.filter((one) => one.status === "waiting") ?? [], decided = list?.filter((one) => one.status !== "waiting") ?? [];
   return (
-    <Page bar={<a href="#/akun">Akun</a>} title={<>Periksa <em>proyek</em></>}>
+    <Page bar={<a href={to("akun")}>Akun</a>} title={<>Periksa <em>proyek</em></>}>
       <p ref={status} role="status" tabIndex={-1} className={css.told}>{told.say}</p>
       {error && <div className={css.failed}><Alert>{error}</Alert><ActionButton variant="quiet" busy={loading} aria-disabled={!!held} onClick={again}>Coba lagi</ActionButton></div>}
       {!list ? !error && <p>Memuat kiriman...</p> : <>
         {waiting.length ? <><p className={css.lead}>{waiting.length} menunggu. Yang paling lama ada di atas.</p>
           <ul className={css.queue} data-queue>{waiting.map((one) => <Review key={one.id} one={one} held={held} take={take} asking={asking === one.id} ask={setAsking} />)}</ul></>
-          : <Empty pose="keren"><p>Nggak ada yang menunggu. Kiriman baru muncul di sini.</p>{/* Only here: beside a queue it would move the buttons, which have to stay under a finger. */}<NavLink href="#/admin/nyangkut">Lihat orang nyangkut</NavLink></Empty>}
+          : <Empty pose="keren"><p>Nggak ada yang menunggu. Kiriman baru muncul di sini.</p>{/* Only here: beside a queue it would move the buttons, which have to stay under a finger. */}<NavLink href={to("admin/nyangkut")}>Lihat orang nyangkut</NavLink></Empty>}
         {decided.length > 0 && <section className={css.decided} aria-labelledby="diputuskan" data-decided><h2 id="diputuskan">Baru diputuskan</h2>
           <ul>{decided.map((one) => <li key={one.id} data-ok={one.status === "accepted"}><b>{one.username}</b><small>{tasks[one.trunk]?.name}: {one.status === "accepted" ? "diterima" : "perlu diperbaiki"}</small></li>)}</ul></section>}
       </>}

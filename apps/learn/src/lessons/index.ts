@@ -22,11 +22,10 @@ import { screenCards } from "./teori-layar";
 import { structureCards } from "./teori-struktur";
 
 export type Scenes = ComponentType<SceneProps>[];
-/** What is fetched when a computer lesson is opened: its scenes, and the two cases of its review. */
-export type Book = { scenes: Scenes; cases: Cases };
+/** What is fetched when a lesson is opened: its scenes, with the two cases of its review for a computer lesson, or the theory for programming and Git. */
+export type Book = { scenes: Scenes; cases?: Cases; theory?: Card[] };
 export type Lesson = {
   id: string; code: string; name: string; about: string;
-  theory?: Card[];
   /** The question this one leaves open, told at the end. */
   tease?: string;
   /** Finishes "Kamu bisa ...", for a lesson without a briefing. */
@@ -37,7 +36,7 @@ export type Lesson = {
   needs: string[];
 } & (
   /** What each scene is for, shown next to the progress. */
-  | { scenes: Scenes; stages?: string[]; load?: undefined }
+  | { scenes: Scenes; theory?: Card[]; stages?: string[]; load?: undefined }
   /** One file for each lesson, so a visitor downloads the one that is opened and not all of them. */
   | { load: () => Promise<Book>; stages: string[] }
 );
@@ -48,11 +47,21 @@ export const sizeOf = (lesson: Lesson) => lesson.load ? lesson.stages.length : l
 const full = ["Tebak dulu", "Teori", "Kisi-kisi", "Quiz", "Quiz", "Quiz", "Ingat lagi"];
 const short = ["Tebak dulu", "Teori", "Kisi-kisi", "Quiz", "Quiz", "Ingat lagi"];
 
+/** Making a program: guess, change, read, put in order, write a line, write all of it, recall. */
+const program = ["Tebak dulu", "Utak-atik", "Teori", "Susun", "Tulis", "Buat sendiri", "Ingat lagi"];
+const breaking = ["Tebak dulu", "Utak-atik", "Teori", "Kenali", "Betulkan", "Rusak sendiri", "Ingat lagi"];
+const placing = ["Tebak dulu", "Utak-atik", "Teori", "Taruh barisnya", "Tulis", "Buat sendiri", "Ingat lagi"];
+const tracing = ["Tebak dulu", "Isi tabel", "Teori", "Telusuri loop", "Betulkan", "Jadi komputernya", "Ingat lagi"];
+const choosing = ["Tebak dulu", "Utak-atik", "Teori", "Pilih barisnya", "Tulis", "Buat sendiri", "Ingat lagi"];
+
+/** Git: the same steps, with commands to run where a program has numbers to change. */
+const git = ["Tebak dulu", "Coba urutannya", "Teori", "Susun", "Tulis", "Buat sendiri", "Ingat lagi"];
+
 /** The comics: something happens, try it, name it, meet it elsewhere, sum it up. */
 const story = ["Kejadian", "Coba sendiri", "Namanya", "Kejadian lain", "Kesimpulan"];
 
 /** How it all works comes first, without any code; then project 1 of the web path. */
-/** The comics about the computer itself: NOL is the route for a beginner, KOM what can be picked after it. Both trace mistakes and have short reviews. */
+/** The comics about the computer itself: NOL is the route for a beginner, KOM what can be picked after it. Both trace mistakes and have short reviews. Any other lesson is reviewed by playing it again. */
 export const isComputer = ({ code }: Lesson) => /^(NOL|KOM)-/.test(code);
 export const lessons: Lesson[] = [
   { id: "penjawab", code: "DASAR-01", mark: "?", needs: [], name: "Siapa yang menjawab?", about: "Kenapa halaman bisa dibuka, dan kenapa kadang nggak", stages: story, scenes: [NoAnswer, KeepItUp, CallItServer, OtherTimes, WhatHappened],
@@ -69,6 +78,52 @@ export const lessons: Lesson[] = [
   { id: "periksa-ai", code: "WEB-06", mark: "AI", needs: ["struktur", "layar"], name: "AI-nya yakin banget", about: "Terima atau tolak hasil AI", theory: aiCards, stages: short, scenes: [InTheSun, ReadTheory, CheckTheClaims, AskAgain, OnYourOwn, AiRecall] },
   { id: "online", code: "WEB-07", mark: "404", needs: ["alamat"], name: "Link-nya kosong", about: "Server dan alamat web", theory: onlineCards, stages: full, scenes: [WhichLink, ReadTheory, RequestTogether, TraceIt, TypeTheViewport, TraceAlone, OnlineRecall] },
   { id: "bengkel", code: "WEB-08", mark: "!", needs: ["layar", "struktur", "alamat"], name: "Hari ujian", about: "Tiga kerusakan acak", scenes: [Workshop] },
+  { id: "variabel", code: "PRO-01", mark: "x", needs: ["kode"], name: "Uang jajan Dini", about: "Simpan nilai di variabel, lalu ganti isinya", stages: program, load: () => import("./variabel") },
+  { id: "tipe", code: "PRO-02", mark: "1a", needs: ["variabel"], name: "Stiker yang jadi 22", about: "Bedakan angka dan teks, lalu gabungkan keduanya", stages: program, load: () => import("./tipe"),
+    tease: "Program sudah bisa menghitung uangmu. Gimana ia tahu uangnya cukup?" },
+  { id: "banding", code: "PRO-03", mark: "?", needs: ["tipe"], name: "Uangnya cukup nggak?", about: "Bandingkan dua nilai, dan dapatkan true atau false", stages: program, load: () => import("./banding"),
+    tease: "Uangnya cukup, tapi warungnya tutup. Gimana mengecek dua hal sekaligus?" },
+  { id: "gabung-syarat", code: "PRO-04", mark: "&&", needs: ["banding"], name: "Raka boleh main?", about: "Gabungkan beberapa syarat jadi satu true atau false", stages: choosing, load: () => import("./gabung-syarat"),
+    tease: "Programmu sudah tahu true atau false. Gimana supaya ia melakukan hal yang berbeda untuk masing-masing?" },
+  { id: "percabangan", code: "PRO-05", mark: "if", needs: ["banding"], name: "Es buah atau es teh", about: "Pilih langkah yang jalan sesuai syaratnya", stages: program, load: () => import("./percabangan"),
+    tease: "Uangnya belum cukup, jadi Dini menabung lagi besok, dan besoknya lagi. Gimana program mengulang sampai cukup?" },
+  { id: "buat-fungsi", code: "PRO-09", mark: "f", needs: ["percabangan"], name: "Salam untuk Nenek", about: "Simpan beberapa langkah dengan satu nama, lalu panggil kapan saja", stages: program, load: () => import("./buat-fungsi"),
+    tease: "Salamnya selalu untuk orang yang sama. Gimana supaya satu fungsi bisa menghitung untuk angka yang berbeda-beda?" },
+  { id: "masukan-hasil", code: "PRO-10", mark: "a>b", needs: ["buat-fungsi"], name: "Hitungan Bu Sri", about: "Kirim nilai ke fungsi, lalu pakai hasil yang dikembalikan", stages: ["Tebak dulu", "Utak-atik", "Teori", "Pilih barisnya", "Tulis", "Buat sendiri", "Ingat lagi"], load: () => import("./masukan-hasil"),
+    tease: "Di dalam dan di luar fungsi ada variabel yang namanya sama. Isinya bisa tertukar nggak, ya?" },
+  { id: "lingkup", code: "PRO-11", mark: "{x}", needs: ["masukan-hasil"], name: "Dua uang yang berbeda", about: "Bedakan variabel di dalam dan di luar fungsi", stages: ["Tebak dulu", "Utak-atik", "Teori", "Pilih namanya", "Betulkan", "Buat sendiri", "Ingat lagi"], load: () => import("./lingkup"),
+    tease: "Satu variabel memegang satu nilai. Kalau nilainya seratus, apa perlu seratus nama?" },
+  { id: "ulang-syarat", code: "PRO-06", mark: "x?", needs: ["percabangan"], name: "Menabung sampai cukup", about: "Ulangi langkah sampai syaratnya tidak terpenuhi lagi", stages: program, load: () => import("./ulang-syarat"),
+    tease: "Kalau isi sebuah loop adalah loop lain, yang jalan duluan yang mana, ya?" },
+  { id: "ulang-dalam", code: "PRO-07", mark: "3x3", needs: ["ulang-syarat"], name: "Kursi pentas Moci", about: "Taruh loop di dalam loop untuk mengisi satu tabel penuh", stages: placing, load: () => import("./ulang-dalam"),
+    tease: "Programmu makin panjang. Kalau hasilnya salah, mulai mencarinya dari mana, ya?" },
+  { id: "telusur", code: "PRO-08", mark: "1>2", needs: ["ulang-syarat"], name: "Jadi komputernya", about: "Jalankan program dengan tanganmu, dan catat isi tiap variabel", stages: tracing, load: () => import("./telusur"),
+    tease: "Langkah yang sama kamu tulis berkali-kali. Bisa nggak ditulis sekali, lalu dipanggil namanya saja?" },
+  { id: "array", code: "PRO-12", mark: "[0]", needs: ["ulang-syarat"], name: "Belanjaan Nenek", about: "Simpan banyak barang di satu nama, lalu ambil satu per satu", stages: program, load: () => import("./array") },
+  { id: "objek", code: "PRO-13", mark: "{ }", needs: ["array"], name: "Kartu Moci", about: "Kumpulkan keterangan tentang satu hal, masing-masing dengan namanya", stages: program, load: () => import("./objek") },
+  { id: "referensi", code: "PRO-14", mark: "->", needs: ["objek", "lokasi"], name: "Satu daftar, dua nama", about: "Cari tahu kenapa mengubah yang satu ikut mengubah yang lain", stages: program, load: () => import("./referensi") },
+  { id: "stack", code: "PRO-15", mark: "≡", needs: ["lingkup", "lokasi"], name: "Siapa pulang duluan?", about: "Ikuti fungsi yang memanggil fungsi lain, sampai kembali lagi", stages: program, load: () => import("./stack") },
+  { id: "heap", code: "PRO-16", mark: "▦", needs: ["referensi", "stack"], name: "Kartu yang tertinggal", about: "Cari tahu ke mana data pergi sesudah fungsinya selesai", stages: program, load: () => import("./heap") },
+  { id: "pecah-masalah", code: "PRO-17", mark: "1/2", needs: ["masukan-hasil", "array"], name: "Jajanan yang cukup uangnya", about: "Ubah permintaan jadi langkah kecil sebelum menulis kode", stages: program, load: () => import("./pecah-masalah"),
+    tease: "Mencari satu harga di antara tiga gampang. Kalau ada seribu, harus dilihat satu per satu?" },
+  { id: "mencari", code: "PRO-18", mark: "?!", needs: ["pecah-masalah"], name: "Kartu nomor 71", about: "Temukan satu kartu tanpa membuka semuanya", stages: program, load: () => import("./mencari"),
+    tease: "Cara cepat ini butuh daftar yang urut. Siapa yang mengurutkannya?" },
+  { id: "mengurutkan", code: "PRO-19", mark: "a-z", needs: ["mencari"], name: "Kartu Raka berantakan", about: "Urutkan kartu dengan satu cara yang diulang sampai selesai", stages: program, load: () => import("./mengurutkan"),
+    tease: "Kartunya lima, langkahnya sedikit. Kalau kartunya seribu, langkahnya jadi berapa?" },
+  { id: "hitung-langkah", code: "PRO-20", mark: "n²", needs: ["mengurutkan"], name: "Kalau kartunya seribu", about: "Hitung langkahnya, lalu lihat cara mana yang tetap ringan", stages: ["Tebak dulu", "Utak-atik", "Teori", "Pasangkan", "Tulis", "Buat sendiri", "Ingat lagi"], load: () => import("./hitung-langkah"),
+    tease: "Programnya sudah cepat. Kalau hasilnya salah, carinya mulai dari mana?" },
+  { id: "jenis-error", code: "PRO-21", mark: "!", needs: ["buat-fungsi"], name: "Tiga cara warung tutup", about: "Kenali program yang tidak jalan, berhenti di tengah, dan yang hasilnya salah", stages: breaking, load: () => import("./jenis-error"),
+    tease: "Pesan error-nya berbahasa Inggris dan warnanya merah. Sebenarnya ia mau bilang apa, ya?" },
+  { id: "baca-error", code: "PRO-22", mark: "x", needs: ["jenis-error"], name: "Tulisan merah", about: "Baca jenis, penjelasan dan letak di pesan error", stages: ["Tebak dulu", "Baca bagiannya", "Teori", "Telusuri letaknya", "Betulkan", "Buat pesannya", "Ingat lagi"], load: () => import("./baca-error"),
+    tease: "Programmu jalan dan tidak ada tulisan merah. Dari mana kamu tahu ia benar untuk semua orang?" },
+  { id: "uji-pinggir", code: "PRO-23", mark: "0", needs: ["array", "masukan-hasil"], name: "Daftar yang kosong", about: "Cari nilai yang membuat program salah, sebelum orang lain menemukannya", stages: ["Tebak dulu", "Cari yang salah", "Teori", "Pilih ujinya", "Tulis", "Buat sendiri", "Ingat lagi"], load: () => import("./uji-pinggir") },
+  { id: "commit", code: "GIT-01", mark: "v1", needs: ["folder-hp"], name: "Resep sup Nenek", about: "Simpan versi yang kamu pilih, lengkap dengan pesannya", tease: "Versi lamanya sudah tersimpan. Cara mengambilnya lagi gimana, ya?", stages: git, load: () => import("./commit") },
+  { id: "riwayat", code: "GIT-02", mark: "log", needs: ["commit"], name: "Kenapa supnya asin?", about: "Cari perubahan yang bikin rusak, lalu ambil versi yang benar", tease: "Kalau mau mencoba resep baru tanpa mengganggu yang sudah enak, gimana, ya?", stages: ["Tebak dulu", "Cari commit-nya", "Teori", "Susun", "Tulis", "Buat sendiri", "Ingat lagi"], load: () => import("./riwayat") },
+  { id: "branch", code: "GIT-03", mark: "Y", needs: ["riwayat"], name: "Sup pedas percobaan", about: "Coba ide baru di branch sendiri, tanpa mengubah yang sudah jalan", tease: "Sup pedasnya ternyata enak. Cara membawanya ke resep utama gimana, ya?", stages: ["Tebak dulu", "Cari branch-nya", "Teori", "Susun", "Tulis", "Buat sendiri", "Ingat lagi"], load: () => import("./branch") },
+  { id: "merge", code: "GIT-04", mark: "><", needs: ["branch"], name: "Cabainya jadi dipakai", about: "Bawa hasil percobaan ke branch utama", tease: "Kalau dua branch mengubah baris yang sama, yang dipakai yang mana, ya?", stages: ["Tebak dulu", "Coba arahnya", "Teori", "Susun", "Tulis", "Buat sendiri", "Ingat lagi"], load: () => import("./merge") },
+  { id: "konflik", code: "GIT-05", mark: "<<<", needs: ["merge"], name: "Garam 2 atau 3?", about: "Dua orang mengubah baris yang sama. Kamu yang memilih isinya", tease: "Selama ini semuanya di satu laptop. Kalau Raka memakai laptop sendiri, gimana, ya?", stages: ["Tebak dulu", "Pilih barisnya", "Teori", "Susun", "Tulis", "Buat sendiri", "Ingat lagi"], load: () => import("./konflik") },
+  { id: "github", code: "GIT-06", mark: "GH", needs: ["riwayat"], name: "Dapur Dini, dapur Raka", about: "Kirim commit-mu ke GitHub, dan ambil commit temanmu", tease: "Kalau usulmu perlu dilihat orang dulu sebelum masuk resep utama, caranya gimana, ya?", stages: ["Tebak dulu", "Coba arahnya", "Teori", "Susun", "Tulis", "Buat sendiri", "Ingat lagi"], load: () => import("./github") },
+  { id: "pull-request", code: "GIT-07", mark: "PR", needs: ["merge", "github"], name: "Usul untuk resep utama", about: "Usulkan perubahan, perbaiki dari tanggapan, lalu gabungkan", tease: "Repo-mu sudah bisa dikerjakan bareng. Proyek apa yang mau kamu mulai?", stages: ["Tebak dulu", "Periksa usulnya", "Teori", "Susun", "Tulis", "Buat sendiri", "Ingat lagi"], load: () => import("./pull-request") },
   { id: "nurut", code: "NOL-01", mark: "→", needs: [], name: "HP juga komputer?", about: "Kenapa tombol + bisa mengeraskan lagu dan memotret Moci?",
     can: "menjelaskan kenapa tombol yang sama bisa menghasilkan dua tindakan berbeda.", stages: ["Kejadian", "Coba sendiri", "Kesimpulan"], load: () => import("../comic/dasar/nurut") },
   { id: "data-digital", code: "NOL-02", mark: "01", needs: ["nurut"], name: "Pesan dua lampu", about: "Atur dua lampu untuk menggerakkan Moci.",

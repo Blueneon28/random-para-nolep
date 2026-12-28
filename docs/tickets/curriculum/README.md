@@ -69,6 +69,11 @@ K12 menghitung jadwal untuk materi yang sudah memiliki tes ulang, K25 menampilka
 | [K36](K36.md) | P2 | Halaman yang menanggapi dan mengingat | K35 |
 | [K37](K37.md) | P2 | Menyatukan semuanya | K36 |
 | [K38](K38.md) | P2 | Tiga misi penutup | K30, K34 |
+| [K39](K39.md) | P1 | Tiga induk teknikal di skill tree | M09 |
+| [K40](K40.md) | P1 | PRO-01 · Variabel, contoh materi pemrograman | K39, K23 |
+| [K41](K41.md) | P1 | Alamat yang menyebut isinya | K40 |
+
+K42 sampai K60, Dasar Pemrograman dan Git, dibagi di [panduannya](PRO.md).
 
 ## Aturan bersama
 

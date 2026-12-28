@@ -6,7 +6,7 @@ import { examId, exams } from "./lessons/kasus-ujian";
 import { Exam } from "./lessons/Ujian";
 import { useJournal } from "./lib/useJournal";
 import { type Lesson, lessons, type Scenes, sizeOf } from "./lessons";
-import { Theory, TheoryBook } from "./lessons/Teori";
+import { type Card, Theory, TheoryBook } from "./lessons/Teori";
 import { Brief } from "./lessons/Brief";
 import { briefings } from "./lessons/briefing";
 import { shotOf, Steps } from "./Steps";
@@ -25,21 +25,12 @@ import { Reviews } from "./Reviews";
 import { SkillTree } from "./SkillTree";
 import { Stuck } from "./Stuck";
 import { SettingsButton } from "./Top";
+import { to, useRoute } from "./lib/route";
 
 void account.load();
 const Library = lazy(() => import("./Library"));
 
-const useHash = () => {
-  const [hash, setHash] = useState(location.hash);
-  useEffect(() => {
-    const read = () => setHash(location.hash);
-    addEventListener("hashchange", read);
-    return () => removeEventListener("hashchange", read);
-  }, []);
-  return hash.replace(/^#\/?/, "");
-};
-
-const NAMES: Record<string, string> = { library: "Perpustakaan Moci", skill: "Skill tree", peta: "Skill tree", catatan: "Catatanku", kamus: "Kamus istilah", ulang: "Tes ulang", masuk: "Masuk", daftar: "Bikin akun", lupa: "Lupa kata sandi", "atur-ulang": "Kata sandi baru", kenalan: "Nama akun", akun: "Akun", proyek: "Proyek", admin: "Periksa proyek", "admin/nyangkut": "Orang nyangkut" };
+const NAMES: Record<string, string> = { library: "Perpustakaan Moci", skill: "Skill tree", catatan: "Catatanku", kamus: "Kamus istilah", ulang: "Tes ulang", masuk: "Masuk", daftar: "Bikin akun", lupa: "Lupa kata sandi", "atur-ulang": "Kata sandi baru", kenalan: "Nama akun", akun: "Akun", proyek: "Proyek", admin: "Periksa proyek", "admin/nyangkut": "Orang nyangkut" };
 const nameOf = (route: string) => {
   const part = Object.keys(exams).find((one) => examId(one) === route);
   return lessons.find((one) => one.id === route)?.name ?? (part ? `Ujian ${exams[part]!.name}` : NAMES[route] ?? NAMES[route.split("/")[0]!] ?? "Belajar");
@@ -60,7 +51,7 @@ const useArrival = (route: string) => {
 };
 
 export function App() {
-  const route = useHash(), playing = route.startsWith(examId("")) || route.startsWith("ulang/") || lessons.some((lesson) => lesson.id === route);
+  const route = useRoute(), playing = route.startsWith(examId("")) || route.startsWith("ulang/") || lessons.some((lesson) => lesson.id === route);
   useArrival(route.startsWith("library/") ? "library" : route);
   return <>{!isGate(route) && <Ended playing={playing} />}<Screen route={route} /></>;
 }
@@ -87,8 +78,8 @@ function Screen({ route }: { route: string }) {
   }, []);
   const lesson = lessons.find((candidate) => candidate.id === route && sizeOf(candidate));
   if (lesson) return !isOpen(lesson, all) ? <Locked lesson={lesson} />
-    : lesson.load ? <Fetched key={lesson.id} lesson={lesson} load={lesson.load}>{({ scenes }) => <Play lesson={lesson} scenes={scenes} />}</Fetched>
-    : <Play key={lesson.id} lesson={lesson} scenes={lesson.scenes} />;
+    : lesson.load ? <Fetched key={lesson.id} lesson={lesson} load={lesson.load}>{({ scenes, theory }) => <Play lesson={lesson} scenes={scenes} cards={theory} />}</Fetched>
+    : <Play key={lesson.id} lesson={lesson} scenes={lesson.scenes} cards={lesson.theory} />;
   const part = Object.keys(exams).find((one) => examId(one) === route);
   if (part) return <Exam key={part} part={part} />;
   if (isGate(route)) return <Gate route={route} />;
@@ -97,11 +88,10 @@ function Screen({ route }: { route: string }) {
   if (route === "kamus") return <Glossary />;
   if (route === "ulang") return <Reviews />;
   if (route.startsWith("ulang/")) return <ReviewRound key={route} id={route.slice("ulang/".length)} />;
-  // "peta" is the old address.
-  return route === "skill" || route === "peta" ? <SkillTree /> : <Menu />;
+  return route === "skill" ? <SkillTree /> : <Menu />;
 }
 
-function Play({ lesson, scenes }: { lesson: Lesson; scenes: Scenes }) {
+function Play({ lesson, scenes, cards }: { lesson: Lesson; scenes: Scenes; cards?: Card[] }) {
   const [at, setAt] = useState(() => resumeAt(lesson));
   const [run] = useState(() => startLesson(lesson.id, at));
   useEffect(run.listen, [run]);
@@ -113,7 +103,7 @@ function Play({ lesson, scenes }: { lesson: Lesson; scenes: Scenes }) {
   const guide = useRef<HTMLDialogElement>(null);
   const [card, setCard] = useState<number | null>(null);
   const book = useRef<HTMLDialogElement>(null);
-  const theory = useMemo(() => ({ cards: lesson.theory ?? [], open: setCard }), [lesson]);
+  const theory = useMemo(() => ({ cards: cards ?? [], open: setCard }), [cards]);
   const stage = lesson.stages?.[at];
   const main = useRef<HTMLElement>(null), [shots] = useState(() => new Map<number, HTMLElement>());
   const [begun, begin] = useState(false);
@@ -137,10 +127,10 @@ function Play({ lesson, scenes }: { lesson: Lesson; scenes: Scenes }) {
   return (
     <div className="play">
       <header className="bar">
-        <a href="#/">Keluar</a>
+        <a href={to("")}>Keluar</a>
         <span className="serial">{lesson.code}</span>
         {brief && Current && <button type="button" className="help" data-how="" onClick={() => setAsking(true)}>Cara main</button>}
-        {lesson.theory && Current && at > 0 && stage !== "Teori" && stage !== "Ingat lagi" && <button type="button" className="help" onClick={() => setCard(0)}>Teori</button>}
+        {cards && Current && at > 0 && stage !== "Teori" && stage !== "Ingat lagi" && <button type="button" className="help" onClick={() => setCard(0)}>Teori</button>}
         <Stuck key={at} lesson={lesson} at={at} />
         {stage && <span className="stage">{stage}</span>}
         <Steps lesson={lesson} at={at} shots={shots} counts={run.review} onHelp={run.help} onHow={brief && (() => setAsking(true))}

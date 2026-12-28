@@ -1,0 +1,9 @@
+.cans { width:200px; max-width:100%; height:auto; }
+.cans rect { fill:var(--panel); stroke:var(--accent); stroke-width:2; }
+.cans path { fill:none; stroke:var(--muted); stroke-width:2; }
+.cans text { fill:var(--bright); font:600 14px/1 var(--mono); }
+/* A stack on a card, where the full view of the memory would be taller than the card. */
+.pile { display:grid; gap:4px; margin:0; padding:10px 12px; background:var(--bg); list-style:none; }
+.pile li { display:flex; flex-wrap:wrap; gap:0 12px; align-items:baseline; padding:3px 10px; border:var(--border-thin); color:var(--bright); font:600 1rem/1.5 var(--mono); }
+.pile li[data-runs] { border-color:var(--accent); }
+.pile span { color:var(--muted); font:400 .95rem/1.5 var(--body); }
