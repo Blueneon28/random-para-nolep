@@ -83,10 +83,11 @@ const look = () => {
 
       // The pictures that can be pressed keep their page in every state.
       for (const [address, presses] of [["apa-itu-internet/bangun/3", ["Tambah rumah Raka", "Hubungkan melalui ISP"]], ["sejarah/tumbuh/2", ["1969", "1997"]], ["indonesia/warnet/4", [/^IPTEKNET/, /^Contoh/]], ["lapisan/bungkus/2", ["Lanjut ke lapisan transport", "Lanjut ke lapisan internet", "Lanjut ke lapisan link", "Kirim ke router"]],
-        ["bit-byte/pola/3", [/^Bit bernilai 2:/, /^Bit bernilai 128:/]], ["jadi-angka/piksel/3", ["8 × 8", "48 × 48"]], ["jadi-angka/suara/2", ["8 kali", "40 kali"]], ["kompresi/ulang/2", ["Gedung", "Acak"]], ["kabel/sinyal/3", [/^o$/, /^i$/]], ["radio/frekuensi/3", ["0,9 GHz", "5 GHz"]]]) {
+        ["bit-byte/pola/3", [/^Bit bernilai 2:/, /^Bit bernilai 128:/]], ["jadi-angka/piksel/3", ["8 × 8", "48 × 48"]], ["jadi-angka/suara/2", ["8 kali", "40 kali"]], ["kompresi/ulang/2", ["Gedung", "Acak"]], ["kabel/sinyal/3", [/^o$/, /^i$/]], ["radio/frekuensi/3", ["0,9 GHz", "5 GHz"]],
+        ["wifi/sambung/2", ["Mulai", "Lanjut"]], ["wifi/giliran/2", ["4 perangkat", "10 perangkat"]], ["switch/belajar/2", ["Laptop mengirim ke TV", "TV menjawab", "Laptop mengirim lagi"]], ["router-modem/tujuan/2", ["Situs web", "TV di rumah"]], ["seluler/pindah/2", ["Bus berjalan", "Bus terus berjalan", "Bus menjauh"]], ["isp/paket/2", ["16 rumah", "32 rumah"]]]) {
         await page.goto(`${origin}/library/internet/${address}`); await count.waitFor();
         for (const name of presses) {
-          await reader.getByRole("button", { name }).first().click();
+          await reader.locator(`[data-chapter="${address.split("/")[0]}"]`).getByRole("button", { name }).first().click();
           // What was pressed stays before the reader. It once grew, and went to the next page.
           assert.ok(await page.evaluate(() => { const sees = ({ left, right, top, bottom }) => left >= 0 && right <= innerWidth && top >= 0 && bottom <= innerHeight, figure = [...document.activeElement.closest("figure").getClientRects()]; return sees(document.activeElement.getBoundingClientRect()) && sees(figure[0]) && (innerWidth < 360 || figure.length === 1); }), `${address} ${name} pindah halaman di ${at}`);
           assert.deepEqual((await page.evaluate(look)).over, [], `${address} ${name} di ${at}`); await fits(address);
@@ -107,7 +108,7 @@ const look = () => {
       const word = first.getByRole("button", { name: "router", exact: true });
       await word.focus(); await word.click();
       const meaning = page.getByRole("dialog", { name: "Ensiklopedia" });
-      assert.equal(await meaning.getByRole("link", { name: /^Bagaimana Internet Bekerja/ }).getAttribute("href"), `${BOOK}/jalan`);
+      assert.equal(await meaning.getByRole("link", { name: /^Bagaimana Internet Bekerja/ }).getAttribute("href"), "/library/internet/router-modem/router");
       await fits("ensiklopedia"); await sound("ensiklopedia"); await page.keyboard.press("Escape");
       assert.equal(await word.evaluate((one) => one === document.activeElement), true);
       await page.goto(origin + BOOK + "/jalan"); await count.waitFor(); await page.addScriptTag({ path: axe });

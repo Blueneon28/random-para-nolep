@@ -15,11 +15,11 @@ const FIRST = "satu-ketukan";
 const readings: Record<string, Reading> = {
   server: { at: `${FIRST}/titip`, source: "roles", related: ["klien", "http", "get"] },
   klien: { at: `${FIRST}/titip`, source: "roles", related: ["server", "get", "http"] },
-  isp: { at: `${FIRST}/peta`, related: ["router", "paket"] },
+  isp: { at: "isp/peran", source: "peering", related: ["router", "ip"] },
   ip: { at: `${FIRST}/alamat`, source: "address", related: ["dns", "paket", "router"] },
   dns: { at: `${FIRST}/alamat`, source: "names", related: ["domain", "ip"] },
   paket: { at: `${FIRST}/paket`, source: "packets", related: ["router", "ip"] },
-  router: { at: `${FIRST}/jalan`, source: "packets", related: ["paket", "ip"] },
+  router: { at: "router-modem/router", source: "packets", related: ["paket", "ip"] },
   https: { at: `${FIRST}/kunci`, source: "tls", related: ["http", "server"] },
   request: { at: `${FIRST}/minta`, source: "roles", related: ["response", "http"] },
   response: { at: `${FIRST}/minta`, source: "roles", related: ["request", "http"] },

@@ -1,6 +1,6 @@
 # L08 · Rak baru, halaman A5, dan Bab 1 buku internet
 
-**Status** · Tayang 29 Desember 2026, 19.42 WIB, app belajar dari `01c3bbb`: rak, halaman, Bagian 1, dan Bagian 2. API tetap `60dfeb1`, halaman depan tetap `67d71af`. Berikutnya Bagian 3, Bab 11 sampai 15.
+**Status** · Tayang 29 Desember 2026, 19.42 WIB, app belajar dari `01c3bbb`: rak, halaman, Bagian 1, dan Bagian 2. API tetap `60dfeb1`, halaman depan tetap `67d71af`. Lanjutannya di [L09](L09-buku-bagian-3.md).
 
 Bryan meminta buku “Bagaimana Internet Bekerja?” jadi lengkap, padat, seukuran kertas, dan lima buku lain bertuliskan “Segera hadir”. Kerangkanya 48 bab dalam 9 bagian, ada di [contents.ts](../../../apps/learn/src/library/contents.ts).
 

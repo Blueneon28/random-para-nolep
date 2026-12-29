@@ -8,21 +8,15 @@ Hanya memuat rilis terakhir. Tiap rilis isinya ditimpa, dan riwayatnya ada di [C
 - Paling panjang 2.000 karakter, batas satu pesan Discord.
 
 ```md
-**UPDATE LOG · 29 Desember 2026, 19.42 WIB**
-Buku "Bagaimana Internet Bekerja?" di Library ditulis ulang. 10 dari 48 bab sudah bisa dibaca.
+**UPDATE LOG · 29 Desember 2026, 20.36 WIB**
+Bagian 3 buku "Bagaimana Internet Bekerja?" sudah bisa dibaca. Sekarang 15 dari 48 bab.
 
 **Materi baru**
-- Bab 1 sampai 5, Mengenal internet: perjalanan sebuah foto, internet dan web, ARPANET, internet di Indonesia, lapisan TCP/IP
-- Bab 6 sampai 10, Dari data menjadi sinyal: bit dan byte, piksel dan sampel, kompresi lossless dan lossy, serat optik, gelombang radio dan modulasi
-- Tiap bab ada gambar yang bisa dicoba, percobaan, latihan, dan sumbernya
-
-**Fitur baru**
-- Pencarian di dalam buku
-
-**Improvement**
-- Halaman seukuran A5: dua halaman di laptop, satu di HP. Semua bab menyambung, mode Halaman maupun Gulir
-- Penanda dan posisi terakhir disimpan per paragraf. Yang lama tetap berlaku
-- Lima buku lain ditandai Segera hadir
+- Bab 11, Wi-Fi: titik akses, WPA2 dan WPA3, pembagian giliran di satu saluran
+- Bab 12, Switch dan alamat MAC: tabel switch, ARP, alamat MAC acak
+- Bab 13, Router dan modem rumah: ONT, gateway, alamat pribadi, keamanan router
+- Bab 14, Jaringan seluler: sel, handover, kartu SIM, sasaran 4G dan 5G menurut ITU
+- Bab 15, ISP: transit dan peering, IIX, asal alamat IP, arti "sampai dengan" di paket internet
 
 Baca di sini: https://learn.randomparanolep.org/library
 Ada kalimat yang bikin bingung atau fakta yang keliru? Lapor di sini.

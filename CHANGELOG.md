@@ -2,6 +2,12 @@
 
 Yang berubah di [learn.randomparanolep.org](https://learn.randomparanolep.org), terbaru di atas. Hanya memuat yang sudah tayang.
 
+## 29 Desember 2026, pukul 20.36
+
+### Materi baru
+
+- Bagian 3 buku “Bagaimana Internet Bekerja?”, Jaringan di sekitar kita: Wi-Fi, switch dan alamat MAC, router dan modem rumah, jaringan seluler 4G dan 5G, serta ISP. Sekarang 15 dari 48 bab sudah bisa dibaca.
+
 ## 29 Desember 2026, pukul 19.42
 
 Buku “Bagaimana Internet Bekerja?” di Library ditulis ulang dari awal. Sepuluh dari 48 babnya sudah bisa dibaca.
