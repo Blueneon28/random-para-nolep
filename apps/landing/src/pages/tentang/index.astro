@@ -4,6 +4,7 @@ import rooms from "../../assets/plates/rooms-together.avif";
 import Page from "../../layouts/Page.astro";
 import TopBar from "../../components/TopBar.astro";
 import Footer from "../../components/Footer.astro";
+import { donate } from "../../lib/links";
 ---
 <Page title="Tentang Random Para Nolep" description="Random Para Nolep adalah tempat belajar IT gratis dan non-profit buat orang yang lebih nyaman di kamar, tapi nggak mau belajar sendirian.">
   <TopBar />
@@ -32,6 +33,11 @@ import Footer from "../../components/Footer.astro";
         <p>Belajar di sini gratis, dan kamu bisa mencoba tanpa akun. Tanpa akun, progresmu cuma ada di browser-mu.</p>
         <p>Kalau bikin akun, email, progres, dan fotomu kami simpan di server supaya bisa dibuka di perangkat lain.</p>
       </section>
+      <section>
+        <h2>Kalau mau bantu</h2>
+        <p>Server RPN ada biayanya. Kamu bisa ikut bantu lewat <a href={donate} target="_blank" rel="noopener">donasi di Saweria<span class="unseen"> (buka tab baru)</span></a>. Uangnya dipakai buat server dan pengembangan RPN.</p>
+        <p>Nggak donasi juga nggak apa-apa. Materinya sama buat semua orang.</p>
+      </section>
       <a class="primary" href="/#belajar">Pilih bidang yang mau dipelajari</a>
     </article>
   </main>
@@ -46,4 +52,7 @@ import Footer from "../../components/Footer.astro";
   article { display:grid; gap:40px; max-width:44rem; }
   h2 { font-size:clamp(1.5rem,2.6vw,2.2rem); line-height:1.1; letter-spacing:-.03em; text-transform:none; color:var(--accent); }
   section p { margin-top:12px; font-size:1.125rem; line-height:1.7; }
+  section a { color:var(--accent); text-underline-offset:5px; }
+  section a:hover { color:white; }
+  .unseen { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 </style>

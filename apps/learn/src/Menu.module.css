@@ -59,6 +59,8 @@
 }
 :global([data-size=big]) .links h1 small { font-size:.295em; }
 .links ol { display:grid; gap:clamp(10px,2.2vh,22px); }
+/* The wall behind it has bright cells, so the line brings its own ground. */
+.fund { width:fit-content; margin:clamp(8px,1.6vh,16px) 0 0; padding:0 6px; background:var(--ink-strong); color:var(--muted); font-size:1rem; line-height:1.3; }
 .links li { container-type:inline-size; }
 .menu nav.links li a.action {
   position:relative;

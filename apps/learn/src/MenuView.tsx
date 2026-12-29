@@ -1,4 +1,5 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
+import { donate } from "../../landing/src/lib/links";
 import { type Pose, Side } from "./Side";
 import { Top } from "./Top";
 import { Barcode, Wall } from "./Vectors";
@@ -72,6 +73,7 @@ export function MenuView({items, fresh, children}: {items: Item[]; fresh: boolea
             ))}
           </ol>
           <p className="sr" role="status">{told}</p>
+          <p className={css.fund}>Gratis buat semua. <a className="textlink" href={donate} target="_blank" rel="noopener">Bantu biaya server<span className="sr"> lewat Saweria, buka tab baru</span></a></p>
         </nav>
         <Side name={item.id} mark={item.mark} pose={item.pose} tape={item.tape}>
           <Barcode label={item.tape.label} />

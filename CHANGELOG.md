@@ -2,6 +2,12 @@
 
 Yang berubah di [learn.randomparanolep.org](https://learn.randomparanolep.org), terbaru di atas. Hanya memuat yang sudah tayang.
 
+## 29 Desember 2026, pukul 16.55
+
+### Fitur baru
+
+- Link donasi lewat Saweria di menu utama dan di [halaman depan](https://randomparanolep.org), buat yang mau bantu biaya server. Materinya tetap gratis dan sama buat semua orang.
+
 ## 29 Desember 2026, pukul 00.04
 
 Dasar Pemrograman dan Git lengkap: 30 materi baru, jadi 88 semuanya.

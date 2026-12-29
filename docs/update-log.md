@@ -8,24 +8,12 @@ Hanya memuat rilis terakhir. Tiap rilis isinya ditimpa, dan riwayatnya ada di [C
 - Paling panjang 2.000 karakter, batas satu pesan Discord.
 
 ```md
-**UPDATE LOG · 29 Desember 2026, 00.04 WIB**
-Dasar Pemrograman dan Git lengkap: 30 materi baru.
-
-**Materi baru**
-- `PRO-01` sampai `PRO-23`: variabel, tipe data, syarat, loop, fungsi, scope, array, objek, referensi, stack, heap, binary search, selection sort, kompleksitas, membaca error, menguji
-- `GIT-01` sampai `GIT-07`: commit, riwayat, branch, merge, konflik, GitHub, pull request
-- Kodenya jalan sungguhan baris demi baris, dan memorinya kelihatan. Di HP bisa ditulis lewat tombol potongan kode
+**UPDATE LOG · 29 Desember 2026, 16.55 WIB**
+Sekarang ada link donasi buat server.
 
 **Fitur baru**
-- Tombol "Cari materi" di skill tree
-- Alamat tiap materi menyebut isinya, misalnya `/materi/algoritma-pencarian`. Alamat lama tetap jalan
+- Link Saweria di menu utama, di kaki halaman depan, dan di halaman Tentang
+- Uangnya buat server dan pengembangan RPN. Nggak donasi juga nggak apa-apa, materinya sama buat semua orang
 
-**Improvement**
-- Skill tree dibagi jadi Web, Pemrograman, dan Git, dan lebih ringan waktu dilihat dari jauh
-- Warna tebakan, benar, dan salah sekarang sama di semua materi, dan petunjuk dipisah dari pilihan jawaban
-- Soal yang ambigu di materi web ditulis ulang
-- Frontend, Backend, dan Fullstack ditandai Segera hadir
-
-Sekarang 88 materi: https://learn.randomparanolep.org
-Ada langkah yang bikin bingung? Pencet tombolnya, atau lapor di sini.
+https://saweria.co/randomparanolep
 ```
