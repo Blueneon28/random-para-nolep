@@ -1,19 +1,66 @@
 # Canvas 2D untuk RPN Learn
 
-Baca panduan ini saat membuat adegan komik, mengubah glitch, mengatur kamera, atau menyelidiki animasi yang tersendat. Acuan kode saat ini: [glitch.ts](../apps/learn/src/lib/glitch.ts), [motion.ts](../apps/learn/src/lib/motion.ts), [SkillTree.tsx](../apps/learn/src/SkillTree.tsx), [Portrait.tsx](../apps/learn/src/comic/Portrait.tsx), [draw.ts](../apps/learn/src/comic/draw.ts), [Crowd.tsx](../apps/learn/src/comic/ramai/Crowd.tsx), dan [settings.ts](../apps/learn/src/lib/settings.ts).
+> **Kode lab tidak ada di `main`.** Halaman seperti `/optimasi.html`, `/kirim.html` dan `/strategi.html`, serta berkas di `apps/learn/lab/`, tersimpan di cabang lokal `desain/A10` (`47b624d`). Menghidupkannya: `git worktree add .worktrees/A10 desain/A10`, `bun install` di dalamnya, lalu `bunx vite --port 5198` di `apps/learn`. Semua angka lab adalah simulasi di laptop, belum HP fisik.
+
+## Mulai di sini untuk HP kelas bawah
+
+**Untuk adegan belajar baru**, mulai dengan HTML untuk dialog dan kontrol, sprite untuk karakter, serta satu canvas 2D untuk gambar yang bergerak bersama. Anggap latar, karakter, dan cahaya sebagai urutan gambar. Tambahkan canvas terpisah hanya jika pengukuran menunjukkan manfaatnya. Untuk efek statis atau diagram sederhana, CSS dan SVG sering sudah cukup.
+
+**Untuk layar yang sudah ada**, reproduksi masalah di layar itu dulu. Pertahankan aturan gerak di [DESIGN.md](../DESIGN.md). Glitch skill tree memakai satu canvas pada 12 Hz dan batas DPR 2. Hasil lab di bawah tidak mengubah pengaturan tersebut.
+
+Untuk adegan dengan jeda baca, jadwalkan gambar berikutnya saat konten berubah. Ukur waktu persiapan, biaya gambar selama cerita, dan frame termahal secara terpisah. [Moci mengirim foto](design/kirim.md) menunjukkan cara mengukur ketiganya, menangani lompatan waktu dan mengompilasi jadwal dengan atlas JJ. Coba di `/kirim.html`.
+
+### Memilih teknik
+
+| Kebutuhan | Mulai dengan | Kapan mencoba cara lain |
+|---|---|---|
+| Latar, ekspresi, kamera | Simpan latar yang tetap, ganti sprite saat pose berubah, geser dan perbesar dengan transformasi | Untuk pose yang dibentuk saat menggambar, lihat [cache jalur dan pola komik](../apps/learn/src/comic/draw.ts) |
+| Cahaya bergerak | G02, simpan tiap lampu pada separuh lebar dan tinggi | G03, seperempat per sumbu, jika ruang penyimpanan bitmap sempit. Periksa tepi cahaya dan detail karakter |
+| Glitch berulang | T02, susun pita dari aset | T03 jika garis bisa disimpan juga dan biaya buffer tambahan serta pergeseran garis bisa diterima |
+| Gelombang dua warna | P09, siapkan kedua versi lalu pakai klip mengikuti gelombang | Jika warna harus dihitung per piksel, bandingkan P01 dengan shader P07 di perangkat sasaran. Sediakan jalur Canvas 2D saat WebGL tidak tersedia |
+| Banyak partikel | Batasi jumlah yang aktif dan gunakan kembali objek | Lab mencoba 192, 448 dan 768 titik pada setelan berbeda. Uji jumlahnya dengan resolusi dan target fps tetap sebelum menetapkan batas |
+
+Kode G, T dan P di tabel adalah pilihan di lab performa (`apps/learn/optimasi.html`). Lihat [24 teknik, biaya memori dan batas simulasi worker](design/canvas-ekstrem.md) untuk memilih implementasi, atau [delapan jenis adegan dan uji skala](design/lab-animasi.md) untuk membandingkan jenis beban. Pengukuran memakai Chromium dan Google Chrome di laptop. Hasilnya belum divalidasi di HP kelas bawah fisik.
+
+### Jika gambar pertama tersendat
+
+Jika adegan dibuka dengan latar diam dan penyalinan cache mahal, coba **Salin setelah tampil** di `/kirim.html`. Pemutar Moci (`apps/learn/lab/kirim.js`) menjalankannya sebagai mode 7.
+
+1. Gambar latar langsung ke canvas utama. Biarkan latar tampil selama jeda pembuka.
+2. Tepat sebelum objek pertama bergerak, salin latar yang masih bersih ke cache. Jika adegan langsung dimulai di tengah, gambar ulang latar bersih dulu. Objek yang ikut tersalin bisa meninggalkan jejak.
+3. Bandingkan biaya gambar pertama dan awal gerakan pada kualitas yang sama. Jika gerakan langsung dimulai tanpa jeda, ukur ulang sebelum memilih teknik ini.
+
+Pada [uji berpasangan Moci](design/kirim.md#mengurangi-lonjakan-gambar-pertama), median biaya gambar termahal turun dari **61,6 menjadi 25,3 ms**. Biaya gambar saat foto mulai bergerak naik menjadi 14,7–19,9 ms. Ketiga putaran per mode memakai Chromium di laptop dengan perlambatan CPU 14,28× dan kualitas Hemat. Angka ini mengukur waktu JavaScript mengirim perintah gambar. Kelancaran layar HP fisik belum diukur.
+
+### Menentukan kualitas awal
+
+- Untuk prototipe HP kelas bawah, coba target **24 gambar/detik dan batas skala bitmap 1×**. Bandingkan dengan 30 gambar/detik pada 1,5×. Batasi skala bitmap efek saja agar teks HTML tetap tajam. Saat mencari penyebab, ubah satu variabel per pengukuran.
+- Pemutar demo (`apps/learn/mesin-canvas.js`) menyediakan Hemat, Normal, dan Tinggi. Cerita Moci (`apps/learn/adegan.js`) memakai jumlah prosesor logis untuk tebakan awal dan menyimpan pilihan manual. Jumlah prosesor belum teruji sebagai penentu kelas HP.
+- **Eksperimen lab.** Pada gelombang warna, menurunkan resolusi saat kamera bergerak membantu saat beban sejalan dengan gerakan. Penyesuaian dari laju gambar membantu saat perlambatan datang terlambat. Membatasi fps ke 15 saja hanya sedikit mengubah laju saat sibuk. Baca [hasil uji strategi](design/strategi.md) sebelum memilih. Ketiganya belum menjadi setelan aplikasi. Pertahankan pilihan manual, durasi, urutan dialog dan kesempatan menjawab.
+
+Untuk sesi panjang, gunakan [simulator beban panas](design/thermal.md) untuk membandingkan asumsi dan strategi. Jangan melaporkan indeks virtual sebagai suhu atau prediksi waktu panas HP.
+
+### Sebelum membawa teknik lab ke Learn
+
+1. Buat keadaan statis yang bisa diselesaikan dengan keyboard. Untuk gambar bergerak ikuti prinsip di bawah dan gunakan [motionLoop](../apps/learn/src/lib/motion.ts) bila cocok. Hentikan pekerjaan saat diam, tab tersembunyi, atau komponen dilepas.
+2. Siapkan sprite, jalur dan buffer di luar penggambaran rutin. Bangun ulang hanya bagian yang berubah saat ukuran, skala, aset, tema atau tekstur berganti. Lepas cache milik layar saat keluar. Hitung biaya masuk layar dan memori selain biaya tiap frame.
+3. Bandingkan teknik pada adegan, durasi, ukuran bitmap dan perangkat yang sama. Di Vite Learn buka `/optimasi.html`, gunakan **Bandingkan** untuk memeriksa rupa, lalu ukur tiap versi sendiri. Catat renderer WebGL yang terdeteksi, tingkat perlambatan CPU, median gambar/detik, jeda p95, respons tombol dan kompromi visual. Frekuensi pengiriman perintah gambar belum menunjukkan berapa frame yang benar-benar tampil.
+4. Pisahkan hasil browser dari pengamatan HP fisik. Pada HP sasaran coba masuk pertama kali, putar ulang, ubah orientasi dan tekan tombol saat efek paling berat. Catat model, browser, panas dan konsumsi daya jika diukur. Jika belum ada perangkat, tulis keterbatasannya. Untuk pengukuran kelas HP lihat [metode kalibrasi](design/mobile.md).
 
 ## Prinsip satu adegan
 
+Lihat [pengaturan gerak](../apps/learn/src/lib/settings.ts), [kamera skill tree](../apps/learn/src/SkillTree.tsx) dan [potret komik](../apps/learn/src/comic/Portrait.tsx) untuk contoh di aplikasi.
+
 1. Bangun versi tanpa animasi dulu. Simpan teks, dialog, kode, kontrol, dan hasil di HTML; pakai CSS untuk tata letak dan SVG untuk diagram statis. Pakai Canvas 2D untuk gambar yang berubah bersama.
-2. Di materi tidak ada animasi yang berjalan sendiri (pengecualian yang dipilih Bryan di [DESIGN.md](../DESIGN.md): menu, poster penuh, dan skill tree). **Gerak Mati** (`isCalm()` di `settings.ts`) atau `prefers-reduced-motion: reduce` langsung menampilkan keadaan akhir.
+2. Di materi, tunggu tindakan pelajar untuk memulai animasi. Pengecualian yang sudah ada berupa antrean kucing dengan tombol jeda, sesuai [DESIGN.md](../DESIGN.md). **Gerak Mati** (`isCalm()` di `settings.ts`) atau `prefers-reduced-motion: reduce` langsung menampilkan keadaan akhir.
 3. Pisahkan hitungan posisi dari penggambaran. Gunakan waktu aktual callback dan seed tetap (seperti `roll()` di `glitch.ts`) agar hasil sama di layar 60 Hz maupun 120 Hz.
 4. Uji di 320×568, huruf besar, gerak mati, dan keyboard. Pengguna harus tetap bisa menyelesaikan alur tanpa bergantung pada piksel canvas.
 
-Catatan [DESIGN.md](../DESIGN.md): aturan bagian Learn sudah cocok dengan satu canvas glitch 12 Hz di `glitch.ts`. Kalimat worker di bagian umum `## Motion` mengacu pada halaman landing; di Learn belum ada `OffscreenCanvas` atau worker.
+Catatan [DESIGN.md](../DESIGN.md): aturan bagian Learn sudah cocok dengan satu canvas glitch 12 Hz di `glitch.ts`. Arahan worker di bagian umum Motion mengacu pada landing. Di Learn, P06 memakai `OffscreenCanvas` dan worker khusus di lab. Pada uji kontrol 14,28×, beban yang sama di thread utama naik dari 4,4 ke 54 ms, sedangkan worker hanya berubah dari 3,8 ke 4 ms. Uji di HP fisik sebelum memilih P06.
 
 ## Aturan interaksi (geser, cubit, seret, roda mouse)
 
-Berlaku untuk canvas maupun elemen biasa. Tiga yang pertama sudah diukur di sini, lewat P04 dan [ukuran HP murah](design/mobile.md).
+Berlaku untuk canvas maupun elemen biasa. Tiga yang pertama sudah diukur lewat P04 dan [simulasi HP kelas bawah](design/mobile.md).
 
 1. **Satu gambar per frame.** `pointermove` dan `wheel` bisa datang beberapa kali dalam satu frame, dan tiap jari mengirim event sendiri. Handler cukup menyimpan keadaan terbaru, lalu layar digambar sekali di frame berikutnya. Contoh: `follow()` di `SkillTree.tsx` memanggil `put()`, lalu menitipkan `draw()` ke `first()`.
 2. **Baca dulu, baru tulis.** Kumpulkan semua pembacaan ukuran (`clientWidth`, `offsetLeft`, `getBoundingClientRect()`) sebelum tulisan style pertama di frame itu. Membaca sesudah menulis memaksa browser menghitung layout di tengah frame.
@@ -30,6 +77,8 @@ Yang berikut praktik umum dan **belum diukur di RPN**. Pakai untuk kode baru. In
 Daftar asalnya ada di bagian 7 [audit rendering](design/audit-rendering.md). Nomor baris di sana sudah bergeser.
 
 ## Batas antara JJ native dan Canvas 2D browser
+
+**Percobaan alur aset.** Lab strategi (`apps/learn/strategi.html`) sudah memutar atlas enam lampu yang diekspor lewat JJ. Browser mengatur waktu dan posisi. Bandingkan biaya pemuatan, dekode dan gambar pertama sebelum memilih atlas. Pose Moci, latar dan timeline bersama untuk video dan web masih berupa usulan.
 
 Chrome menggambar Canvas 2D lewat Blink ke [Skia](https://skia.org/) dengan jalur raster CPU atau GPU. Pola dari repo saudara `video-factory` (`35e5ddda`) diadaptasi tanpa ketergantungan checkout JJ:
 
@@ -66,7 +115,7 @@ Verifikasi dengan `bun -e` untuk `packetX(t, 20, 220)` pada `-1, 0, 300, 600, 90
 ## Implementasi saat ini (pasca P01, P03 dan P04)
 
 - **Penjadwal (`motionLoop` di [motion.ts](../apps/learn/src/lib/motion.ts))**: satu ID `requestAnimationFrame` (`null` saat kosong). `next` maju kelipatan `interval` tanpa memutar ulang frame terlewat. Loop berhenti saat `stopped`, `document.hidden`, `prefers-reduced-motion: reduce`, atau `!active()`. `invalidate()` menggabungkan perubahan kamera ke frame berikutnya; `refresh()` menggambar statis sekali (bila terlihat) lalu `sync()`; `first(run)` menjalankan satu callback di awal frame berikutnya, sebelum gambar, dan permintaan kedua sebelum frame itu menggantikan yang pertama; `stop()` melepas listener `visibilitychange` dan `change`.
-- **Glitch skill tree (`mountGlitch` di [glitch.ts](../apps/learn/src/lib/glitch.ts))**: `FRAME = 1000 / 12` (12 Hz), aktif hanya bila `torn.length > 0 && !isCalm()`. Memakai `pen.setTransform(dpr, 0, 0, dpr, 0, 0)`, `pen.clearRect(0, 0, w, h)`, dan `pen.imageSmoothingEnabled = false`. Buffer dibatasi `sharp = Math.min(2, devicePixelRatio || 1)` dan diubah ukurannya hanya bila `w`, `h`, atau `sharp` berubah; `look()` menggeser via `canvas.style.transform` lalu memanggil `clock.invalidate()`.
+- **Glitch skill tree (`mountGlitch` di [glitch.ts](../apps/learn/src/lib/glitch.ts))**: `FRAME = 1000 / 12` (12 Hz), aktif hanya bila `view.k >= NEAR && torn.some(node => !node.whole) && !isCalm()`. Memakai `pen.setTransform(dpr, 0, 0, dpr, 0, 0)`, `pen.clearRect(0, 0, w, h)`, dan `pen.imageSmoothingEnabled = false`. Buffer dibatasi `sharp = Math.min(2, devicePixelRatio || 1)` dan diubah ukurannya hanya bila `w`, `h`, atau `sharp` berubah; `look()` menggeser via `canvas.style.transform` lalu memanggil `clock.invalidate()`.
 - **Peta dari jauh ([M10](tickets/masukan/M10-pohon-ringan-dan-cari-materi.md))**: di bawah skala `NEAR` (0,6) canvas menggambar garis dan segi enam sebagai satu gambar polos lewat `still()`, dan jamnya berhenti. Garisnya beberapa `Path2D` yang disiapkan `join()`, satu untuk tiap rupa garis. Ini menggantikan batas 14 px yang disebut di bawah.
 - **Cache sprite dan palet (`glitch.ts`)**: sprite `Map` berkunci `(tint ?? look) + wide`, dengan nama token sebagai tint, memakai 13 tingkat lebar `widths = [12, 18, 24, 36, 48, 72, 96, 144, 192, 288, 384, 480, 648]` tanpa eviksi saat zoom. Tint `--accent` dan `--signal` dipakai bersama lintas status. Culling membuang node di luar layar; node `< 14` px digambar utuh; `dust()` hanya untuk `node.size > 150`. Warna datang dari [palette.ts](../apps/learn/src/lib/palette.ts). `recolour()` mengosongkan sprite dan menggambar ulang saat tema berganti, tanpa mengulang robekan.
 - **Kamera (`SkillTree` di [SkillTree.tsx](../apps/learn/src/SkillTree.tsx))**: sejak P04 `show()` terpecah dua. `put()` menyimpan posisi kamera dan menjepitnya ke batas peta, tanpa menyentuh layar. `draw()` membaca `clientWidth`, `clientHeight`, `offsetLeft` dan `offsetTop` lebih dulu, baru menulis `transform`, dan memasang `--up` hanya pada `.trunk .name, .guide-cat span, .node:focus`. Jari dan roda mouse lewat `follow()`: `put()` langsung, `draw()` dititipkan ke `first()` milik jam glitch, jadi layar digambar sekali per frame, di frame yang sama dengan glitch. Tombol, keyboard, resize dan `fly()` tetap lewat `show()`, yaitu `put()` lalu `draw()` saat itu juga. `treeOf([])` masih dihitung tiap `put()`: sekitar 12 µs per panggilan menurut review laptop, jadi butir 1 P04 tidak dikerjakan. `fly()` memakai `requestAnimationFrame` terpisah berdurasi 320 ms (langsung `show(to)` saat `isCalm()`). `useEffect(..., [motion])` memanggil `tears.current?.paint()`.
