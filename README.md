@@ -7,7 +7,7 @@ Tempat belajar IT gratis dan non-profit, buat orang yang lebih nyaman di kamar t
 - [Mulai belajar](https://learn.randomparanolep.org), tanpa akun juga bisa
 - [Tentang RPN](https://randomparanolep.org/tentang/)
 - [Discord](https://discord.gg/GnqSsaBNtV), kalau bingung atau mau bahas bareng
-- [Donasi di Saweria](https://saweria.co/randomparanolep), kalau mau bantu biaya server dan pengembangannya
+- [Donasi](https://saweria.co/randomparanolep), dipakai buat server dan pengembangan RPN
 
 Materinya mulai dari sebabnya dulu, baru kodenya. Kamu menebak hasil, mencari yang keliru, lalu membuktikan jawabanmu. Alasannya: AI bisa menulis kode dengan cepat, tapi kamu tetap harus tahu kalau hasilnya salah.
 

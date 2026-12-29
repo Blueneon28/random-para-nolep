@@ -4,8 +4,8 @@ Bryan meminta link donasi ke [Saweria](https://saweria.co/randomparanolep) di ha
 
 ## Letaknya
 
-- **Halaman depan:** “Donasi buat server” di kaki halaman, di sebelah tombol Discord. Muncul juga di halaman Tentang.
-- **Tentang:** bagian “Kalau mau bantu”, yang menyebut uangnya buat apa dan bahwa materinya sama buat semua orang.
+- **Halaman depan:** “Donasi” di kaki halaman, di sebelah tombol Discord. Muncul juga di halaman Tentang.
+- **Tentang:** bagian “Donasi”, yang menyebut uangnya buat apa dan bahwa materinya sama buat semua orang.
 - **App belajar:** satu baris di bawah pilihan menu utama. Tidak ada di materi, tes ulang, ujian, atau layar selesai, supaya orang tidak ditagih sesudah belajar.
 - **README:** di daftar link paling atas.
 
@@ -31,3 +31,9 @@ Bentuknya link biasa, bukan tombol cyan, karena tombol utama tiap layar tetap un
 Tayang 29 Desember 2026, 16.55 WIB, halaman depan dan app dari `5149606`. API tetap `60dfeb1`. Di situs yang tayang, link di ketiga halaman ditekan pada lebar 1366 dan 393 px, dan semuanya membuka Saweria tanpa error.
 
 Belum: HP fisik.
+
+## Kalimatnya diganti
+
+Sesudah tayang, Bryan merasa “Bantu biaya server” terdengar seperti influencer. Sekarang menu menulis “Gratis dan non-profit. Donasi”, kaki halaman “Donasi”, dan Tentang menyebut uangnya dipakai buat apa tanpa mengajak. README dan catatan perubahan ikut.
+
+`bun run cek` lolos, dan layarnya dilihat lagi di laptop dan HP. Tayang 29 Desember 2026, 17.01 WIB dari `67d71af`, lagi-lagi tanpa `--semua` atas persetujuan Bryan. Link di ketiga halaman ditekan lagi di situs yang tayang dan semuanya membuka Saweria.

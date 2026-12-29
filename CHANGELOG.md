@@ -6,7 +6,7 @@ Yang berubah di [learn.randomparanolep.org](https://learn.randomparanolep.org), 
 
 ### Fitur baru
 
-- Link donasi lewat Saweria di menu utama dan di [halaman depan](https://randomparanolep.org), buat yang mau bantu biaya server. Materinya tetap gratis dan sama buat semua orang.
+- Link donasi lewat Saweria di menu utama dan di [halaman depan](https://randomparanolep.org). Uangnya dipakai buat server dan pengembangan RPN. Materinya tetap gratis dan sama buat semua orang.
 
 ## 29 Desember 2026, pukul 00.04
 
