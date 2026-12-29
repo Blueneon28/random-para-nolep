@@ -40,6 +40,7 @@ Belum: orang yang benar-benar baru masuk setelah channel dikunci. `bun run cek -
 - Onboarding Discord dimatikan 30 Desember 2026. Pertanyaannya masih tersimpan, jadi bisa dinyalakan lagi.
 - Warga Nolep dan bot sudah diberi izin melihat di semua channel selain `#rules` dan `#verifikasi`.
 - Channel dikunci 30 Desember 2026, saat 17 anggota selain bot sudah punya role Warga Nolep. `@everyone` tidak bisa melihat 14 channel dan kategori selain `#rules` dan `#verifikasi`. Untuk membatalkannya, kembalikan View Channel `@everyone` ke netral. Di `#feedback` dulu izinnya Allow.
+- Di `#announcements` dan `#welcome-and-rules` hanya admin dan bot yang bisa menulis. Warga Nolep tetap bisa membacanya.
 
 ## Untuk koordinator
 
