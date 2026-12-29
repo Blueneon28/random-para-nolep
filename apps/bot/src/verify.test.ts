@@ -21,7 +21,7 @@ test("the right answer opens the server and greets once, also when pressed twice
   await Promise.all([press("verify:cat"), press("verify:cat")]);
   await press("verify:cat");
   expect([...roles]).toEqual(["member"]);
-  expect(greeted).toEqual(["Selamat datang <@9>! Mulai dari <#1>, kalau bingung tanya di <#2>.\n*Welcome! Start at <#1>, and ask in <#2> if you get stuck.*"]);
+  expect(greeted).toEqual(["Welcome <@9>! Start at <#1>, and ask in <#2> if you get stuck."]);
   expect(said.at(-1)).toContain("sudah masuk");
 });
 

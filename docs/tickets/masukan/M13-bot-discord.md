@@ -7,7 +7,7 @@ Fulvian meminta bot yang menyambut member baru, memberi role, dan mengarahkan ke
 - Orang baru menekan **Verifikasi** di satu channel, lalu memilih gambar kucing dari tiga emoji. Pertanyaannya cuma terlihat olehnya.
 - Benar: dapat role Member, disapa di channel sambutan, dan ditunjukkan channel mulai dan channel tanya. Salah: menunggu 30 detik.
 - Sapaan muncul setelah lolos, jadi akun spam nggak ikut meramaikan channel.
-- Panel dan sapaan memuat bahasa Indonesia dan Inggris. Balasan yang cuma dilihat orangnya mengikuti bahasa Discord-nya.
+- Panel memuat bahasa Indonesia dan Inggris. Sapaan di channel berbahasa Inggris untuk semua orang, atas permintaan Fulvian. Balasan yang cuma dilihat orangnya mengikuti bahasa Discord-nya.
 
 Nggak ada pilihan role, perintah, database, atau pembacaan chat. Akun Discord baru nggak ditolak, karena pemula mungkin baru membuat akun demi RPN.
 

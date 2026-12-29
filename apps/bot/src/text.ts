@@ -1,7 +1,7 @@
-/** Everything Moci says. What the whole server reads carries both languages; a private answer follows the reader. */
+/** Everything Moci says. The panel carries both languages, the greeting is English for everyone, and a private answer follows the reader. */
 export const panel = "**Halo! Tekan tombol ini dulu supaya bisa masuk.**\nAda satu pertanyaan ringan, lalu channel lain terbuka.\n\n*Press the button to get in. One easy question, then the other channels open.*";
 export const greeting = (who: string, start: string, ask: string) =>
-  `Selamat datang ${who}! Mulai dari ${start}, kalau bingung tanya di ${ask}.\n*Welcome! Start at ${start}, and ask in ${ask} if you get stuck.*`;
+  `Welcome ${who}! Start at ${start}, and ask in ${ask} if you get stuck.`;
 
 const id = {
   ask: "Mana yang kucing?",
