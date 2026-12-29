@@ -45,14 +45,16 @@
 
 /* The text is one long row of columns, each as wide as the text of a page. The window shows one or two of them. */
 .window { position:absolute; inset:var(--head) 0 var(--foot); overflow:clip; pointer-events:none; }
-.flow {
-  pointer-events:auto; height:100%; margin-inline:var(--margin); column-count:var(--sheets); column-gap:calc(var(--margin) * 2); column-fill:auto;
-  overflow-wrap:break-word; hyphens:auto; orphans:2; widows:2;
+.flow { pointer-events:auto; display:flex; height:100%; overflow-wrap:break-word; hyphens:auto; orphans:2; widows:2; }
+/* A chapter has its own row, and the browser leaves it alone while it is out of sight. */
+.chapter {
+  flex:none; box-sizing:border-box; width:calc(var(--page) * var(--count)); height:100%; padding-inline:var(--margin); content-visibility:auto;
+  column-count:var(--count); column-gap:calc(var(--margin) * 2); column-fill:auto;
 }
 /* Read as one long sheet, a chapter begins with a line across it. */
 .reader[data-scroll=true] .chapter + .chapter { margin-top:72px; padding-top:40px; border-top:4px solid var(--library-letters); }
-/* The pages that are out of sight stand on paper too, or their colours are measured against the room. */
-.flow > * { background:var(--library-paper); }
+/* The pages that are out of sight stand on paper too, or their colours are measured against the room. Only under the text: between two pages lies the fold. */
+.chapter > * { background:var(--library-paper); }
 .flow h3 { font:700 1.3em/1.12 var(--display); letter-spacing:-.025em; margin:1.15em 0 .4em; text-wrap:balance; break-inside:avoid; break-after:avoid; color:var(--library-letters); }
 /* Printed books mark a new paragraph with an indent, so no line is lost to white space. */
 .flow [data-block] > p { margin:0; }
@@ -60,7 +62,6 @@
 .flow a { color:var(--library-print); text-underline-offset:.15em; }
 .flow :focus-visible,.running :focus-visible { outline:3px solid var(--library-print); outline-offset:2px; }
 
-.chapter + .chapter { break-before:column; }
 .opening { break-inside:avoid; }
 .opening > p:first-child { margin:0; font:700 1rem/1 var(--mono); color:var(--library-print); }
 .opening h2 { margin:.12em 0 .5em; font:italic 700 2.5em/.95 var(--display); letter-spacing:-.045em; text-transform:uppercase; color:var(--library-letters); }
@@ -83,10 +84,11 @@
 @keyframes back { from { transform:perspective(1600px) rotateY(0); } to { transform:perspective(1600px) rotateY(90deg); } }
 
 /* Read as one long sheet. */
-.reader[data-scroll=true] .stage { display:block; overflow:auto; overscroll-behavior:contain; margin-block:0; }
+.reader[data-scroll=true] .stage { display:block; overflow:auto; overscroll-behavior:contain; overflow-anchor:none; margin-block:0; }
 .reader[data-scroll=true] .book { width:min(100%,640px); height:auto; margin:0 auto; font-size:1.1rem; box-shadow:none; }
 .reader[data-scroll=true] .window { position:static; overflow:visible; }
-.reader[data-scroll=true] .flow { height:auto; column-count:auto; margin:0; padding:clamp(24px,5vh,56px) clamp(20px,8%,56px) 64px; }
+.reader[data-scroll=true] .chapter { width:auto; height:auto; column-count:auto; padding-inline:0; content-visibility:visible; }
+.reader[data-scroll=true] .flow { display:block; height:auto; padding:clamp(24px,5vh,56px) clamp(20px,8%,56px) 64px; }
 
 .panel {
   position:absolute; z-index:2; right:max(8px,2vw); top:56px; width:min(420px,calc(100% - 16px)); max-height:calc(100% - 116px); overflow:auto; overscroll-behavior:contain;

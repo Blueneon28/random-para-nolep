@@ -6,7 +6,7 @@ export type Place = { chapter: Written; section: string; block: number };
 
 /** The eight pages of the first version, and where each of them is told now. */
 const FIRST = ["foto", "titip", "paket", "minta", "titip", "cek", "minta", "sumber"];
-const LAST = "place.internet", MARKS = "marks.internet";
+const LAST = "place.internet", MARKS = "marks.internet", PAGES = "pages.internet";
 
 export const pathOf = ({ chapter, section, block }: Place) => `${internet.id}/${keyOf({ chapter, section, block })}`;
 export const keyOf = ({ chapter, section, block }: Place) => `${chapter.id}/${section}${block ? `/${block}` : ""}`;
@@ -51,6 +51,13 @@ const old = () => FIRST.flatMap((_, at) => {
   return place ? [keyOf(place)] : [];
 });
 export const saveMarks = (places: Place[]) => remember(MARKS, JSON.stringify(places.map(keyOf)));
+
+/** How many pages each chapter had on the last few sizes of paper, so that the numbers are there before every chapter is laid out again. */
+function savedPages(): [paper: string, pages: number[]][] {
+  try { const saved: unknown = JSON.parse(recall(PAGES) ?? "[]"); return Array.isArray(saved) ? saved.filter((one) => Array.isArray(one) && Array.isArray(one[1])) : []; } catch { return []; }
+}
+export const pagesFor = (paper: string): (number | undefined)[] => (savedPages().find(([one]) => one === paper)?.[1] ?? []).map((count) => Number.isInteger(count) && count > 0 ? count : undefined);
+export const savePages = (paper: string, pages: number[]) => remember(PAGES, JSON.stringify([[paper, pages], ...savedPages().filter(([one]) => one !== paper)].slice(0, 4)));
 
 export const titleOf = ({ chapter, section }: Place) => chapter.sections.find((one) => one.id === section)!.title;
 

@@ -8,15 +8,18 @@ Hanya memuat rilis terakhir. Tiap rilis isinya ditimpa, dan riwayatnya ada di [C
 - Paling panjang 2.000 karakter, batas satu pesan Discord.
 
 ```md
-**UPDATE LOG · 29 Desember 2026, 20.36 WIB**
-Bagian 3 buku "Bagaimana Internet Bekerja?" sudah bisa dibaca. Sekarang 15 dari 48 bab.
+**UPDATE LOG · 29 Desember 2026, 22.19 WIB**
+Bagian 4 dan 5 buku "Bagaimana Internet Bekerja?" sudah bisa dibaca. Sekarang 27 dari 48 bab.
 
 **Materi baru**
-- Bab 11, Wi-Fi: titik akses, WPA2 dan WPA3, pembagian giliran di satu saluran
-- Bab 12, Switch dan alamat MAC: tabel switch, ARP, alamat MAC acak
-- Bab 13, Router dan modem rumah: ONT, gateway, alamat pribadi, keamanan router
-- Bab 14, Jaringan seluler: sel, handover, kartu SIM, sasaran 4G dan 5G menurut ITU
-- Bab 15, ISP: transit dan peering, IIX, asal alamat IP, arti "sampai dengan" di paket internet
+- Bab 16 sampai 21, Alamat dan nama: IPv4, IPv6, DHCP, NAT, DNS, dan domain .id
+- Bab 22 sampai 27, Perjalanan data: paket, routing, BGP, internet exchange, kabel laut, dan satelit
+
+**Peningkatan**
+- Buku lebih cepat dibuka, terutama di HP yang lambat
+
+**Perbaikan bug**
+- Di cara baca Gulir, alamat halaman tidak lagi ditulis terlalu sering saat digulir cepat
 
 Baca di sini: https://learn.randomparanolep.org/library
 Ada kalimat yang bikin bingung atau fakta yang keliru? Lapor di sini.

@@ -58,7 +58,9 @@ const look = () => {
 
       await page.getByRole("button", { name: "Mulai membaca" }).click();
       const reader = page.getByRole("dialog", { name: "Bagaimana Internet Bekerja?" }), first = reader.locator('[data-chapter="satu-ketukan"]'), next = reader.getByRole("button", { name: "Halaman berikutnya" }), count = reader.locator("output");
-      await count.waitFor(); await sound("halaman pertama");
+      // The numbers come when every chapter has its pages. The reader does not wait for that.
+      const numbered = () => page.waitForFunction(() => /\d/.test(document.querySelector("dialog output")?.textContent));
+      await count.waitFor(); await sound("halaman pertama"); await numbered();
       // One book: from the first page to the last, straight through every chapter that is written.
       const filled = [], total = Number((await count.innerText()).split("/")[1]), begins = await page.evaluate(() => {
         const flow = document.querySelector("[data-section]").closest("[data-chapter]").parentElement, left = flow.getBoundingClientRect().left, wide = document.querySelector("dialog [data-spread]").getBoundingClientRect().width / Number(document.querySelector("dialog [data-spread]").dataset.spread);
@@ -84,7 +86,9 @@ const look = () => {
       // The pictures that can be pressed keep their page in every state.
       for (const [address, presses] of [["apa-itu-internet/bangun/3", ["Tambah rumah Raka", "Hubungkan melalui ISP"]], ["sejarah/tumbuh/2", ["1969", "1997"]], ["indonesia/warnet/4", [/^IPTEKNET/, /^Contoh/]], ["lapisan/bungkus/2", ["Lanjut ke lapisan transport", "Lanjut ke lapisan internet", "Lanjut ke lapisan link", "Kirim ke router"]],
         ["bit-byte/pola/3", [/^Bit bernilai 2:/, /^Bit bernilai 128:/]], ["jadi-angka/piksel/3", ["8 × 8", "48 × 48"]], ["jadi-angka/suara/2", ["8 kali", "40 kali"]], ["kompresi/ulang/2", ["Gedung", "Acak"]], ["kabel/sinyal/3", [/^o$/, /^i$/]], ["radio/frekuensi/3", ["0,9 GHz", "5 GHz"]],
-        ["wifi/sambung/2", ["Mulai", "Lanjut"]], ["wifi/giliran/2", ["4 perangkat", "10 perangkat"]], ["switch/belajar/2", ["Laptop mengirim ke TV", "TV menjawab", "Laptop mengirim lagi"]], ["router-modem/tujuan/2", ["Situs web", "TV di rumah"]], ["seluler/pindah/2", ["Bus berjalan", "Bus terus berjalan", "Bus menjauh"]], ["isp/paket/2", ["16 rumah", "32 rumah"]]]) {
+        ["wifi/sambung/2", ["Mulai", "Lanjut"]], ["wifi/giliran/2", ["4 perangkat", "10 perangkat"]], ["switch/belajar/2", ["Laptop mengirim ke TV", "TV menjawab", "Laptop mengirim lagi"]], ["router-modem/tujuan/2", ["Situs web", "TV di rumah"]], ["seluler/pindah/2", ["Bus berjalan", "Bus terus berjalan", "Bus menjauh"]], ["isp/paket/2", ["16 rumah", "32 rumah"]],
+        ["ipv4/angka/3", [/^192$/, /^5$/]], ["ipv6/tulis/3", ["Hapus nol di depan", "Gabungkan kelompok nol"]], ["dhcp/minta/3", ["Kirim pertanyaan", "Tunggu tawaran", "Pilih tawaran", "Tunggu persetujuan"]], ["nat/catat/4", ["HP membuka situs", "Laptop membuka situs", "Jawaban datang"]], ["nat/ganda/2", ["Ditambah CGNAT"]], ["dns/tanya/3", ["Tanya server akar", "Tanya server .contoh", "Tanya server foto.contoh"]], ["domain/mirip/2", ["bankmoci.hadiah.contoh"]],
+        ["paket/batas/3", ["Jalur kedua"]], ["paket/hop/3", ["Kirim ke router pertama", "Kirim ke router kedua", "Kirim ke router ketiga"]], ["routing/cocok/2", ["203.0.113.20", "192.0.2.9"].map((name) => new RegExp(`^${name}$`))], ["routing/biaya/3", ["Putuskan Surabaya ke Makassar", "Hitung ulang jalurnya"]], ["bgp/umumkan/2", ["Umumkan ke ISP kampus", "Teruskan ke ISP Moci"]], ["internet-exchange/tanpa/3", ["Di kota yang sama"]], ["internet-exchange/satu/2", ["100 jaringan"]], ["kabel-laut/putus/3", ["Langkah berikutnya", "Langkah berikutnya", "Langkah berikutnya", "Langkah berikutnya"]], ["satelit/tinggi/3", ["Orbit rendah"]]]) {
         await page.goto(`${origin}/library/internet/${address}`); await count.waitFor();
         for (const name of presses) {
           await reader.locator(`[data-chapter="${address.split("/")[0]}"]`).getByRole("button", { name }).first().click();
@@ -118,7 +122,7 @@ const look = () => {
       await mark.click(); assert.equal(await mark.getAttribute("aria-pressed"), "true");
       const before = await place();
       await reader.getByRole("button", { name: "Huruf besar" }).click();
-      await page.waitForFunction((old) => document.querySelector("dialog output").textContent.split("/")[1] !== old, ` ${total}`);
+      await page.waitForFunction((old) => { const now = document.querySelector("dialog output").textContent.split("/")[1]; return now && now !== old; }, ` ${total}`);
       assert.equal(await place(), before);
       assert.deepEqual((await page.evaluate(look)).over, []); await fits("huruf besar"); await picture("besar");
       await reader.getByRole("button", { name: "Huruf besar" }).click();
@@ -140,6 +144,12 @@ const look = () => {
       await reader.getByRole("button", { name: "Bisa", exact: true }).focus();
       await reader.getByRole("button", { name: "Bisa", exact: true }).click();
       await reader.locator("[aria-live]").getByText("✓ Benar.").waitFor();
+
+      // From pages to the long sheet and back, the paragraph stays open. A picture that moves for its page once put it a page away.
+      await page.goto(`${origin}${BOOK}/peta/2`); await numbered();
+      await reader.getByRole("button", { name: "Gulir" }).click();
+      await reader.getByRole("button", { name: "Halaman", exact: true }).click();
+      await page.waitForFunction(() => { const { left } = document.querySelector('[data-chapter="satu-ketukan"] [data-section="peta"] [data-block="2"]').getClientRects()[0]; return left >= 0 && left < innerWidth; });
 
       // Tab reaches what stands on another page, and the book turns to it.
       await page.goto(origin + BOOK); await count.waitFor();
@@ -172,7 +182,7 @@ const look = () => {
       await page.getByText("Penanda (1)").waitFor();
       await page.goto(`${origin}/#/library/internet/foto/4`);
       await page.waitForFunction((path) => location.pathname === path, `${BOOK}/minta`);
-      for (const [address, says] of [["internet/dns", "DNS: segera hadir."], ["detektif/cuplikan/1", "Detektif Algoritma: segera hadir."], ["bukan-buku", "Halaman ini tidak ditemukan."]]) {
+      for (const [address, says] of [["internet/port", "Port: segera hadir."], ["detektif/cuplikan/1", "Detektif Algoritma: segera hadir."], ["bukan-buku", "Halaman ini tidak ditemukan."]]) {
         await page.goto(`${origin}/library/${address}`);
         await page.getByText(says).waitFor();
       }

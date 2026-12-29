@@ -53,7 +53,7 @@ test("the time it says is the time it takes, at 180 words a minute", () => {
 
 test("addresses and bookmarks from the first version lead to where that page is told now", () => {
   expect([1, 2, 3, 4, 8].map((page) => keyOf(placeAt(`foto/${page}`)!))).toEqual(["satu-ketukan/foto", "satu-ketukan/titip", "satu-ketukan/paket", "satu-ketukan/minta", "satu-ketukan/sumber"]);
-  expect([placeAt("foto/9"), placeAt("satu-ketukan/tidak-ada"), placeAt("satu-ketukan/foto/x"), placeAt("ipv4"), readingAt("library/bulan")]).toEqual([undefined, undefined, undefined, undefined, undefined]);
+  expect([placeAt("foto/9"), placeAt("satu-ketukan/tidak-ada"), placeAt("satu-ketukan/foto/x"), placeAt("port"), readingAt("library/bulan")]).toEqual([undefined, undefined, undefined, undefined, undefined]);
   remember("Bagaimana Internet Bekerja?", "2");
   expect(keyOf(savedPlace()!)).toBe("satu-ketukan/paket");
   remember("place.internet", "foto/4");

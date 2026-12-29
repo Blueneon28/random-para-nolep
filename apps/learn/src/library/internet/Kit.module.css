@@ -143,3 +143,6 @@
 .homes { display:grid; grid-template-columns:repeat(16,minmax(0,1fr)); gap:4px 3px; margin-bottom:.5em; }
 .homes i { height:17px; background:var(--library-rule); clip-path:polygon(50% 0,100% 45%,100% 100%,0 100%,0 45%); }
 .homes i[data-own=true] { background:var(--library-print); }
+/* An IPv6 address, which may only break between its groups. */
+.address { font:700 1.15em/1.35 var(--mono); color:var(--library-print); }
+.address span { white-space:nowrap; }

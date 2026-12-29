@@ -1,11 +1,12 @@
-import { isValidElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { flushSync } from "react-dom";
 import { recall, remember } from "./lib/libraryPlace";
 import { choose, isCalm, useSettings } from "./lib/settings";
 import { here, to } from "./lib/route";
 import { chapters, internet, isWritten, parts, type Text, type Written } from "./library/contents";
-import { keyOf, marks as savedMarks, pathOf, saveMarks, savePlace, start, titleOf, type Place } from "./library/reading";
-import { Cited, Listed } from "./library/Citation";
-import { blocksOf, find } from "./library/search";
+import { keyOf, marks as savedMarks, pagesFor, pathOf, saveMarks, savePages, savePlace, start, titleOf, type Place } from "./library/reading";
+import { Chapter, pageIn } from "./library/Chapter";
+import { find } from "./library/search";
 import { fit, type Sheet } from "./library/sheet";
 import css from "./LibraryReader.module.css";
 
@@ -13,55 +14,45 @@ const Ribbon = ({ full }: { full: boolean }) => <svg aria-hidden="true" width="1
   <path d="M3 2h14v19l-7-5-7 5z" stroke="currentColor" strokeWidth="2" fill={full ? "currentColor" : "none"} />
 </svg>;
 
-const isText = (node: ReactNode) => isValidElement(node) && node.type === "p";
-/** The blocks of a section as they are printed: a picture that waits stands behind the paragraphs it lets pass. */
-function inOrder(nodes: ReactNode[], section: string, late: Record<string, number>) {
-  const row = nodes.map((node, at) => ({ node, block: at + 1 }));
-  for (const [key, by] of Object.entries(late)) {
-    const cut = key.lastIndexOf("/"), from = key.slice(0, cut) === section ? row.findIndex((one) => one.block === Number(key.slice(cut + 1))) : -1;
-    if (from >= 0) row.splice(from + by, 0, ...row.splice(from, 1));
-  }
-  return row.map((one, at) => ({ ...one, indent: isText(one.node) && at > 0 && isText(row[at - 1]!.node) }));
-}
-/**
- * Pictures that were pushed to the next page, left more than three lines empty behind them, and have text after them to fill those.
- * One for each chapter: what moves in a chapter moves the rest of it, but never another chapter.
- */
-function gap(flow: HTMLElement, sheet: Sheet, late: Record<string, number>) {
-  const bottom = flow.getBoundingClientRect().bottom, line = parseFloat(getComputedStyle(flow).lineHeight);
-  return [...flow.querySelectorAll<HTMLElement>("[data-chapter]")].flatMap((chapter) => {
-    for (const picture of chapter.querySelectorAll("[data-moves]")) {
-      const block = picture.closest<HTMLElement>("[data-block]")!, before = [...block.previousElementSibling?.getClientRects() ?? []].at(-1), own = picture.getClientRects()[0];
-      const key = `${chapter.dataset.chapter}/${block.closest<HTMLElement>("[data-section]")!.dataset.section}/${block.dataset.block}`;
-      if (!before || !own || own.left < before.left + sheet.page / 2 || (late[key] ?? 0) >= 2) continue;
-      if (bottom - before.bottom > 3 * line && block.nextElementSibling?.firstElementChild?.tagName === "P") return key;
-    }
-    return [];
-  });
+/** Runs something when the page has nothing else to do. Safari learned this late. */
+function whenIdle(run: () => void) {
+  if (!("requestIdleCallback" in window)) { const id = setTimeout(run, 40); return () => clearTimeout(id); }
+  const id = requestIdleCallback(run, { timeout: 400 });
+  return () => cancelIdleCallback(id);
 }
 
 type Turn = { count: number; way: 1 | -1 };
 type Panel = "contents" | "search";
 
-/** The whole book is one row of pages, or one long sheet. Every chapter begins on a page of its own. */
+/**
+ * The whole book is one row of pages, or one long sheet. Every chapter begins on a page of its own.
+ * The chapter that is open is laid out first. The others follow one by one while the reader reads.
+ */
 export function Reader({ place: initial, texts, close }: { place: Place; texts: [Written, Text][]; close: () => void }) {
   const next = chapters[texts.at(-1)![0].number];
   const modal = useRef<HTMLDialogElement>(null), stage = useRef<HTMLDivElement>(null), flow = useRef<HTMLDivElement>(null);
   const place = useRef(initial);
+  const indexOf = useCallback((chapter: Written) => texts.findIndex(([one]) => one === chapter), [texts]);
   const [sheet, setSheet] = useState<Sheet>();
-  /** The page on which each chapter begins. */
-  const [starts, setStarts] = useState<number[]>([]);
-  const [pages, setPages] = useState(1), [page, setPage] = useState(0), [turned, setTurned] = useState<Turn>();
+  /** The open page, counted within its chapter: the chapters before it may still get their pages. */
+  const [spot, setSpot] = useState(() => ({ chapter: indexOf(initial.chapter), page: 0 }));
+  const [turned, setTurned] = useState<Turn>();
   const [scroll, setScroll] = useState(() => {
     const chosen = recall("mode");
     // A phone on its side shows eight lines of a page, so there it is one long sheet until the reader chooses.
     return chosen ? chosen === "scroll" : innerHeight < 480;
   });
   const [marks, setMarks] = useState(savedMarks);
-  const [marked, setMarked] = useState<Place[][]>([]);
-  /** How many paragraphs a picture lets pass, so that they fill the page it does not fit on. */
-  const [late, setLate] = useState<Record<string, number>>({});
-  const laid = useRef<unknown>(undefined);
+  const [marked, setMarked] = useState<{ mark: Place; chapter: number; page: number }[]>([]);
+  /** For which way each chapter was asked to lay itself out, and how many pages that gave. */
+  const [asked, setAsked] = useState<Record<number, string>>({});
+  const [laid, setLaid] = useState<Record<number, { way: string; pages: number }>>({});
+  const nowLaid = useRef(laid);
+  /** Goes up when the reader asks for another place. */
+  const [seek, setSeek] = useState(0);
+  const placed = useRef("");
+  /** Goes up when letters arrive that are wider or narrower than the ones that stood in for them. */
+  const [letters, setLetters] = useState(0);
   const [panel, setPanel] = useState<Panel>();
   const opener = useRef<HTMLButtonElement | null>(null);
   const large = useSettings().size === "big";
@@ -75,21 +66,45 @@ export function Reader({ place: initial, texts, close }: { place: Place; texts: 
     return () => watch.disconnect();
   }, []);
 
+  useEffect(() => {
+    const arrived = () => setLetters((count) => count + 1);
+    document.fonts.addEventListener("loadingdone", arrived);
+    return () => document.fonts.removeEventListener("loadingdone", arrived);
+  }, []);
+
+  const paper = sheet && `${sheet.page} ${sheet.tall} ${large ? "besar" : "biasa"}`, way = paper && `${scroll ? "gulir" : ""} ${paper} ${letters}`;
+  const before = useMemo(() => paper ? pagesFor(paper) : [], [paper]);
+  // A chapter that has not had its turn has as many pages as last time, or about as many as its length says.
+  const known = (at: number) => way && laid[at]?.way === way ? laid[at]!.pages : before[at];
+  const counts = texts.map(([chapter], at) => known(at) ?? chapter.minutes * 2);
+  const exact = texts.every((_, at) => known(at) !== undefined);
+  /** The page on which each chapter begins. */
+  const starts = counts.map((_, at) => counts.slice(0, at).reduce((sum, one) => sum + one, 0));
+  const pages = starts.at(-1)! + counts.at(-1)!;
+  const onSpread = (at: number) => at - at % (sheet?.spread ?? 1);
+  const page = onSpread(starts[spot.chapter]! + Math.min(spot.page, counts[spot.chapter]! - 1));
+
+  const ask = useCallback((at: number) => { if (way) setAsked((old) => old[at] === way ? old : { ...old, [at]: way }); }, [way]);
+  const lay = useCallback((at: number, way: string, pages: number) => {
+    nowLaid.current = { ...nowLaid.current, [at]: { way, pages } };
+    setLaid(nowLaid.current);
+  }, []);
+
+  const articleOf = useCallback((chapter: Written) => flow.current?.querySelector<HTMLElement>(`[data-chapter="${chapter.id}"]`), []);
   const elementOf = useCallback(({ chapter, section, block }: Place) => {
-    const all = flow.current?.querySelector(`[data-chapter="${chapter.id}"]`);
+    const all = articleOf(chapter);
     // The start of a chapter is its title, which stands above the first heading.
     if (!block && section === chapter.sections[0]!.id) return all?.firstElementChild;
     const box = all?.querySelector(`[data-section="${section}"]`);
     return box?.querySelector(`[data-block="${block}"]`) ?? box?.firstElementChild;
-  }, []);
-  /** On which page an element begins and ends. */
+  }, [articleOf]);
+  /** On which page of its chapter an element begins and ends. */
   const pagesOf = useCallback((element: Element): [number, number] => {
-    const parts = element.getClientRects(), left = flow.current!.getBoundingClientRect().left;
-    const at = (rect?: DOMRect) => rect ? Math.floor((rect.left - left + 1) / sheet!.page) : 0;
-    return [at(parts[0]), at(parts[parts.length - 1])];
+    const parts = element.getClientRects(), chapter = element.closest("[data-chapter]")!;
+    return [pageIn(chapter, parts[0], sheet!.page), pageIn(chapter, parts[parts.length - 1], sheet!.page)];
   }, [sheet]);
-  const blocks = useCallback(() => texts.flatMap(([chapter]) => [...flow.current!.querySelectorAll<HTMLElement>(`[data-chapter="${chapter.id}"] [data-section]`)].flatMap((box) =>
-    [...box.children].map((element) => ({ element, place: { chapter, section: box.dataset.section!, block: Number((element as HTMLElement).dataset.block ?? 0) } })))), [texts]);
+  const blocks = (chapter: Written) => [...articleOf(chapter)?.querySelectorAll<HTMLElement>("[data-section]") ?? []].flatMap((box) =>
+    [...box.children].map((element) => ({ element, place: { chapter, section: box.dataset.section!, block: Number((element as HTMLElement).dataset.block ?? 0) } })));
 
   const keep = useCallback((now: Place) => {
     place.current = now;
@@ -98,60 +113,75 @@ export function Reader({ place: initial, texts, close }: { place: Place; texts: 
     if (here() !== path) history.replaceState(history.state, "", path);
   }, []);
 
-  /** Lay the text out again: the paper, the letters or the way of reading changed. The paragraph that was open stays open. */
+  // The paper, the letters or the way of reading changed, or the reader went elsewhere: the chapter with that paragraph comes first.
+  useLayoutEffect(() => { ask(indexOf(place.current.chapter)); }, [ask, indexOf, seek]);
+  /** When it is there, the book opens at the paragraph. */
   useLayoutEffect(() => {
-    if (!sheet) return;
-    let live = true;
-    const way = `${sheet.page} ${sheet.tall} ${scroll} ${large}`;
-    if (laid.current !== way) {
-      laid.current = way;
-      if (Object.keys(late).length) return setLate({});
+    const at = indexOf(place.current.chapter), goal = `${way} ${seek}`;
+    // Both: a chapter that comes back from the long sheet still has its old count of pages, but not yet its pages.
+    if (!way || placed.current === goal || asked[at] !== way || (!scroll && laid[at]?.way !== way)) return;
+    const moved = placed.current.startsWith(`${way} `), element = elementOf(place.current);
+    placed.current = goal;
+    if (scroll) element?.scrollIntoView({ block: "start" });
+    else {
+      const own = element ? pagesOf(element)[0] : 0, target = onSpread(starts[at]! + own);
+      if (moved && target !== page && !isCalm()) setTurned((old) => ({ count: (old?.count ?? 0) + 1, way: target > page ? 1 : -1 }));
+      setSpot({ chapter: at, page: own });
     }
-    const lay = () => {
-      if (!live || !flow.current) return;
-      if (scroll) return elementOf(place.current)?.scrollIntoView({ block: "start" });
-      const waits = gap(flow.current, sheet, late);
-      if (waits.length) return setLate({ ...late, ...Object.fromEntries(waits.map((key) => [key, (late[key] ?? 0) + 1])) });
-      const count = Math.max(1, Math.round((flow.current.scrollWidth + 2 * sheet.margin) / sheet.page));
-      setPages(count);
-      setStarts([...flow.current.querySelectorAll("[data-chapter] > header")].map((one) => pagesOf(one)[0]));
-      const at = elementOf(place.current), on = at ? pagesOf(at)[0] : 0;
-      setPage(on - on % sheet.spread);
-      keep(place.current);
-    };
-    lay();
-    // Letters that arrive later are wider or narrower than the ones that stood in for them.
-    if (document.fonts.status !== "loaded") void document.fonts.ready.then(lay);
-    return () => { live = false; };
-  }, [sheet, scroll, large, late, texts, elementOf, pagesOf, keep]);
+    keep(place.current);
+  });
+
+  /** On one long sheet, what is drawn above the reader pushes the text down. This holds the chapter where it was. */
+  const hold = useRef<{ chapter: HTMLElement; top: number } | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (hold.current) stage.current!.scrollTop += hold.current.chapter.getBoundingClientRect().top - hold.current.top;
+    hold.current = undefined;
+  }, [asked]);
+  useEffect(() => {
+    if (!way) return;
+    const at = indexOf(place.current.chapter), next = [at, at + 1, at - 1, ...texts.keys()].find((one) => texts[one] && asked[one] !== way);
+    if (next === undefined) {
+      if (!scroll && texts.every((_, one) => laid[one]?.way === way)) savePages(paper!, texts.map((_, one) => laid[one]!.pages));
+      return;
+    }
+    return whenIdle(() => {
+      const chapter = scroll && articleOf(place.current.chapter);
+      if (chapter) hold.current = { chapter, top: chapter.getBoundingClientRect().top };
+      ask(next);
+    });
+  }, [way, paper, scroll, asked, laid, spot, texts, ask, indexOf, articleOf]);
 
   useLayoutEffect(() => {
-    if (!sheet || scroll) return;
-    const found: Place[][] = [];
-    for (const mark of marks) {
-      const element = elementOf(mark);
-      if (element) (found[pagesOf(element)[0]] ??= []).push(mark);
-    }
-    setMarked(found);
-  }, [marks, sheet, scroll, large, late, pages, elementOf, pagesOf]);
+    if (!way || scroll) return;
+    setMarked(marks.flatMap((mark) => {
+      const chapter = indexOf(mark.chapter), element = laid[chapter]?.way === way && elementOf(mark);
+      return element ? [{ mark, chapter, page: pagesOf(element)[0] }] : [];
+    }));
+  }, [marks, way, scroll, laid, indexOf, elementOf, pagesOf]);
 
-  const firstOn = (at: number) => {
-    const all = blocks();
-    return (all.find(({ element }) => pagesOf(element)[0] === at) ?? all.find(({ element }) => pagesOf(element)[1] >= at) ?? all.at(-1)!).place;
+  /** The chapter that a page belongs to. */
+  const chapterOn = (at: number) => Math.max(0, starts.filter((from) => from <= at).length - 1);
+  const marksOn = (at: number) => marked.filter((one) => starts[one.chapter]! + one.page === at).map((one) => one.mark);
+  const firstOn = (at: number, own: number) => {
+    const chapter = texts[at]![0], all = blocks(chapter);
+    return (all.find(({ element }) => pagesOf(element)[0] === own) ?? all.find(({ element }) => pagesOf(element)[1] >= own) ?? all.at(-1))?.place ?? start(chapter);
   };
   function turn(target: number) {
     const spread = sheet!.spread, at = target - ((target % spread) + spread) % spread;
     if (at < 0 || at >= pages || at === page) return;
+    const chapter = chapterOn(at);
+    if (nowLaid.current[chapter]?.way !== way) flushSync(() => ask(chapter));
+    // Its pages were a guess until now. Going back, the reader comes in at its end.
+    const count = nowLaid.current[chapter]!.pages, own = chapter < spot.chapter ? count - (starts[chapter + 1]! - at) : at - starts[chapter]!;
+    const next = Math.min(count - 1, Math.max(0, own));
     if (!isCalm()) setTurned({ count: (turned?.count ?? 0) + 1, way: at > page ? 1 : -1 });
-    setPage(at);
-    keep(at ? firstOn(at) : start());
+    setSpot({ chapter, page: next });
+    keep(at ? firstOn(chapter, next) : start());
   }
   function visit(target: Place) {
     show(undefined);
-    const element = elementOf(target);
-    if (!element) return;
-    if (scroll) { element.scrollIntoView({ block: "start" }); keep(target); }
-    else { turn(pagesOf(element)[0]); keep(target); }
+    place.current = target;
+    setSeek((count) => count + 1);
   }
   function show(which: Panel | undefined, button?: HTMLButtonElement) {
     if (button) opener.current = button;
@@ -159,45 +189,42 @@ export function Reader({ place: initial, texts, close }: { place: Place; texts: 
     setPanel(which);
   }
   function mark(at: number) {
-    const own = marked[at] ?? [], keys = own.map(keyOf);
-    const left = keys.length ? marks.filter((one) => !keys.includes(keyOf(one))) : [...marks, firstOn(at)];
+    const keys = marksOn(at).map(keyOf), chapter = chapterOn(at);
+    const left = keys.length ? marks.filter((one) => !keys.includes(keyOf(one))) : [...marks, firstOn(chapter, at - starts[chapter]!)];
     saveMarks(left);
     setMarks(savedMarks());
   }
   // While scrolling, the paragraph at the top is where the reader is.
-  const waiting = useRef(0);
+  const waiting = useRef(0), resting = useRef(0);
   function follow() {
     if (!scroll || waiting.current) return;
     waiting.current = requestAnimationFrame(() => {
       waiting.current = 0;
       const top = stage.current?.getBoundingClientRect().top ?? 0;
-      const now = blocks().find(({ element }) => element.getBoundingClientRect().bottom > top + 24);
-      if (now) keep(now.place);
+      const below = (element: Element) => element.getBoundingClientRect().bottom > top + 24;
+      const chapter = texts.find(([one]) => { const all = articleOf(one); return all?.firstElementChild && below(all); })?.[0];
+      const now = chapter && blocks(chapter).find(({ element }) => below(element));
+      if (!now) return;
+      place.current = now.place;
+      // The address is written when the scrolling rests. Safari refuses more than a hundred in a short time.
+      clearTimeout(resting.current);
+      resting.current = window.setTimeout(() => { resting.current = 0; keep(place.current); }, 200);
     });
   }
-  useEffect(() => () => cancelAnimationFrame(waiting.current), []);
+  useEffect(() => () => {
+    cancelAnimationFrame(waiting.current);
+    clearTimeout(resting.current);
+    if (resting.current) savePlace(place.current);
+  }, []);
 
   const touch = useRef<{ x: number; y: number } | null>(null);
   const last = sheet ? page + sheet.spread >= pages : true;
   const shown = sheet?.spread === 2 && page + 2 <= pages ? `${page + 1}–${page + 2}` : `${page + 1}`;
 
-  /** The chapter that a page belongs to. */
-  const chapterOn = (at: number) => texts[Math.max(0, starts.filter((from) => from <= at).length - 1)]![0];
-  // Turning a page changes nothing in the text, so the text is made once.
-  const book = useMemo(() => texts.map(([chapter, text]) => <article key={chapter.id} data-chapter={chapter.id} className={css.chapter} aria-labelledby={`bab-${chapter.id}`}>
-    <Cited value={text.sources}><Listed value={`library/${internet.id}/${chapter.id}/sumber`}>
-      <header className={css.opening}>
-        <p>Bab {chapter.number}</p>
-        <h2 id={`bab-${chapter.id}`}>{chapter.name}</h2>
-        {text.opener}
-        <p>{chapter.asks}</p>
-      </header>
-      {chapter.sections.map((section) => <section key={section.id} data-section={section.id} aria-labelledby={`bab-${chapter.id}-${section.id}`}>
-        <h3 id={`bab-${chapter.id}-${section.id}`}>{section.title}</h3>
-        {inOrder(blocksOf(text.body[section.id]), `${chapter.id}/${section.id}`, late).map(({ block, node, indent }) => <div key={block} data-block={block} data-indent={indent || undefined}>{node}</div>)}
-      </section>)}
-    </Listed></Cited>
-  </article>), [texts, late]);
+  const ending = useMemo(() => <div className={css.ending}>
+    {next && <p><b>Bab {next.number}, {next.name}.</b> Segera hadir.</p>}
+    <button onClick={() => modal.current?.close()}>Kembali ke rak</button>
+  </div>, [next]);
 
   return <dialog className={css.reader} ref={modal} aria-label={internet.title} data-scroll={scroll} onClose={close}
     onCancel={(event) => { if (panel) { event.preventDefault(); show(undefined); } }}
@@ -235,26 +262,27 @@ export function Reader({ place: initial, texts, close }: { place: Place; texts: 
       }}>
       <div className={css.book} data-spread={sheet?.spread} style={sheet && { "--page": `${sheet.page}px`, "--tall": `${sheet.tall}px`, "--margin": `${sheet.margin}px`, "--sheets": sheet.spread, "--head": `${sheet.head}px`, "--foot": `${sheet.foot}px` } as CSSProperties}>
         {!scroll && sheet && Array.from({ length: sheet.spread }, (_, side) => {
-          const at = page + side, on = !!marked[at]?.length, chapter = chapterOn(at);
+          const at = page + side, on = marksOn(at).length > 0, chapter = texts[chapterOn(at)]![0];
           return <div className={css.leaf} key={side}>
             {at < pages && <>
               <div className={css.running}>
                 <span>{sheet.spread === 2 && !side ? `Bagian ${chapter.part} · ${parts[chapter.part - 1]!.name}` : `Bab ${chapter.number} · ${chapter.name}`}</span>
-                <button aria-label={`Tandai halaman ${at + 1}`} aria-pressed={on} onClick={() => mark(at)}><Ribbon full={on} /></button>
+                <button aria-label={exact ? `Tandai halaman ${at + 1}` : "Tandai halaman ini"} aria-pressed={on} onClick={() => mark(at)}><Ribbon full={on} /></button>
               </div>
-              <span className={css.number} aria-hidden="true">{at + 1}</span>
+              <span className={css.number} aria-hidden="true">{exact && at + 1}</span>
             </>}
           </div>;
         })}
         <div className={css.window}>
           <div className={css.flow} ref={flow} lang="id" style={scroll ? undefined : { transform: `translateX(calc(var(--page) * ${-page}))` }}
-            // Tab reaches every page, so the book turns to what has the focus.
-            onFocus={(event) => { if (!scroll && sheet) { const at = pagesOf(event.target)[0]; if (at < page || at >= page + sheet.spread) turn(at); } }}>
-            {book}
-            <div className={css.ending}>
-              {next && <p><b>Bab {next.number}, {next.name}.</b> Segera hadir.</p>}
-              <button onClick={() => modal.current?.close()}>Kembali ke rak</button>
-            </div>
+            // Tab reaches every page, so the book turns to what has the focus. A window that a word opened has it too, but stands outside the book.
+            onFocus={({ target }) => {
+              const id = target.closest<HTMLElement>("[data-chapter]")?.dataset.chapter;
+              if (scroll || !sheet || !id) return;
+              const at = starts[texts.findIndex(([one]) => one.id === id)]! + pagesOf(target)[0];
+              if (at < page || at >= page + sheet.spread) turn(at);
+            }}>
+            {texts.map(([chapter, text], at) => <Chapter key={chapter.id} at={at} chapter={chapter} text={text} way={asked[at]} page={scroll ? 0 : sheet?.page ?? 0} pages={counts[at]!} laid={lay} end={at === texts.length - 1 ? ending : undefined} />)}
           </div>
         </div>
         {turned && !scroll && <i key={turned.count} className={css.turning} data-way={turned.way} aria-hidden="true" onAnimationEnd={() => setTurned(undefined)} />}
@@ -269,7 +297,7 @@ export function Reader({ place: initial, texts, close }: { place: Place; texts: 
       }}>{label}</button>)}</div>
       {!scroll && <div>
         <button className={css.turnPage} aria-label="Halaman sebelumnya" disabled={!page} onClick={() => turn(page - sheet!.spread)}>←</button>
-        <output aria-label="Halaman">{shown} / {pages}</output>
+        <output aria-label="Halaman">{exact ? `${shown} / ${pages}` : "…"}</output>
         <button className={css.turnPage} aria-label="Halaman berikutnya" disabled={last} onClick={() => turn(page + sheet!.spread)}>→</button>
       </div>}
     </footer>
