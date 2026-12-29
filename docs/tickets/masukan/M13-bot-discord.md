@@ -26,7 +26,9 @@ Nggak ada pilihan role, perintah, database, atau pembacaan chat. Akun Discord ba
 
 - Di server RPN, 30 Desember 2026, dijalankan dari laptop: bot menyala, panel terkirim ke `#verifikasi`, dan tombolnya menjawab anggota yang sudah punya role.
 
-Belum: jawaban benar dan salah dari akun tanpa role, sapaannya, dan pemasangan di VPS. `bun run cek --semua` juga belum, untuk koordinator.
+- Alur penuh di server RPN dengan satu akun yang role-nya dicabut dulu: jawaban salah ditolak, menekan lagi sebelum 30 detik diminta menunggu, jawaban benar memberi role dan mengirim satu sapaan ke `#welcome-and-rules`.
+
+Belum: pemasangan di VPS, dan orang yang benar-benar baru masuk setelah channel dikunci. `bun run cek --semua` juga belum, untuk koordinator.
 
 ## Di server RPN
 
@@ -34,9 +36,10 @@ Belum: jawaban benar dan salah dari akun tanpa role, sapaannya, dan pemasangan d
 - `#verifikasi` baru. Semua orang melihatnya, dan cuma bot dan admin yang bisa mengirim pesan.
 - Onboarding Discord dimatikan 30 Desember 2026. Pertanyaannya masih tersimpan, jadi bisa dinyalakan lagi.
 - Warga Nolep dan bot sudah diberi izin melihat di semua channel selain `#rules` dan `#verifikasi`.
-- Channel belum dikunci. Sisanya mencabut izin melihat dari `@everyone` di channel yang sama, setelah bot dipasang di VPS dan alurnya dicoba dengan akun tanpa role. `#feedback` memberi izin itu langsung ke `@everyone`, jadi harus ikut diganti.
+- Channel belum dikunci. Sisanya mencabut izin melihat dari `@everyone` di channel yang sama, setelah bot dipasang di VPS. `#feedback` memberi izin itu langsung ke `@everyone`, jadi harus ikut diganti.
 
 ## Untuk koordinator
 
 - `bun.lock` memakai format versi 2. Bun 1.3.14 nggak bisa membacanya, lalu menulis ulang semuanya dan menaikkan versi Astro dan Vite. Lockfile di tiket ini dibuat dengan Bun 1.5.0, dan versi paket situs nggak berubah.
 - Yang perlu disiapkan di VPS ada di [README bot](../../../apps/bot/README.md).
+- AutoMod: filter dugaan spam dinyalakan dan memblokir pesannya. Discord menulis filter ini baru mendukung bahasa Inggris.
