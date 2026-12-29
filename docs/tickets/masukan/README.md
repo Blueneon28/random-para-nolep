@@ -13,6 +13,7 @@ Materi komputer dan internet sudah lengkap, dan materi baru menunggu masukan pel
 | [M09](M09-petunjuk-dan-segera-hadir.md) | 7 | Petunjuk tidak dikira jawaban, semua soal berwarna sama, dan jalur yang belum lengkap bilang begitu | Dicoba Bryan di laptop |
 | [M10](M10-pohon-ringan-dan-cari-materi.md) | 8 | Pohon tidak tersendat dari jauh, dan materi bisa dicari namanya | Dicoba Bryan di laptop, “lumayan nyaman” |
 | [M11](M11-donasi.md) | 9 | Orang yang mau bantu biaya server tahu ke mana | Tayang 29 Desember 2026, 16.55 |
+| [M13](M13-bot-discord.md) | 11 | Orang baru di Discord disambut Moci, dan channel terbuka setelah verifikasi | Dicoba sebagian di server RPN, menunggu dipasang di VPS |
 
 ## Aturan bersama
 

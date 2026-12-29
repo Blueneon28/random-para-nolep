@@ -1,0 +1,52 @@
+# Bot Discord
+
+Moci menjaga pintu Discord RPN. Orang baru cuma melihat channel verifikasi. Setelah menjawab satu pertanyaan ringan, ia dapat role Member, lalu disapa dan diarahkan ke channel awal.
+
+Bot nggak membaca chat, nggak memakai privileged intent, dan nggak punya database. Role-nya disimpan Discord.
+
+## Menyiapkan Discord
+
+Coba dulu di server percobaan.
+
+1. Di [Developer Portal](https://discord.com/developers/applications), buat aplikasi, buka **Bot**, lalu ambil token. Jangan menaruhnya di chat, tiket, atau repo.
+2. Di **OAuth2**, buat link undangan dengan scope `bot` dan izin **View Channels**, **Send Messages**, **Read Message History**, dan **Manage Roles**. Buka link itu untuk memasukkan bot.
+3. Buat role **Member** tanpa izin pengurus. Geser role bot ke atas Member dan ke bawah role admin.
+4. Buat `#verifikasi`: `@everyone` boleh melihat tapi nggak boleh mengirim pesan. Role bot boleh melihat dan mengirim.
+5. Pastikan role bot juga boleh melihat dan mengirim di channel sambutan.
+6. Salin `.env.example` ke `.env` dan isi ID-nya.
+
+Bot memeriksa izin ini waktu dinyalakan, dan berhenti dengan penjelasan kalau ada yang kurang.
+
+## Menjalankan
+
+```sh
+bun run bot       # dari akar repo
+bun run bot:tes
+```
+
+Panel verifikasi dikirim sekali. Menyalakan ulang bot nggak menambah panel baru.
+
+## Mengunci server
+
+Urutannya penting, supaya anggota lama nggak kehilangan akses tiba-tiba.
+
+1. Nyalakan bot dan coba verifikasi dengan akun biasa.
+2. Beri role Member ke anggota lama, atau umumkan supaya mereka menekan tombol Verifikasi.
+3. Beri Member izin **View Channel** di channel yang mau dikunci, lalu cabut izin itu dari `@everyone`.
+4. Lihat hasilnya dengan akun yang belum punya role.
+
+Matikan Onboarding bawaan Discord. AutoMod dan syarat email terverifikasi tetap dinyalakan, karena pertanyaan ini cuma menahan bot spam sederhana.
+
+## Di server
+
+Satu proses, tanpa port dan tanpa domain. Jalankan sebagai layanan yang menyala lagi sendiri, misalnya dengan systemd:
+
+```ini
+[Service]
+WorkingDirectory=/path/ke/repo/apps/bot
+ExecStart=/path/ke/bun src/index.ts
+Restart=on-failure
+RestartSec=10
+```
+
+Selama bot mati, orang baru tertahan di `#verifikasi`. Admin bisa memberi role Member dengan tangan.

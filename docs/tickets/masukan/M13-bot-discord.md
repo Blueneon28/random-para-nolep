@@ -1,0 +1,40 @@
+# M13 · Bot Discord untuk menyambut anggota baru
+
+Fulvian meminta bot yang menyambut member baru, memberi role, dan mengarahkan ke channel yang pas, pada 30 Desember 2026. Tujuan utamanya menahan spam: channel baru terbuka setelah lolos verifikasi.
+
+## Yang dibuat
+
+- Orang baru menekan **Verifikasi** di satu channel, lalu memilih gambar kucing dari tiga emoji. Pertanyaannya cuma terlihat olehnya.
+- Benar: dapat role Member, disapa di channel sambutan, dan ditunjukkan channel mulai dan channel tanya. Salah: menunggu 30 detik.
+- Sapaan muncul setelah lolos, jadi akun spam nggak ikut meramaikan channel.
+- Panel dan sapaan memuat bahasa Indonesia dan Inggris. Balasan yang cuma dilihat orangnya mengikuti bahasa Discord-nya.
+
+Nggak ada pilihan role, perintah, database, atau pembacaan chat. Akun Discord baru nggak ditolak, karena pemula mungkin baru membuat akun demi RPN.
+
+## Cara yang dipertimbangkan
+
+- **Fitur bawaan Discord saja:** tanpa kode, tapi sambutannya umum dan bukan dari Moci.
+- **Onboarding Discord ditambah sapaan bot:** cocok untuk memilih role. Batal, karena pilihan role nggak dipakai.
+- **Bot kecil di `apps/bot`, dipilih:** satu alur dari verifikasi sampai sapaan. Kekurangannya, orang baru tertahan selama bot mati.
+
+## Pemeriksaan
+
+- `bun test` di `apps/bot`: 3 lolos, di Bun 1.3.14 dan 1.5.0. Isinya jawaban benar, salah, pencetan ganda, role gagal diberikan, dan sapaan gagal dikirim.
+- Pemeriksaan tipe dengan TypeScript 7.1.2 lolos.
+- `.env` kosong dan token salah: bot berhenti dengan pesan yang jelas.
+- `bun test` di `apps/learn`: 419 lolos dan 10 gagal. Sepuluh yang sama juga gagal di `bf32200` tanpa perubahan ini, dijalankan di macOS. Isinya tes simulasi Git dan tes program JavaScript. Penyebabnya belum dicari.
+
+- Di server RPN, 30 Desember 2026, dijalankan dari laptop: bot menyala, panel terkirim ke `#verifikasi`, dan tombolnya menjawab anggota yang sudah punya role.
+
+Belum: jawaban benar dan salah dari akun tanpa role, sapaannya, dan pemasangan di VPS. `bun run cek --semua` juga belum, untuk koordinator.
+
+## Di server RPN
+
+- Role yang diberikan adalah Warga Nolep yang sudah ada. Role bot digeser ke atasnya.
+- `#verifikasi` baru. Semua orang melihatnya, dan cuma bot dan admin yang bisa mengirim pesan.
+- Channel lain belum dikunci dan Onboarding Discord masih aktif. Keduanya menunggu bot dipasang di VPS.
+
+## Untuk koordinator
+
+- `bun.lock` memakai format versi 2. Bun 1.3.14 nggak bisa membacanya, lalu menulis ulang semuanya dan menaikkan versi Astro dan Vite. Lockfile di tiket ini dibuat dengan Bun 1.5.0, dan versi paket situs nggak berubah.
+- Yang perlu disiapkan di VPS ada di [README bot](../../../apps/bot/README.md).

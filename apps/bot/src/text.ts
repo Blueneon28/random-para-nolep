@@ -1,0 +1,23 @@
+/** Everything Moci says. What the whole server reads carries both languages; a private answer follows the reader. */
+export const panel = "**Halo! Tekan tombol ini dulu supaya bisa masuk.**\nAda satu pertanyaan ringan, lalu channel lain terbuka.\n\n*Press the button to get in. One easy question, then the other channels open.*";
+export const greeting = (who: string, start: string, ask: string) =>
+  `Selamat datang ${who}! Mulai dari ${start}, kalau bingung tanya di ${ask}.\n*Welcome! Start at ${start}, and ask in ${ask} if you get stuck.*`;
+
+const id = {
+  ask: "Mana yang kucing?",
+  wrong: "Itu bukan kucing. Coba lagi 30 detik lagi, ya.",
+  wait: "Tunggu sebentar, lalu tekan tombol Verifikasi lagi.",
+  already: "Kamu sudah masuk. Channel lain sudah terbuka.",
+  broken: "Jawabanmu benar, tapi aku gagal membukakan pintunya. Tolong kabari admin.",
+  inside: (start: string, ask: string) => `Benar! Channel lain sudah terbuka. Mulai dari ${start}, dan kalau bingung tanya di ${ask}.`,
+};
+const en: typeof id = {
+  ask: "Which one is the cat?",
+  wrong: "That is not a cat. Try again in 30 seconds.",
+  wait: "Wait a moment, then press Verifikasi again.",
+  already: "You are already in. The other channels are open.",
+  broken: "Your answer is right, but I could not open the door. Please tell an admin.",
+  inside: (start, ask) => `Right! The other channels are open. Start at ${start}, and ask in ${ask} if you get stuck.`,
+};
+/** The language someone has set in their own Discord. */
+export const wordsFor = (locale: string) => (locale === "id" ? id : en);

@@ -34,6 +34,7 @@ App belajarnya jalan tanpa server, cuma tanpa akun. Kalau butuh akun, siapkan Ru
 | `apps/learn` | App belajar, React dan Vite |
 | `apps/landing` | Halaman depan, Astro |
 | `apps/api` | Akun dan progres, Rust dan PostgreSQL |
+| `apps/bot` | Bot Discord yang menyambut anggota baru |
 | `packages/design` | Warna dan ukuran yang dipakai bersama |
 | `docs` | Rencana, keputusan, dan hasil uji |
 
