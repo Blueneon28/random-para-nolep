@@ -12,6 +12,8 @@
     "api:contoh": "cd apps/api && cargo run -- contoh",
     "api:tes": "cd apps/api && cargo test",
     "learn:tes": "cd apps/learn && bun test",
+    "bot": "bun run --cwd apps/bot start",
+    "bot:tes": "cd apps/bot && bun test",
     "cek": "node apps/learn/tests/cek.cjs"
   },
   "devDependencies": {

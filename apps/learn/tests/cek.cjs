@@ -159,7 +159,7 @@ function planFor(changed, { graph, indexText, all = false, owned = () => false, 
   const says = (files, find, own = "") => find.some((one) => one.test(own) || [...files].some((file) => file !== index && file !== dictionary && file !== names && file !== enMeta && file !== enWords && one.test(textOf(file))));
   const root = (name) => reach(graph, [`${SRC}${name}`], index);
   const pages = { menu: root("Menu.tsx"), tree: root("SkillTree.tsx"), notes: root("Notes.tsx"), gate: root("Gate.tsx"), gallery: root("dev/Gallery.tsx") }, app = root("App.tsx"), styles = root("styles/index.ts"), exam = root("lessons/Ujian.tsx"), review = reach(graph, [`${SRC}ReviewRound.tsx`, ...[...graph.keys()].filter((file) => REVIEWS.test(file))], index);
-  const plan = { code: all, screens: new Set(), lessons: new Set(), layers: all, tools: all, moves: all, palette: all, account: all, tabs: all, exam: all, review: all, looks: all, cascade: false, docs: [], landing: all, api: all, why: [], spared: [] };
+  const plan = { code: all, screens: new Set(), lessons: new Set(), layers: all, tools: all, moves: all, palette: all, account: all, tabs: all, exam: all, review: all, looks: all, cascade: false, docs: [], landing: all, api: all, bot: all, why: [], spared: [] };
   const everything = (why) => { SCREENS.forEach((one) => plan.screens.add(one)); lessons.forEach((_, id) => plan.lessons.add(id)); plan.exam = plan.review = true; plan.why.push(why); };
   if (all) everything("--semua");
   for (const file of changed) {
@@ -169,6 +169,7 @@ function planFor(changed, { graph, indexText, all = false, owned = () => false, 
     if (CASCADES.test(file) || reorders(file)) plan.cascade = true;
     if (file.startsWith("docs/") || file.startsWith("assets-src/") || file === ".gitignore") continue;
     if (file.startsWith("apps/api/")) { plan.api = plan.account = true; continue; }
+    if (file.startsWith("apps/bot/")) { plan.bot = true; continue; }
     if (EVERYWHERE.test(file)) { plan.code = true; if (file.startsWith("packages/") || file.startsWith("apps/landing/")) plan.landing = true; if (/\.css$/.test(file)) plan.layers = plan.looks = true; everything(file); continue; }
     if (file.startsWith("apps/landing/")) { plan.landing = true; continue; }
     if (file.startsWith(TESTS)) {
@@ -455,6 +456,7 @@ async function main() {
   const quick = [], shown = [], alone = [];
   if (plan.docs.length || all) quick.push({ name: `tautan di ${all ? "semua" : plan.docs.length} dokumen`, check: () => brokenLinks(all ? lines(git("ls-files", "*.md")) : plan.docs) });
   if (plan.code) quick.push({ name: "tsc", run: ["bunx", "tsc", "--noEmit"] }, { name: "bun test", run: ["bun", "test"] });
+  if (plan.bot) quick.push({ name: "tsc bot", run: ["bunx", "tsc", "--noEmit", "-p", "../bot"] }, { name: "bun test bot", run: ["bun", "run", "--cwd", "../..", "bot:tes"] });
   if (plan.landing) quick.push({ name: "build landing", run: ["bun", "run", "--cwd", "../landing", "build"] });
   if (looksAt) {
     shown.push({ name: `tata letak: ${[...presets, ...(routes.length ? ["masuk"] : [])].join(", ")}`, uses: "source", run: [node, tool("responsive/run.cjs"), "--dev-port", devPort, "--prod-port", prodPort, "--no-screenshots", "--out", `${out}/responsive`, ...(presets.length ? ["--screens", presets.join(",")] : []), ...(routes.length ? ["--routes", routes.join(",")] : [])] });

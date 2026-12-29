@@ -124,11 +124,12 @@ test("what a canvas takes from the theme is tried with another theme", () => {
   for (const file of ["src/lib/palette.ts", "src/lib/glitch.ts", "src/comic/draw.ts", "src/comic/ramai/Crowd.tsx", "tests/palet.cjs", "/packages/design/themes/original.css"]) expect(plan(file).palette).toBe(true);
   for (const file of ["src/Menu.tsx", "src/lessons/isi.tsx"]) expect(plan(file).palette).toBe(false);
 });
-test("documents, the API and the landing page leave the browser alone", () => {
+test("documents, the API, the bot and the landing page leave the browser alone", () => {
   const docs = plan("/docs/learn-plan.md", "/AGENTS.md");
   expect(docs.docs).toHaveLength(2);
   expect(docs.code || docs.screens.size > 0 || docs.lessons.size > 0).toBe(false);
   expect(plan("/apps/api/src/limit.rs")).toMatchObject({ api: true, account: true, code: false });
+  expect(plan("/apps/bot/src/index.ts")).toMatchObject({ bot: true, code: false });
   expect(plan("/apps/landing/src/pages/index.astro")).toMatchObject({ landing: true, code: false });
 });
 test("a dead link is found, a link inside code is not one", () => {
