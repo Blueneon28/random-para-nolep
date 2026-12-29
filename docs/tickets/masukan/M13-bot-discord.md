@@ -28,7 +28,10 @@ Nggak ada pilihan role, perintah, database, atau pembacaan chat. Akun Discord ba
 
 - Alur penuh di server RPN dengan satu akun yang role-nya dicabut dulu: jawaban salah ditolak, menekan lagi sebelum 30 detik diminta menunggu, jawaban benar memberi role dan mengirim satu sapaan ke `#welcome-and-rules`.
 
-Belum: pemasangan di VPS, dan orang yang benar-benar baru masuk setelah channel dikunci. `bun run cek --semua` juga belum, untuk koordinator.
+- Bot sudah dipasang di VPS. Bot di laptop dimatikan dulu, lalu tombolnya ditekan dan tetap dijawab.
+- Izin dihitung ulang dengan discord.js sesudah channel dikunci: `@everyone` hanya melihat `#rules` dan `#verifikasi`, sedangkan Warga Nolep dan bot melihat semua 16 channel dan kategori.
+
+Belum: orang yang benar-benar baru masuk setelah channel dikunci. `bun run cek --semua` juga belum, untuk koordinator.
 
 ## Di server RPN
 
@@ -36,7 +39,7 @@ Belum: pemasangan di VPS, dan orang yang benar-benar baru masuk setelah channel 
 - `#verifikasi` baru. Semua orang melihatnya, dan cuma bot dan admin yang bisa mengirim pesan.
 - Onboarding Discord dimatikan 30 Desember 2026. Pertanyaannya masih tersimpan, jadi bisa dinyalakan lagi.
 - Warga Nolep dan bot sudah diberi izin melihat di semua channel selain `#rules` dan `#verifikasi`.
-- Channel belum dikunci. Sisanya mencabut izin melihat dari `@everyone` di channel yang sama, setelah bot dipasang di VPS. `#feedback` memberi izin itu langsung ke `@everyone`, jadi harus ikut diganti.
+- Channel dikunci 30 Desember 2026, saat 17 anggota selain bot sudah punya role Warga Nolep. `@everyone` tidak bisa melihat 14 channel dan kategori selain `#rules` dan `#verifikasi`. Untuk membatalkannya, kembalikan View Channel `@everyone` ke netral. Di `#feedback` dulu izinnya Allow.
 
 ## Untuk koordinator
 

@@ -14,7 +14,7 @@ Materi komputer dan internet sudah lengkap, dan materi baru menunggu masukan pel
 | [M10](M10-pohon-ringan-dan-cari-materi.md) | 8 | Pohon tidak tersendat dari jauh, dan materi bisa dicari namanya | Dicoba Bryan di laptop, “lumayan nyaman” |
 | [M11](M11-donasi.md) | 9 | Orang yang mau bantu biaya server tahu ke mana | Tayang 29 Desember 2026, 16.55 |
 | [M12](M12-bahasa-inggris.md) | 10 | Halaman depan dan app belajar bisa dibaca dalam bahasa Inggris | Menunggu review |
-| [M13](M13-bot-discord.md) | 11 | Orang baru di Discord disambut Moci, dan channel terbuka setelah verifikasi | Alurnya lolos di server RPN, menunggu dipasang di VPS |
+| [M13](M13-bot-discord.md) | 11 | Orang baru di Discord disambut Moci, dan channel terbuka setelah verifikasi | Bot menyala di VPS dan channel terkunci, menunggu dicoba orang baru |
 
 ## Aturan bersama
 
