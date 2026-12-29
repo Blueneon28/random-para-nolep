@@ -6,7 +6,7 @@ import css from "./Lookup.module.css";
 
 const Encyclopedia = lazy(() => import("./Encyclopedia"));
 
-type Props = { word: string } | { from: "desk" | "glossary"; className?: string };
+type Props = { word: string; /** The comma or full stop behind it, so it cannot end up alone on the next line. */ after?: string } | { from: "desk" | "glossary"; className?: string };
 
 export function Lookup(props: Props) {
   const [open, setOpen] = useState(false);
@@ -24,7 +24,7 @@ export function Lookup(props: Props) {
   }
   return <>
     {"word" in props
-      ? <button className={css.word} aria-haspopup="dialog" onClick={e => show(e.currentTarget)}>{word}</button>
+      ? <span className={css.whole}><button className={css.word} aria-haspopup="dialog" onClick={e => show(e.currentTarget)}>{word}</button>{props.after}</span>
       : <ActionButton variant="quiet" className={props.className} aria-haspopup="dialog" onClick={e => show(e.currentTarget)}>
         Ensiklopedia
       </ActionButton>}

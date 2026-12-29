@@ -5,8 +5,8 @@
 ## Riwayat naskah
 
 - L03 (`e4009f5`) memuat cerita, simulasi dan kuis. Dua tautan HTTP ada di halaman akhir. Penjelasan server menyebut komputer tanpa membedakan peran program pada sebuah sambungan.
-- 27 Desember 2026, L04. [Naskah](../../../apps/learn/src/library/internet.tsx) mempertahankan urutan delapan halaman agar penanda tetap cocok. Halaman 2 dan 5 membedakan peran program, halaman 3 mengikuti data foto melalui jaringan, halaman 4 membahas pengambilan dan kemungkinan penolakan, halaman 6 menyebut syarat kuis dan halaman 8 mencatat batas contoh. Estimasi editorial naik dari tiga menjadi empat menit.
-- [Rujukan](../../../apps/learn/src/library/InternetSources.tsx) dipakai oleh tombol Sumber maupun daftar akhir. Setiap tombol membuka ringkasan, identitas dokumen, tanggal pemeriksaan dan tautan ke bagian asli di tab baru. Kembali ke bacaan dan Escape menutup ringkasan serta mengembalikan fokus ke pemicu.
+- 27 Desember 2026, L04. Naskah (`apps/learn/src/library/internet.tsx`, diganti di [L08](L08-buku-internet.md)) mempertahankan urutan delapan halaman agar penanda tetap cocok. Halaman 2 dan 5 membedakan peran program, halaman 3 mengikuti data foto melalui jaringan, halaman 4 membahas pengambilan dan kemungkinan penolakan, halaman 6 menyebut syarat kuis dan halaman 8 mencatat batas contoh. Estimasi editorial naik dari tiga menjadi empat menit.
+- Rujukan (`apps/learn/src/library/InternetSources.tsx`, diganti di [L08](L08-buku-internet.md)) dipakai oleh tombol Sumber maupun daftar akhir. Setiap tombol membuka ringkasan, identitas dokumen, tanggal pemeriksaan dan tautan ke bagian asli di tab baru. Kembali ke bacaan dan Escape menutup ringkasan serta mengembalikan fokus ke pemicu.
 
 - Revisi setelah tinjauan visual halaman 3–4. Nomor sitasi mengikuti urutan kemunculan pertama. Bagian yang sama memakai nomor yang sama, termasuk [1] di halaman 2 dan 5. Halaman 8 mencantumkan keenam bagian sesuai nomor.
 

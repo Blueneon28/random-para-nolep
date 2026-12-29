@@ -5,134 +5,125 @@
 }
 .reader[open] { display:grid; grid-template-rows:auto minmax(0,1fr) auto; }
 :global(body):has(.reader[open]) { overflow:hidden; }
-.reader header,.reader footer,.reader footer div { display:flex; align-items:center; gap:8px; }
-.reader header,.reader footer {
-  justify-content:space-between; background:var(--surface); padding:6px max(12px,4vw);
-}
-.reader header span { flex:1; text-align:center; font:700 1.1rem var(--display); }
-.reader button {
-  min-height:44px; min-width:44px; padding:6px 14px; background:none; border:0;
+/* Above the leaf that swings past them. */
+.reader > header,.reader > footer { position:relative; z-index:1; display:flex; align-items:center; gap:8px; background:var(--surface); padding:4px max(12px,3vw); }
+.reader > footer { justify-content:space-between; padding-bottom:max(4px,env(safe-area-inset-bottom)); }
+.reader > footer div { display:flex; align-items:center; gap:8px; }
+.reader > header span { flex:1; min-width:0; text-align:center; font:700 1.05rem var(--display); overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.reader > header button,.reader > footer button {
+  min-height:44px; min-width:44px; padding:6px 12px; background:none; border:0;
   color:var(--muted); font-weight:600; font-size:1rem;
 }
-.reader button:hover:not(:disabled),.reader button[aria-current] { color:var(--accent); }
-.reader button[aria-pressed=true] { border-bottom:3px solid var(--accent); color:var(--accent); }
-.reader footer .turnPage { font-size:1.5rem; line-height:1; min-width:44px; }
+.reader > header button:hover,.reader > footer button:hover:not(:disabled) { color:var(--accent); }
+.reader > :is(header,footer) button[aria-pressed=true],.reader > header button[aria-expanded=true] { box-shadow:inset 0 -3px var(--accent); color:var(--accent); }
+.reader > :is(header,footer) button:active { translate:0 2px; }
+.reader .icon { display:grid; place-items:center; }
+.reader .turnPage { font-size:1.5rem; line-height:1; }
 .reader button:disabled { opacity:.35; cursor:default; }
-.reader nav {
-  position:absolute; z-index:2; right:2vw; top:56px; padding:12px;
-  background:var(--panel); border:var(--border-thin); box-shadow:0 10px 28px var(--ink-62);
-  width:min(390px,96vw); max-height:calc(100% - 114px); overflow:auto;
-}
-.reader nav p { padding:12px; }
-.reader nav button { display:block; width:100%; text-align:left; }
 .reader output { font:600 .94rem var(--mono); }
-.viewport {
-  position:relative; margin:clamp(14px,3vh,38px) auto;
-  width:min(94%,640px); min-height:0; color:var(--library-letters);
-  font:1.18rem/1.58 Georgia,"Noto Serif",serif;
+.progress { position:absolute; inset:0 0 auto; height:3px; background:var(--accent); transform-origin:left; transform:scaleX(var(--read)); }
+
+/* The room around the paper. */
+.stage { position:relative; min-height:0; min-width:0; margin:clamp(8px,1.6vh,20px) max(12px,2vw); display:grid; place-items:center; }
+.book {
+  position:relative; width:calc(var(--page) * var(--sheets)); height:var(--tall);
+  color:var(--library-letters); background:var(--library-paper);
+  font:clamp(1rem,calc(var(--page) * .034),1.2rem)/1.52 Georgia,"Noto Serif",serif;
   box-shadow:0 2px var(--library-rule),0 4px var(--library-paper),0 6px var(--library-crease),0 10px 0 4px var(--library-flyleaf),0 18px 22px var(--ink-85);
-  border-radius:5px; background:var(--library-paper);
 }
+.leaf { position:absolute; inset:0 auto 0 0; width:var(--page); }
+.leaf + .leaf { left:var(--page); background:linear-gradient(90deg,var(--library-crease) -2%,transparent 7%); }
+.book[data-spread="2"] .leaf:first-child { background:linear-gradient(90deg,transparent 93%,var(--library-crease) 102%); }
+.running {
+  position:absolute; inset:0 var(--margin) auto; height:var(--head); display:flex; align-items:center; justify-content:space-between; gap:8px;
+  font:600 .75rem/1.2 var(--body); color:var(--library-print);
+}
+.running span { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.running button { z-index:1; display:grid; place-items:center; flex:none; width:44px; height:44px; margin-right:-13px; padding:0; border:0; background:none; color:var(--library-print); }
+.running button:hover { color:var(--library-flyleaf); }
+.number { position:absolute; inset:auto 0 0; height:var(--foot); display:grid; place-items:center; font:600 .8rem var(--mono); color:var(--library-print); }
 
-.viewport[data-scroll=false] { display:grid; grid-template-rows:minmax(0,1fr); perspective:1400px; touch-action:pan-y pinch-zoom; }
-.viewport[data-spread="2"] { width:min(94%,1090px); grid-template-columns:1fr 1fr; }
-.viewport article {
-  padding:clamp(22px,4vh,44px) clamp(24px,4vw,70px);
-  overflow-wrap:anywhere; scrollbar-width:thin; scrollbar-color:var(--library-rule) transparent;
-  background:var(--library-paper); border-radius:4px; min-width:0;
+/* The text is one long row of columns, each as wide as the text of a page. The window shows one or two of them. */
+.window { position:absolute; inset:var(--head) 0 var(--foot); overflow:clip; pointer-events:none; }
+.flow {
+  pointer-events:auto; height:100%; margin-inline:var(--margin); column-count:var(--sheets); column-gap:calc(var(--margin) * 2); column-fill:auto;
+  overflow-wrap:break-word; hyphens:auto; orphans:2; widows:2;
 }
-.viewport article:focus-visible { outline-offset:-5px; outline-color:var(--library-print); }
-.viewport[data-scroll=false] article { overflow:auto; overscroll-behavior:contain; }
-.viewport[data-spread="2"] article:nth-child(odd) {
-  background:linear-gradient(90deg,var(--library-paper) 92%,var(--library-crease) 101%);
-}
-.viewport[data-spread="2"] article:nth-child(even) {
-  background:linear-gradient(90deg,var(--library-crease) -3%,var(--library-paper) 7%); transform-origin:left center;
-}
-.viewport[data-scroll=true] { overflow:auto; overscroll-behavior:contain; scroll-padding:0; }
-.viewport[data-scroll=true] article { border-bottom:1px solid var(--library-rule); }
-.viewport[data-scroll=true] article:last-child { min-height:100%; }
-.folio { display:flex; align-items:center; justify-content:space-between; min-height:24px; }
-.viewport .folio button {
-  display:grid; place-items:center; margin:-10px 0; padding:0;
-  background:none; color:var(--library-print);
-}
-.viewport .folio button[aria-pressed=true], .viewport .folio button:hover:not(:disabled) {
-  color:var(--library-print); border:0;
-}
-.viewport small { display:block; font:600 .75rem var(--mono); letter-spacing:.08em; color:var(--library-print); text-transform:uppercase; }
-.viewport h2 { font:700 1.75em/1.11 var(--display); letter-spacing:-.035em; margin:16px 0; text-wrap:balance; }
-.viewport p { margin:0 0 .8em; }
-.viewport a { display:block; margin-bottom:14px; color:var(--library-print); }
-.picture {
-  margin:18px 0; height:clamp(100px,19vh,178px);
-  background:url(./assets/library/kota.avif) 78% 14% / 260% auto; image-rendering:pixelated;
-}
-.delivery { padding-top:.7em; border-top:1px solid var(--library-rule); margin:14px 0; font:1.04rem/1.4 var(--body); }
-.viewport button { color:var(--library-paper); background:var(--library-print); font-family:var(--body); margin:4px 0 10px; }
-.viewport button:focus-visible { outline-color:var(--library-letters); }
-.path {
-  display:flex; position:relative; justify-content:space-between; padding:8px 0 14px;
-  font:600 .9rem var(--mono); color:var(--library-print);
-}
-.path span { display:grid; justify-items:center; align-items:end; gap:8px; min-width:52px; }
-.path::before { content:""; position:absolute; top:39px; left:26px; right:26px; border-bottom:2px dashed var(--library-rule); }
-.phone,.server { position:relative; background:var(--library-paper); border:3px solid var(--library-letters); box-shadow:3px 3px var(--library-rule); }
-.phone { width:38px; height:62px; border-radius:6px; border-block-width:6px; }
-.phone[data-full=true],.travel::after { background:url(./assets/library/kota.avif) 69% 10% / auto 160%; image-rendering:pixelated; }
-.server { width:58px; height:54px; background:repeating-linear-gradient(var(--library-paper) 0 14px,var(--library-letters) 14px 17px); }
-.server::before { content:""; position:absolute; right:6px; top:5px; width:6px; height:5px; background:currentColor; color:var(--library-rule); box-shadow:0 17px,0 34px; }
-.server[data-full=true]::before { color:var(--library-print); }
-.travel {
-  position:absolute; top:27px; left:26px; width:calc(50% - 26px);
-  transform:translateX(var(--travel,0%));
-}
-.path[data-leg="2"] .travel { left:50%; }
-.travel::after {
-  content:""; display:block; margin-left:-17px; width:30px; height:23px;
-  border:2px solid var(--library-paper); box-shadow:0 0 0 1px var(--library-print);
-}
-.delivery p { min-height:2.8em; margin-bottom:4px; }
+/* Read as one long sheet, a chapter begins with a line across it. */
+.reader[data-scroll=true] .chapter + .chapter { margin-top:72px; padding-top:40px; border-top:4px solid var(--library-letters); }
+/* The pages that are out of sight stand on paper too, or their colours are measured against the room. */
+.flow > * { background:var(--library-paper); }
+.flow h3 { font:700 1.3em/1.12 var(--display); letter-spacing:-.025em; margin:1.15em 0 .4em; text-wrap:balance; break-inside:avoid; break-after:avoid; color:var(--library-letters); }
+/* Printed books mark a new paragraph with an indent, so no line is lost to white space. */
+.flow [data-block] > p { margin:0; }
+.flow [data-indent] > p { text-indent:1.4em; }
+.flow a { color:var(--library-print); text-underline-offset:.15em; }
+.flow :focus-visible,.running :focus-visible { outline:3px solid var(--library-print); outline-offset:2px; }
 
+.chapter + .chapter { break-before:column; }
+.opening { break-inside:avoid; }
+.opening > p:first-child { margin:0; font:700 1rem/1 var(--mono); color:var(--library-print); }
+.opening h2 { margin:.12em 0 .5em; font:italic 700 2.5em/.95 var(--display); letter-spacing:-.045em; text-transform:uppercase; color:var(--library-letters); }
+.opening > p:last-child { margin:.9em 0 0; font-size:1.12em; line-height:1.35; font-style:italic; }
+.ending { break-inside:avoid; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin-top:.8em; padding-top:.6em; border-top:2px solid var(--library-letters); font:1rem/1.3 var(--body); }
+.ending p { flex:1 1 9em; margin:0; }
+.ending button { min-height:44px; border:0; padding:8px 18px; background:var(--library-print); color:var(--library-paper); font:600 1rem var(--body); }
+.ending button:hover { background:var(--library-letters); color:var(--library-paper); }
+
+/* A leaf that swings over the fold. */
+.turning { position:absolute; inset:0 0 0 auto; width:var(--page); pointer-events:none; background:linear-gradient(90deg,var(--library-crease),var(--library-paper) 14%); transform-origin:left; box-shadow:0 0 18px var(--ink-40); backface-visibility:visible; }
+.turning[data-way="-1"] { inset:0 auto 0 0; transform-origin:right; }
+.book[data-spread="1"] .turning[data-way="-1"] { transform-origin:left; }
 @media(prefers-reduced-motion:no-preference) {
-  :global([data-motion=on]) .viewport[data-scroll=false] article:nth-child(even):not([hidden]),
-  :global([data-motion=on]) .viewport[data-scroll=false][data-spread="1"] article:not([hidden]) { animation:turn .32s ease-out; }
+  :global([data-motion=on]) .turning { animation:swing .34s ease-in both; }
+  :global([data-motion=on]) .turning[data-way="-1"] { animation-name:back; }
+  :global([data-motion=on]) .book[data-spread="1"] .turning[data-way="-1"] { animation-name:swing; animation-direction:reverse; animation-timing-function:ease-out; }
 }
-@keyframes turn { from { transform:rotateY(38deg); opacity:.35; } }
+@keyframes swing { from { transform:perspective(1600px) rotateY(0); } to { transform:perspective(1600px) rotateY(-90deg); } }
+@keyframes back { from { transform:perspective(1600px) rotateY(0); } to { transform:perspective(1600px) rotateY(90deg); } }
+
+/* Read as one long sheet. */
+.reader[data-scroll=true] .stage { display:block; overflow:auto; overscroll-behavior:contain; margin-block:0; }
+.reader[data-scroll=true] .book { width:min(100%,640px); height:auto; margin:0 auto; font-size:1.1rem; box-shadow:none; }
+.reader[data-scroll=true] .window { position:static; overflow:visible; }
+.reader[data-scroll=true] .flow { height:auto; column-count:auto; margin:0; padding:clamp(24px,5vh,56px) clamp(20px,8%,56px) 64px; }
+
+.panel {
+  position:absolute; z-index:2; right:max(8px,2vw); top:56px; width:min(420px,calc(100% - 16px)); max-height:calc(100% - 116px); overflow:auto; overscroll-behavior:contain;
+  padding:8px; background:var(--panel); border:var(--border-thin); box-shadow:0 10px 28px var(--ink-62);
+}
+.panel summary { display:flex; align-items:center; gap:10px; min-height:44px; padding:6px 10px; font-weight:700; }
+.panel summary::before { content:"+"; width:1ch; font:700 1.1rem var(--mono); color:var(--accent); }
+.panel [open] > summary::before { content:"−"; }
+.panel summary:hover { color:var(--accent); }
+.panel small { margin-left:auto; flex:none; color:var(--muted); font:600 .8rem var(--body); }
+.panel ol,.panel ul { margin:0; padding:0; list-style:none; }
+.panel li > button,.panel li > span { display:flex; align-items:center; gap:10px; width:100%; min-height:44px; padding:6px 10px 6px 28px; border:0; background:none; color:var(--text); font:600 1rem/1.3 var(--body); text-align:left; }
+.panel li > span { color:var(--muted); font-weight:400; }
+.panel li li > button { padding-left:52px; font-weight:400; }
+.panel li > button:hover,.panel li > button[aria-current] { color:var(--accent); }
+.panel li > button[aria-current] { background:var(--surface); }
+.panel label { display:grid; gap:6px; padding:8px 10px 0; font-weight:600; }
+.panel input { min-height:44px; padding:0 12px; border:1px solid var(--line); background:var(--surface); color:var(--text); font:1rem var(--body); }
+.panel > p { margin:0; padding:10px; color:var(--muted); }
+.panel[role=search] li > button { display:block; padding:10px; font-weight:400; border-top:1px solid var(--line-53); }
+.panel[role=search] li small { display:block; margin:0 0 3px; }
+.panel mark { background:var(--accent); color:var(--on-accent); }
+
 @media(max-width:680px) {
-  .reader header span { display:none; }
-  .reader header button:first-child { margin-right:auto; }
-  .reader header,.reader footer,.reader footer div { gap:0; }
-  .reader header,.reader footer { padding:2px 6px; }
-  .reader footer { padding-bottom:max(2px,env(safe-area-inset-bottom)); }
-  .reader button { padding-inline:8px; font-size:.92rem; }
-  .reader output { font-size:.84rem; }
-  .viewport { width:100%; margin:0; font-size:1.09rem; border-radius:0; box-shadow:none; }
-  .viewport article { border-radius:0; padding:24px 6vw; }
-  .viewport h2 { font-size:1.64em; }
-  .picture { background-size:320% auto; }
+  .reader > header span { font-size:0; }
+  .reader > header,.reader > footer { gap:0; padding-inline:6px; }
+  .reader > header button,.reader > footer button { padding-inline:9px; }
+  .reader > footer div { gap:0; }
+  .reader output { font-size:.86rem; }
+}
+/* On a phone the paper is the screen. The number is in the bar below, so the text gets its room. */
+@media(max-width:584px) {
+  .stage { margin:0; }
+  .book { box-shadow:none; font-size:1.05rem; }
+  .number { display:none; }
 }
 @media(max-width:330px) {
-  .reader footer button { padding-inline:4px; }
-  .reader footer { flex-wrap:wrap; }
+  .reader > header button,.reader > footer button { padding-inline:5px; font-size:.94rem; }
 }
-@media(max-height:670px) {
-  .viewport[data-scroll=false][data-large=false] article { padding:11px 5%; }
-  .viewport[data-scroll=false][data-large=false] { font-size:1rem; line-height:1.4; }
-  .viewport h2 { margin:10px 0; font-size:1.5em; }
-  .viewport p { margin-bottom:10px; }
-  .picture { margin-block:12px; }
-  .delivery { font-size:1rem; margin:6px 0; padding-top:4px; }
-  .path { padding:4px 0 8px; }
-  .path span { gap:4px; }
-  .viewport button { margin:0; }
-}
-
-.viewport[data-comic=true] article {
-  padding:14px clamp(12px,2vw,24px) 20px;
-  font:600 1rem/1.25 var(--body);
-}
-.viewport[data-comic=true] .folio { margin-bottom:10px; }
-.viewport[data-comic=true] article button:not([aria-pressed]),.viewport[data-comic=true] article > button {
-  display:block; margin:10px auto 0;
-}
+@media(max-height:520px) { .number { display:none; } }

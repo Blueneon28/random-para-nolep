@@ -1,138 +1,311 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { isValidElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { recall, remember } from "./lib/libraryPlace";
-import { choose, useSettings } from "./lib/settings";
+import { choose, isCalm, useSettings } from "./lib/settings";
 import { here, to } from "./lib/route";
-import { isMarked, pagePath, savePage, setMarked } from "./library/reading";
-import type { Book, Leaf } from "./library/catalog";
+import { chapters, internet, isWritten, parts, type Text, type Written } from "./library/contents";
+import { keyOf, marks as savedMarks, pathOf, saveMarks, savePlace, start, titleOf, type Place } from "./library/reading";
+import { Cited, Listed } from "./library/Citation";
+import { blocksOf, find } from "./library/search";
+import { fit, type Sheet } from "./library/sheet";
 import css from "./LibraryReader.module.css";
-import hidden from "./styles/hidden.module.css";
 
-export function Reader({ book, pages, index: initial, close }: {
-  book: Book; pages: Leaf[]; index: number; close: () => void;
-}) {
-  const modal = useRef<HTMLDialogElement>(null);
-  const viewport = useRef<HTMLDivElement>(null);
-  const gesture = useRef<{x:number; y:number} | null>(null);
-  const [index, go] = useState(initial);
-  const [scroll, setScroll] = useState(() => recall("mode") === "scroll");
-  const large = useSettings().size === "big";
-  const [wide, setWide] = useState(() => matchMedia("(min-width: 920px)").matches);
-  const [contents, list] = useState(false);
-  const contentsButton = useRef<HTMLButtonElement>(null);
-  const [markedOnly, filterMarks] = useState(false);
-  const [marks, setMarks] = useState(() => pages.map((_, i) => isMarked(book, i)));
-  function toggleMark(i: number) {
-    setMarked(book, i, !marks[i]);
-    setMarks(marks.map((marked, page) => page === i ? !marked : marked));
+const Ribbon = ({ full }: { full: boolean }) => <svg aria-hidden="true" width="18" height="22" viewBox="0 0 20 24">
+  <path d="M3 2h14v19l-7-5-7 5z" stroke="currentColor" strokeWidth="2" fill={full ? "currentColor" : "none"} />
+</svg>;
+
+const isText = (node: ReactNode) => isValidElement(node) && node.type === "p";
+/** The blocks of a section as they are printed: a picture that waits stands behind the paragraphs it lets pass. */
+function inOrder(nodes: ReactNode[], section: string, late: Record<string, number>) {
+  const row = nodes.map((node, at) => ({ node, block: at + 1 }));
+  for (const [key, by] of Object.entries(late)) {
+    const cut = key.lastIndexOf("/"), from = key.slice(0, cut) === section ? row.findIndex((one) => one.block === Number(key.slice(cut + 1))) : -1;
+    if (from >= 0) row.splice(from + by, 0, ...row.splice(from, 1));
   }
-  const spread = !scroll && wide && !large ? 2 : 1;
-  const start = index - index % spread;
-
-  useLayoutEffect(() => {
-    modal.current?.showModal();
-    const mq = matchMedia("(min-width: 920px)");
-    const update = () => setWide(mq.matches);
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-  useLayoutEffect(() => {
-    savePage(book, index);
-    const path = to("library/" + pagePath(book, index));
-    if (here() !== path) history.replaceState(history.state, "", path);
-  }, [book, index]);
-
-  function reveal(n: number) {
-    const element = viewport.current?.children[n];
-    element?.scrollIntoView({ block:"start" });
-  }
-  // A mode change needs one reposition. Ordinary scrolling must never snap back.
-  useLayoutEffect(() => {
-    if (scroll) {
-      const frame = requestAnimationFrame(() => reveal(index));
-      return () => cancelAnimationFrame(frame);
+  return row.map((one, at) => ({ ...one, indent: isText(one.node) && at > 0 && isText(row[at - 1]!.node) }));
+}
+/**
+ * Pictures that were pushed to the next page, left more than three lines empty behind them, and have text after them to fill those.
+ * One for each chapter: what moves in a chapter moves the rest of it, but never another chapter.
+ */
+function gap(flow: HTMLElement, sheet: Sheet, late: Record<string, number>) {
+  const bottom = flow.getBoundingClientRect().bottom, line = parseFloat(getComputedStyle(flow).lineHeight);
+  return [...flow.querySelectorAll<HTMLElement>("[data-chapter]")].flatMap((chapter) => {
+    for (const picture of chapter.querySelectorAll("[data-moves]")) {
+      const block = picture.closest<HTMLElement>("[data-block]")!, before = [...block.previousElementSibling?.getClientRects() ?? []].at(-1), own = picture.getClientRects()[0];
+      const key = `${chapter.dataset.chapter}/${block.closest<HTMLElement>("[data-section]")!.dataset.section}/${block.dataset.block}`;
+      if (!before || !own || own.left < before.left + sheet.page / 2 || (late[key] ?? 0) >= 2) continue;
+      if (bottom - before.bottom > 3 * line && block.nextElementSibling?.firstElementChild?.tagName === "P") return key;
     }
-  }, [scroll, wide, large]);
+    return [];
+  });
+}
+
+type Turn = { count: number; way: 1 | -1 };
+type Panel = "contents" | "search";
+
+/** The whole book is one row of pages, or one long sheet. Every chapter begins on a page of its own. */
+export function Reader({ place: initial, texts, close }: { place: Place; texts: [Written, Text][]; close: () => void }) {
+  const next = chapters[texts.at(-1)![0].number];
+  const modal = useRef<HTMLDialogElement>(null), stage = useRef<HTMLDivElement>(null), flow = useRef<HTMLDivElement>(null);
+  const place = useRef(initial);
+  const [sheet, setSheet] = useState<Sheet>();
+  /** The page on which each chapter begins. */
+  const [starts, setStarts] = useState<number[]>([]);
+  const [pages, setPages] = useState(1), [page, setPage] = useState(0), [turned, setTurned] = useState<Turn>();
+  const [scroll, setScroll] = useState(() => {
+    const chosen = recall("mode");
+    // A phone on its side shows eight lines of a page, so there it is one long sheet until the reader chooses.
+    return chosen ? chosen === "scroll" : innerHeight < 480;
+  });
+  const [marks, setMarks] = useState(savedMarks);
+  const [marked, setMarked] = useState<Place[][]>([]);
+  /** How many paragraphs a picture lets pass, so that they fill the page it does not fit on. */
+  const [late, setLate] = useState<Record<string, number>>({});
+  const laid = useRef<unknown>(undefined);
+  const [panel, setPanel] = useState<Panel>();
+  const opener = useRef<HTMLButtonElement | null>(null);
+  const large = useSettings().size === "big";
+
+  useLayoutEffect(() => { modal.current?.showModal(); }, []);
   useLayoutEffect(() => {
-    if (scroll || !viewport.current) return;
-    for (const page of viewport.current.children) page.scrollTop = 0;
-  }, [start, scroll]);
-  function navigate(to: number) {
-    if (contents) contentsButton.current?.focus();
-    list(false);
-    if (to < 0 || to >= pages.length) return;
-    go(to);
-    if (scroll) reveal(to);
+    const measure = () => { const { clientWidth, clientHeight } = stage.current!; setSheet(fit(clientWidth, clientHeight)); };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(stage.current!);
+    return () => watch.disconnect();
+  }, []);
+
+  const elementOf = useCallback(({ chapter, section, block }: Place) => {
+    const all = flow.current?.querySelector(`[data-chapter="${chapter.id}"]`);
+    // The start of a chapter is its title, which stands above the first heading.
+    if (!block && section === chapter.sections[0]!.id) return all?.firstElementChild;
+    const box = all?.querySelector(`[data-section="${section}"]`);
+    return box?.querySelector(`[data-block="${block}"]`) ?? box?.firstElementChild;
+  }, []);
+  /** On which page an element begins and ends. */
+  const pagesOf = useCallback((element: Element): [number, number] => {
+    const parts = element.getClientRects(), left = flow.current!.getBoundingClientRect().left;
+    const at = (rect?: DOMRect) => rect ? Math.floor((rect.left - left + 1) / sheet!.page) : 0;
+    return [at(parts[0]), at(parts[parts.length - 1])];
+  }, [sheet]);
+  const blocks = useCallback(() => texts.flatMap(([chapter]) => [...flow.current!.querySelectorAll<HTMLElement>(`[data-chapter="${chapter.id}"] [data-section]`)].flatMap((box) =>
+    [...box.children].map((element) => ({ element, place: { chapter, section: box.dataset.section!, block: Number((element as HTMLElement).dataset.block ?? 0) } })))), [texts]);
+
+  const keep = useCallback((now: Place) => {
+    place.current = now;
+    savePlace(now);
+    const path = to(`library/${pathOf(now)}`);
+    if (here() !== path) history.replaceState(history.state, "", path);
+  }, []);
+
+  /** Lay the text out again: the paper, the letters or the way of reading changed. The paragraph that was open stays open. */
+  useLayoutEffect(() => {
+    if (!sheet) return;
+    let live = true;
+    const way = `${sheet.page} ${sheet.tall} ${scroll} ${large}`;
+    if (laid.current !== way) {
+      laid.current = way;
+      if (Object.keys(late).length) return setLate({});
+    }
+    const lay = () => {
+      if (!live || !flow.current) return;
+      if (scroll) return elementOf(place.current)?.scrollIntoView({ block: "start" });
+      const waits = gap(flow.current, sheet, late);
+      if (waits.length) return setLate({ ...late, ...Object.fromEntries(waits.map((key) => [key, (late[key] ?? 0) + 1])) });
+      const count = Math.max(1, Math.round((flow.current.scrollWidth + 2 * sheet.margin) / sheet.page));
+      setPages(count);
+      setStarts([...flow.current.querySelectorAll("[data-chapter] > header")].map((one) => pagesOf(one)[0]));
+      const at = elementOf(place.current), on = at ? pagesOf(at)[0] : 0;
+      setPage(on - on % sheet.spread);
+      keep(place.current);
+    };
+    lay();
+    // Letters that arrive later are wider or narrower than the ones that stood in for them.
+    if (document.fonts.status !== "loaded") void document.fonts.ready.then(lay);
+    return () => { live = false; };
+  }, [sheet, scroll, large, late, texts, elementOf, pagesOf, keep]);
+
+  useLayoutEffect(() => {
+    if (!sheet || scroll) return;
+    const found: Place[][] = [];
+    for (const mark of marks) {
+      const element = elementOf(mark);
+      if (element) (found[pagesOf(element)[0]] ??= []).push(mark);
+    }
+    setMarked(found);
+  }, [marks, sheet, scroll, large, late, pages, elementOf, pagesOf]);
+
+  const firstOn = (at: number) => {
+    const all = blocks();
+    return (all.find(({ element }) => pagesOf(element)[0] === at) ?? all.find(({ element }) => pagesOf(element)[1] >= at) ?? all.at(-1)!).place;
+  };
+  function turn(target: number) {
+    const spread = sheet!.spread, at = target - ((target % spread) + spread) % spread;
+    if (at < 0 || at >= pages || at === page) return;
+    if (!isCalm()) setTurned({ count: (turned?.count ?? 0) + 1, way: at > page ? 1 : -1 });
+    setPage(at);
+    keep(at ? firstOn(at) : start());
   }
-  function track() {
-    const area = viewport.current!;
-    if (!scroll) return;
-    const line = area.getBoundingClientRect().top + Math.min(area.clientHeight * .25, 96);
-    const active = Array.from(area.children).findIndex(el => el.getBoundingClientRect().bottom > line);
-    if (active >= 0) go(active);
+  function visit(target: Place) {
+    show(undefined);
+    const element = elementOf(target);
+    if (!element) return;
+    if (scroll) { element.scrollIntoView({ block: "start" }); keep(target); }
+    else { turn(pagesOf(element)[0]); keep(target); }
   }
-  return <dialog className={css.reader} ref={modal} aria-label={book.title} onClose={close}
-    onCancel={e => { if (contents) { e.preventDefault(); list(false); contentsButton.current?.focus(); } }}
-    onKeyDown={e => {
-      if (contents || e.altKey || e.ctrlKey || e.metaKey) return;
-      if (e.key === "ArrowRight") navigate(start + spread);
-      if (e.key === "ArrowLeft") navigate(start - spread);
+  function show(which: Panel | undefined, button?: HTMLButtonElement) {
+    if (button) opener.current = button;
+    if (!which) opener.current?.focus({ preventScroll: true });
+    setPanel(which);
+  }
+  function mark(at: number) {
+    const own = marked[at] ?? [], keys = own.map(keyOf);
+    const left = keys.length ? marks.filter((one) => !keys.includes(keyOf(one))) : [...marks, firstOn(at)];
+    saveMarks(left);
+    setMarks(savedMarks());
+  }
+  // While scrolling, the paragraph at the top is where the reader is.
+  const waiting = useRef(0);
+  function follow() {
+    if (!scroll || waiting.current) return;
+    waiting.current = requestAnimationFrame(() => {
+      waiting.current = 0;
+      const top = stage.current?.getBoundingClientRect().top ?? 0;
+      const now = blocks().find(({ element }) => element.getBoundingClientRect().bottom > top + 24);
+      if (now) keep(now.place);
+    });
+  }
+  useEffect(() => () => cancelAnimationFrame(waiting.current), []);
+
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const last = sheet ? page + sheet.spread >= pages : true;
+  const shown = sheet?.spread === 2 && page + 2 <= pages ? `${page + 1}–${page + 2}` : `${page + 1}`;
+
+  /** The chapter that a page belongs to. */
+  const chapterOn = (at: number) => texts[Math.max(0, starts.filter((from) => from <= at).length - 1)]![0];
+  // Turning a page changes nothing in the text, so the text is made once.
+  const book = useMemo(() => texts.map(([chapter, text]) => <article key={chapter.id} data-chapter={chapter.id} className={css.chapter} aria-labelledby={`bab-${chapter.id}`}>
+    <Cited value={text.sources}><Listed value={`library/${internet.id}/${chapter.id}/sumber`}>
+      <header className={css.opening}>
+        <p>Bab {chapter.number}</p>
+        <h2 id={`bab-${chapter.id}`}>{chapter.name}</h2>
+        {text.opener}
+        <p>{chapter.asks}</p>
+      </header>
+      {chapter.sections.map((section) => <section key={section.id} data-section={section.id} aria-labelledby={`bab-${chapter.id}-${section.id}`}>
+        <h3 id={`bab-${chapter.id}-${section.id}`}>{section.title}</h3>
+        {inOrder(blocksOf(text.body[section.id]), `${chapter.id}/${section.id}`, late).map(({ block, node, indent }) => <div key={block} data-block={block} data-indent={indent || undefined}>{node}</div>)}
+      </section>)}
+    </Listed></Cited>
+  </article>), [texts, late]);
+
+  return <dialog className={css.reader} ref={modal} aria-label={internet.title} data-scroll={scroll} onClose={close}
+    onCancel={(event) => { if (panel) { event.preventDefault(); show(undefined); } }}
+    onKeyDown={(event) => {
+      if (panel || scroll || !sheet || event.altKey || event.ctrlKey || event.metaKey) return;
+      const at = { ArrowRight: page + sheet.spread, PageDown: page + sheet.spread, ArrowLeft: page - sheet.spread, PageUp: page - sheet.spread, Home: 0, End: pages - 1 }[event.key];
+      if (at === undefined) return;
+      event.preventDefault();
+      turn(at);
     }}>
     <header>
       <button onClick={() => modal.current?.close()}>← Rak</button>
-      <span>{book.title}</span>
-      <button onClick={() => choose({ size: large ? "normal" : "big" })} aria-pressed={large} aria-label="Huruf besar">Aa</button>
-      <button ref={contentsButton} aria-expanded={contents} onClick={() => { filterMarks(false); list(!contents); }}>Daftar isi</button>
-    </header>
-    {contents && <nav aria-label="Daftar isi">
-      <button aria-pressed={markedOnly} onClick={() => filterMarks(!markedOnly)}>
-        Hanya penanda ({marks.filter(Boolean).length})
+      <span>{internet.title}</span>
+      <button className={css.icon} aria-label="Cari di buku" aria-expanded={panel === "search"} onClick={(event) => show(panel === "search" ? undefined : "search", event.currentTarget)}>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" /></svg>
       </button>
-      {markedOnly && !marks.some(Boolean) && <p>Ketuk pita di samping nomor halaman untuk menandainya.</p>}
-      {pages.map((page, i) => (!markedOnly || marks[i]) &&
-        <button key={i} aria-current={index === i ? "page" : undefined} onClick={() => navigate(i)}>
-          {i + 1}. {page.title}{marks[i] && " · Ditandai"}
-        </button>)}
-    </nav>}
-    <div className={css.viewport} ref={viewport} data-comic={book.kind === "Komik"} data-scroll={scroll} data-large={large} data-spread={spread}
-      onScroll={track}
-      onTouchStart={e => {
-        const touch = e.touches[0];
-        gesture.current = !scroll && e.touches.length === 1 && touch && !(e.target as Element).closest("button,a,input,video,canvas")
-          ? {x:touch.clientX,y:touch.clientY} : null;
+      <button onClick={() => choose({ size: large ? "normal" : "big" })} aria-pressed={large} aria-label="Huruf besar">Aa</button>
+      <button aria-expanded={panel === "contents"} onClick={(event) => show(panel === "contents" ? undefined : "contents", event.currentTarget)}>Daftar isi</button>
+    </header>
+    {panel === "contents" && <Contents now={place.current} marks={marks} visit={visit} />}
+    {panel === "search" && <Search texts={texts} visit={visit} />}
+
+    <div className={css.stage} ref={stage} onScroll={follow}
+      onTouchStart={(event) => {
+        const at = event.touches[0];
+        touch.current = !scroll && event.touches.length === 1 && at && !(event.target as Element).closest("button,a,input") ? { x: at.clientX, y: at.clientY } : null;
       }}
-      onTouchCancel={() => { gesture.current = null; }}
-      onTouchEnd={e => {
-        const from = gesture.current, to = e.changedTouches[0];
-        gesture.current = null;
-        if (!from || !to || scroll) return;
-        const dx = to.clientX - from.x;
-        if (Math.abs(dx) > Math.max(50, 1.5 * Math.abs(to.clientY - from.y))) navigate(start - Math.sign(dx) * spread);
+      onTouchCancel={() => { touch.current = null; }}
+      onTouchEnd={(event) => {
+        const from = touch.current, at = event.changedTouches[0];
+        touch.current = null;
+        if (!from || !at || !sheet) return;
+        const x = at.clientX - from.x;
+        if (Math.abs(x) > Math.max(50, 1.5 * Math.abs(at.clientY - from.y))) turn(page - Math.sign(x) * sheet.spread);
       }}>
-      {pages.map((page, i) => <article key={i} hidden={!scroll && (i < start || i >= start + spread)}
-        tabIndex={0} aria-label={"Halaman " + (i+1)} onFocus={() => { if (!scroll) go(i); }}>
-        <div className={css.folio}>
-          <small>RPN &nbsp; / &nbsp; {book.kind} &nbsp; · &nbsp; {i + 1}</small>
-          <button aria-label={"Tandai halaman " + (i + 1)} aria-pressed={marks[i]} onClick={() => toggleMark(i)}>
-            <svg aria-hidden="true" width="20" height="24" viewBox="0 0 20 24">
-              <path d="M3 2h14v19l-7-5-7 5z" stroke="currentColor" strokeWidth="2" fill={marks[i] ? "currentColor" : "none"} />
-            </svg>
-          </button>
+      <div className={css.book} data-spread={sheet?.spread} style={sheet && { "--page": `${sheet.page}px`, "--tall": `${sheet.tall}px`, "--margin": `${sheet.margin}px`, "--sheets": sheet.spread, "--head": `${sheet.head}px`, "--foot": `${sheet.foot}px` } as CSSProperties}>
+        {!scroll && sheet && Array.from({ length: sheet.spread }, (_, side) => {
+          const at = page + side, on = !!marked[at]?.length, chapter = chapterOn(at);
+          return <div className={css.leaf} key={side}>
+            {at < pages && <>
+              <div className={css.running}>
+                <span>{sheet.spread === 2 && !side ? `Bagian ${chapter.part} · ${parts[chapter.part - 1]!.name}` : `Bab ${chapter.number} · ${chapter.name}`}</span>
+                <button aria-label={`Tandai halaman ${at + 1}`} aria-pressed={on} onClick={() => mark(at)}><Ribbon full={on} /></button>
+              </div>
+              <span className={css.number} aria-hidden="true">{at + 1}</span>
+            </>}
+          </div>;
+        })}
+        <div className={css.window}>
+          <div className={css.flow} ref={flow} lang="id" style={scroll ? undefined : { transform: `translateX(calc(var(--page) * ${-page}))` }}
+            // Tab reaches every page, so the book turns to what has the focus.
+            onFocus={(event) => { if (!scroll && sheet) { const at = pagesOf(event.target)[0]; if (at < page || at >= page + sheet.spread) turn(at); } }}>
+            {book}
+            <div className={css.ending}>
+              {next && <p><b>Bab {next.number}, {next.name}.</b> Segera hadir.</p>}
+              <button onClick={() => modal.current?.close()}>Kembali ke rak</button>
+            </div>
+          </div>
         </div>
-        <h2 className={book.kind === "Komik" ? hidden.hidden : undefined}>{page.title}</h2>
-        {page.body}
-        {i === pages.length - 1 && <button onClick={() => modal.current?.close()}>Kembali ke rak</button>}
-      </article>)}
+        {turned && !scroll && <i key={turned.count} className={css.turning} data-way={turned.way} aria-hidden="true" onAnimationEnd={() => setTurned(undefined)} />}
+      </div>
     </div>
+
     <footer>
-      <div>{["Halaman","Gulir"].map((label,i) => <button key={label} aria-pressed={scroll === !!i} onClick={() => {
+      {!scroll && <i className={css.progress} aria-hidden="true" style={{ "--read": Math.min(1, (page + (sheet?.spread ?? 1)) / pages) } as CSSProperties} />}
+      <div role="group" aria-label="Cara membaca">{["Halaman", "Gulir"].map((label, i) => <button key={label} aria-pressed={scroll === !!i} onClick={() => {
         setScroll(!!i);
         remember("mode", i ? "scroll" : "pages");
       }}>{label}</button>)}</div>
-      <div>
-        <button className={css.turnPage} aria-label="Sebelumnya" disabled={!start} onClick={() => navigate(start-spread)}>←</button>
-        <output>{start+1}{spread === 2 && start+1 < pages.length && "–"+(start+2)} / {pages.length}</output>
-        <button className={css.turnPage} aria-label="Berikutnya" disabled={start+spread >= pages.length} onClick={() => navigate(start+spread)}>→</button>
-      </div>
+      {!scroll && <div>
+        <button className={css.turnPage} aria-label="Halaman sebelumnya" disabled={!page} onClick={() => turn(page - sheet!.spread)}>←</button>
+        <output aria-label="Halaman">{shown} / {pages}</output>
+        <button className={css.turnPage} aria-label="Halaman berikutnya" disabled={last} onClick={() => turn(page + sheet!.spread)}>→</button>
+      </div>}
     </footer>
   </dialog>;
+}
+
+function Contents({ now, marks, visit }: { now: Place; marks: Place[]; visit: (place: Place) => void }) {
+  return <nav className={css.panel} aria-label="Daftar isi">
+    {marks.length > 0 && <details>
+      <summary>Penanda ({marks.length})</summary>
+      <ul>{marks.map((mark) => <li key={keyOf(mark)}><button onClick={() => visit(mark)}>Bab {mark.chapter.number} · {titleOf(mark)}</button></li>)}</ul>
+    </details>}
+    {parts.map((part) => <details key={part.number} open={part.number === now.chapter.part}>
+      <summary>Bagian {part.number} · {part.name}{!part.chapters.some(isWritten) && <small>Segera hadir</small>}</summary>
+      <ol>{part.chapters.map((chapter) => <li key={chapter.id}>
+        {isWritten(chapter)
+          ? <><button aria-current={chapter === now.chapter || undefined} onClick={() => visit(start(chapter))}>{chapter.number}. {chapter.name}<small>{chapter.minutes} menit</small></button>
+            {chapter === now.chapter && <ul>{chapter.sections.map((section) => <li key={section.id}>
+              <button aria-current={section.id === now.section || undefined} onClick={() => visit({ chapter, section: section.id, block: 0 })}>{section.title}</button>
+            </li>)}</ul>}</>
+          : <span>{chapter.number}. {chapter.name}{part.chapters.some(isWritten) && <small>Segera hadir</small>}</span>}
+      </li>)}</ol>
+    </details>)}
+  </nav>;
+}
+
+function Search({ texts, visit }: { texts: [Written, Text][]; visit: (place: Place) => void }) {
+  const [query, setQuery] = useState("");
+  const field = useRef<HTMLInputElement>(null);
+  useEffect(() => { field.current?.focus(); }, []);
+  const hits = useMemo(() => find(query, texts), [query, texts]), asked = query.trim().length > 1;
+  return <div className={css.panel} role="search">
+    <label>Cari di buku<input ref={field} type="search" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
+    <p role="status">{!asked ? "Ketik minimal dua huruf." : hits.length ? `${hits.length} tempat` : `“${query.trim()}” belum ada di bab yang sudah jadi.`}</p>
+    <ul>{hits.map(({ place, before, found, after }) => <li key={keyOf(place)}>
+      <button onClick={() => visit(place)}><small>Bab {place.chapter.number} · {titleOf(place)}</small>{before}<mark>{found}</mark>{after}</button>
+    </li>)}</ul>
+  </div>;
 }

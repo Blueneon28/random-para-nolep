@@ -3,20 +3,37 @@ import { lessons } from "./lessons";
 import { glossaryOf } from "./lib/glossary";
 import { terms } from "./lib/istilah";
 import { useJournal } from "./lib/useJournal";
-import { internetBook } from "./library/internetBook";
-import { references, sourceURL, type Source } from "./library/references";
+import { internet } from "./library/contents";
+import { sourceOf, type Source } from "./library/sources";
 import { ActionButton } from "./ui/controls/Action";
 import css from "./Encyclopedia.module.css";
 import { to } from "./lib/route";
 
-type Reading = { page: number; source: Source; related: string[] };
+/** Where the book explains a word, and what it leans on there. */
+type Reading = { at: string; source?: Source; related: string[] };
+const FIRST = "satu-ketukan";
 const readings: Record<string, Reading> = {
-  server: { page: 2, source: "roles", related: ["klien", "http", "get"] },
-  klien: { page: 5, source: "roles", related: ["server", "get", "http"] },
-  paket: { page: 3, source: "packets", related: ["router", "ip"] },
-  router: { page: 3, source: "packets", related: ["paket", "ip"] },
-  http: { page: 4, source: "roles", related: ["get", "klien", "server"] },
-  get: { page: 4, source: "get", related: ["http", "server", "klien"] },
+  server: { at: `${FIRST}/titip`, source: "roles", related: ["klien", "http", "get"] },
+  klien: { at: `${FIRST}/titip`, source: "roles", related: ["server", "get", "http"] },
+  isp: { at: `${FIRST}/peta`, related: ["router", "paket"] },
+  ip: { at: `${FIRST}/alamat`, source: "address", related: ["dns", "paket", "router"] },
+  dns: { at: `${FIRST}/alamat`, source: "names", related: ["domain", "ip"] },
+  paket: { at: `${FIRST}/paket`, source: "packets", related: ["router", "ip"] },
+  router: { at: `${FIRST}/jalan`, source: "packets", related: ["paket", "ip"] },
+  https: { at: `${FIRST}/kunci`, source: "tls", related: ["http", "server"] },
+  request: { at: `${FIRST}/minta`, source: "roles", related: ["response", "http"] },
+  response: { at: `${FIRST}/minta`, source: "roles", related: ["request", "http"] },
+  http: { at: `${FIRST}/minta`, source: "roles", related: ["get", "klien", "server"] },
+  get: { at: `${FIRST}/minta`, source: "get", related: ["http", "server", "klien"] },
+  browser: { at: "apa-itu-internet/web", source: "web", related: ["http", "url"] },
+  bit: { at: "bit-byte/bit", source: "units", related: ["byte", "biner"] },
+  byte: { at: "bit-byte/pola", source: "units", related: ["bit", "utf-8"] },
+  biner: { at: "bit-byte/pola", related: ["bit", "byte"] },
+  "utf-8": { at: "bit-byte/huruf", source: "utf8", related: ["byte"] },
+  piksel: { at: "jadi-angka/piksel", related: ["byte", "kompresi"] },
+  sampel: { at: "jadi-angka/suara", source: "pcm", related: ["byte", "kompresi"] },
+  kompresi: { at: "kompresi/perlu", source: "deflate", related: ["byte", "piksel"] },
+  bandwidth: { at: `${FIRST}/waktu`, related: ["bit"] },
 };
 
 function relatedTo(name: string, names: string[]) {
@@ -75,11 +92,9 @@ export default function Encyclopedia({ initial, library, close }: Props) {
       <section>
         <h3>Baca lebih lanjut</h3>
         {lesson && <a href={to(lesson.id)} target="_blank" rel="noopener noreferrer">Materi Learn · {lesson.name} ↗</a>}
-        {reading && <a href={to(`library/${internetBook.id}/${internetBook.chapter}/${reading.page}`)} target="_blank" rel="noopener noreferrer">
-          {internetBook.title} · Halaman {reading.page} ↗
-        </a>}
-        {reading && <a href={sourceURL(reading.source)} target="_blank" rel="noopener noreferrer">
-          {references[reading.source].label} · IETF RFC {references[reading.source].rfc} §{references[reading.source].section} ↗
+        {reading && <a href={to(`library/${internet.id}/${reading.at}`)} target="_blank" rel="noopener noreferrer">{internet.title} ↗</a>}
+        {reading?.source && <a href={sourceOf(reading.source).url} target="_blank" rel="noopener noreferrer">
+          {sourceOf(reading.source).label} · {sourceOf(reading.source).at} ↗
         </a>}
       </section>
       <ActionButton onClick={close}>{initial ? "Kembali ke bacaan" : library ? "Kembali ke rak" : "Kembali ke kamus"}</ActionButton>

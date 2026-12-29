@@ -1,84 +1,62 @@
 import { recall, remember } from "../lib/libraryPlace";
-import { books, outline, type Book } from "./catalog";
+import { chapters, internet, isWritten, ready, type Written } from "./contents";
 
-// L01 used the displayed title as the storage key. Keep the original spelling here.
-const legacyTitles: Record<string, string> = {
-  "internet": "Bagaimana Internet Bekerja?",
-  "bulan": "Mengapa Bulan Tidak Jatuh?",
-  "moci-digital": "Moci di Dunia Digital",
-  "detektif": "Detektif Algoritma",
-  "tanpa-sinyal": "Kota Tanpa Sinyal",
-  "perpustakaan": "Perpustakaan Terakhir",
-};
+/** A place is a paragraph, not a page: how many pages there are depends on the screen and the size of the letters. 0 is the heading. */
+export type Place = { chapter: Written; section: string; block: number };
 
-export function savedPage(book: Book): number | undefined {
-  const path = recall("place." + book.id);
-  if (path) return pageIndex(book, path);
-  const old = legacyTitles[book.id];
-  const raw = recall("book." + book.id) ?? (old && recall(old));
-  if (!raw) return undefined;
-  const value = Number(raw);
-  return Number.isInteger(value) && value >= 0 && value < outline(book).count ? value : undefined;
-}
+/** The eight pages of the first version, and where each of them is told now. */
+const FIRST = ["foto", "titip", "paket", "minta", "titip", "cek", "minta", "sumber"];
+const LAST = "place.internet", MARKS = "marks.internet";
 
-export function savePage(book: Book, index: number) {
-  const path = pagePath(book, index);
-  remember("place." + book.id, path.slice(book.id.length + 1));
-  remember("last", book.id);
-}
+export const pathOf = ({ chapter, section, block }: Place) => `${internet.id}/${keyOf({ chapter, section, block })}`;
+export const keyOf = ({ chapter, section, block }: Place) => `${chapter.id}/${section}${block ? `/${block}` : ""}`;
+export const start = (chapter: Written = ready[0]!): Place => ({ chapter, section: chapter.sections[0]!.id, block: 0 });
 
-export function lastRead() {
-  const id = recall("last");
-  const book = books.find(item => item.id === id);
-  if (!book) return;
-  const index = savedPage(book);
-  if (index !== undefined) return { book, index };
-}
-
-// The reader uses a zero-based index across the book. Links and bookmarks use
-// a one-based page within a stable chapter so earlier chapters can grow.
-export function pagePath(book: Book, index: number) {
-  for (const chapter of book.chapters) {
-    if (index < chapter.pages.length) return `${book.id}/${chapter.id}/${index + 1}`;
-    index -= chapter.pages.length;
-  }
-  throw new RangeError("Halaman di luar buku");
-}
-
-export function readingAt(route: string) {
-  const [, id, ...path] = route.split("/");
-  const book = books.find(item => item.id === id);
-  if (!book) return;
-  const index = path.length ? pageIndex(book, path.join("/")) : savedPage(book) ?? 0;
-  if (index !== undefined) return { book, index };
-}
-
-function pageIndex(book: Book, path: string) {
-  const [chapterId, number, ...extra] = path.split("/");
+/** Reads "satu-ketukan/paket/3", and "foto/3" from before. */
+export function placeAt(key: string): Place | undefined {
+  const [id, section, block = "0", ...extra] = key.split("/");
   if (extra.length) return;
-  let offset = 0;
-  for (const chapter of book.chapters) {
-    if (chapter.id === chapterId) {
-      const page = Number(number ?? 1);
-      if (!Number.isInteger(page) || page < 1 || page > chapter.pages.length) return;
-      return offset + page - 1;
-    }
-    offset += chapter.pages.length;
+  if (id === "foto") {
+    const now = FIRST[Number(section ?? 1) - 1];
+    return now ? { chapter: ready[0]!, section: now, block: 0 } : undefined;
   }
+  const chapter = chapters.find((one) => one.id === id);
+  if (!isWritten(chapter)) return;
+  if (section === undefined) return start(chapter);
+  if (!chapter.sections.some((one) => one.id === section) || !/^\d+$/.test(block)) return;
+  return { chapter, section, block: Number(block) };
 }
 
-export function isMarked(book: Book, index: number) {
-  return recall("mark." + pagePath(book, index)) === "1";
+export function savedPlace(): Place | undefined {
+  const key = recall(LAST);
+  if (key) return placeAt(key);
+  // The prototype kept only a page counted from 0, under the id or the title of the book.
+  const old = recall("book.internet") ?? recall(internet.title);
+  return old && /^\d+$/.test(old) ? placeAt(`foto/${Number(old) + 1}`) : undefined;
 }
+export const savePlace = (place: Place) => remember(LAST, keyOf(place));
 
-export function setMarked(book: Book, index: number, marked: boolean) {
-  remember("mark." + pagePath(book, index), marked ? "1" : "0");
-}
-
-export function markedBooks() {
-  return books.flatMap(book => {
-    const pages = book.chapters.flatMap(chapter => chapter.pages)
-      .flatMap((page, index) => isMarked(book, index) ? [{ index, title: page.title ?? "Pembuka" }] : []);
-    return pages.length ? [{ book, pages }] : [];
+/** The bookmarks, in the order of the book. */
+export function marks(): Place[] {
+  let keys: string[];
+  try { keys = JSON.parse(recall(MARKS) ?? "null") ?? old(); } catch { keys = []; }
+  const order = (one: Place) => [one.chapter.number, one.chapter.sections.findIndex((it) => it.id === one.section), one.block] as const;
+  return [...new Set(keys)].map(placeAt).filter((one) => one !== undefined).sort((a, b) => {
+    const [x, y] = [order(a), order(b)];
+    return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
   });
+}
+const old = () => FIRST.flatMap((_, at) => {
+  const place = recall(`mark.internet/foto/${at + 1}`) === "1" && placeAt(`foto/${at + 1}`);
+  return place ? [keyOf(place)] : [];
+});
+export const saveMarks = (places: Place[]) => remember(MARKS, JSON.stringify(places.map(keyOf)));
+
+export const titleOf = ({ chapter, section }: Place) => chapter.sections.find((one) => one.id === section)!.title;
+
+/** What an address such as library/internet/satu-ketukan asks for. */
+export function readingAt(route: string): Place | undefined {
+  const [, book, ...rest] = route.split("/");
+  if (book !== internet.id) return;
+  return rest.length ? placeAt(rest.join("/")) : savedPlace() ?? start();
 }

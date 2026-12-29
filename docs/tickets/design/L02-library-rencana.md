@@ -12,7 +12,7 @@ Pisahkan data contoh dari komponen. Simpan ID stabil, judul, sinopsis, sampul, j
 
 ### Hasil implementasi
 
-- [Katalog](../../../apps/learn/src/library/catalog.tsx) memuat enam judul. Pencarian mencakup judul, topik, jenis dan genre. Satu buku punya satu jenis, serta daftar bab dengan ID dan blok per halaman.
+- Katalog (`apps/learn/src/library/catalog.tsx`, diganti di [L08](L08-buku-internet.md)) memuat enam judul. Pencarian mencakup judul, topik, jenis dan genre. Satu buku punya satu jenis, serta daftar bab dengan ID dan blok per halaman.
 - Pratinjau menghitung jumlah halaman dan jenis interaksi dari blok yang dipakai pembaca. Estimasi editorial awal untuk cuplikan internet tiga menit dan masing-masing cuplikan lain satu menit. Perbarui estimasi saat naskah berubah.
 - Isi tiap buku diimpor saat pembaca memilih Mulai membaca atau Lanjut membaca. Saat ini setiap buku memiliki satu bab. Jika impor gagal, pratinjau menawarkan Coba lagi.
 - Posisi baru disimpan berdasarkan ID buku. Jika belum ada, pembaca mencari posisi L01 dengan judul asli. Jangan mengganti ID atau judul di `legacyTitles` saat menyunting judul yang terlihat.

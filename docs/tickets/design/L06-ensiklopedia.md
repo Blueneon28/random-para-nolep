@@ -11,7 +11,7 @@
 
 ## Isi dan perubahan tampilan
 
-Arti kata berasal dari [kamus bersama](../../../apps/learn/src/lib/istilah.ts). Klien diperkenalkan setelah pembaca melihat aplikasi Dini meminta halaman di [Siapa yang menjawab?](../../../apps/learn/src/comic/Server.tsx). Definisi server dan paket tidak lagi mengharuskan mesin selalu menyala atau setiap paket memiliki nomor urut. Kalimat HTTP dan GET disederhanakan. Enam entri di buku memakai [rujukan L04](../../../apps/learn/src/library/references.ts). Istilah lain menautkan materi asalnya.
+Arti kata berasal dari [kamus bersama](../../../apps/learn/src/lib/istilah.ts). Klien diperkenalkan setelah pembaca melihat aplikasi Dini meminta halaman di [Siapa yang menjawab?](../../../apps/learn/src/comic/Server.tsx). Definisi server dan paket tidak lagi mengharuskan mesin selalu menyala atau setiap paket memiliki nomor urut. Kalimat HTTP dan GET disederhanakan. Enam entri di buku memakai rujukan L04 (`apps/learn/src/library/references.ts`, diganti di [L08](L08-buku-internet.md)). Istilah lain menautkan materi asalnya.
 
 CSS yang disengaja mencakup tombol Ensiklopedia di meja dan kamus, garis titik untuk istilah dalam buku, serta dialog pencarian, daftar, dan detail. Di HP tombol meja diletakkan di sudut kiri atas ilustrasi supaya rak tidak terdorong turun.
 

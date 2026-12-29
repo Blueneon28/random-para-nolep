@@ -4,7 +4,7 @@
 
 ## Empat contoh
 
-- `#/library/internet/foto/2` · [Kirim foto](../../../apps/learn/src/library/internet.tsx) memperlihatkan dua tahap. Salinan sampai di server lebih dulu. Pembaca lalu mengambil foto sebagai Nala. Status teks dan ikon penyimpan diperbarui setelah setiap tahap selesai. Ulangi mengembalikan kondisi awal.
+- `#/library/internet/foto/2` · Kirim foto (`apps/learn/src/library/internet.tsx`, diganti di [L08](L08-buku-internet.md)) memperlihatkan dua tahap. Salinan sampai di server lebih dulu. Pembaca lalu mengambil foto sebagai Nala. Status teks dan ikon penyimpan diperbarui setelah setiap tahap selesai. Ulangi mengembalikan kondisi awal.
 - `#/library/moci-digital/cuplikan/2` · [Panel Moci](../../../apps/learn/src/library/moci-digital.tsx) mengganti sampul sementara. Moci menoleh saat ujung ekornya menjadi empat kotak. Dialog dan hasil tetap tersedia sebagai teks. Animasi bisa diputar dari panel keempat.
 - `#/library/tanpa-sinyal/cuplikan/2` · [Ilustrasi SVG](../../../apps/learn/src/library/tanpa-sinyal.tsx) menampilkan Raka di atap, kota gelap dan jendela yang masih menyala. Gambar memiliki deskripsi untuk pembaca layar.
 - `#/library/bulan/cuplikan/3` · [Video opsional](../../../apps/learn/src/library/MoonVideo.tsx) memakai [EPIC View of Moon Transiting the Earth](https://www.youtube.com/watch?v=DMdhQsHbWTs) dari NASA Video, 2015, kredit NASA dan NOAA. Rangkaian foto menunjukkan lintasan yang tampak dari satelit. Penjelasan orbit tetap ada di halaman kedua. Pemutar YouTube baru dimuat setelah dipilih. Pemutar dilepas ketika tersembunyi, sehingga waktu putar tidak disimpan.

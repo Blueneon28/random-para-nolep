@@ -2,6 +2,33 @@
 
 Yang berubah di [learn.randomparanolep.org](https://learn.randomparanolep.org), terbaru di atas. Hanya memuat yang sudah tayang.
 
+## 29 Desember 2026, pukul 19.42
+
+Buku “Bagaimana Internet Bekerja?” di Library ditulis ulang dari awal. Sepuluh dari 48 babnya sudah bisa dibaca.
+
+### Materi baru
+
+- Bagian 1, Mengenal internet: perjalanan sebuah foto, apa itu internet, sejarahnya, internet di Indonesia, dan lapisan-lapisan internet.
+- Bagian 2, Dari data menjadi sinyal: bit dan byte, foto dan suara digital, kompresi, kabel tembaga dan serat optik, serta gelombang radio.
+- Tiap bab berisi gambar yang bisa dicoba, satu percobaan, dua soal latihan, dan daftar sumbernya.
+
+### Fitur baru
+
+- Pencarian di dalam buku.
+
+### Peningkatan
+
+- Halaman buku berukuran seperti kertas A5: dua halaman berdampingan di laptop, dan satu halaman seukuran layar di HP. Semua bab menyambung, baik dibalik maupun digulir.
+- Penanda dan posisi terakhir disimpan per paragraf, jadi tetap tepat walau ukuran huruf atau layarnya berganti. Penanda dan tautan lama tetap berlaku.
+- Rak menampilkan daftar semua bab. Bab yang belum ada ditandai “Segera hadir”.
+- Lima buku lain, termasuk dua komik pendek, ditutup dulu dan ditandai “Segera hadir”.
+
+### Untuk yang ikut mengembangkan
+
+- Kerangka buku ada di `apps/learn/src/library/contents.ts`, dan isi tiap bab di `apps/learn/src/library/internet`.
+- Cara menulis bab baru dan gaya bahasanya ada di `docs/tickets/design/L08-buku-internet.md`.
+- Panduan Canvas 2D untuk HP kelas bawah dan hasil pengukurannya ada di `docs/canvas-2d.md`.
+
 ## 29 Desember 2026, pukul 16.55
 
 ### Fitur baru

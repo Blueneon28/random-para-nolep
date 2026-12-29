@@ -402,7 +402,7 @@ function buildIn(root, outDir, env) {
 /** The app as it stood at a commit, built beside the current one. Returns the folder of the build, or throws with the reason. */
 async function buildAt(ref, into, env) {
   if (lines(git("diff", "--name-only", ref, "--", "bun.lock")).length) throw new Error("paketnya berubah sejak itu");
-  const paths = ["apps/learn", "packages", "apps/landing/public/fonts", "apps/landing/src/assets", "package.json"].filter((one) => { try { git("cat-file", "-e", `${ref}:${one}`); return true; } catch { return false; } });
+  const paths = ["apps/learn", "packages", "apps/landing/public/fonts", "apps/landing/src/assets", "apps/landing/src/lib", "package.json"].filter((one) => { try { git("cat-file", "-e", `${ref}:${one}`); return true; } catch { return false; } });
   fs.mkdirSync(into, { recursive: true });
   execFileSync("tar", ["-x", "-C", into], { input: execFileSync("git", ["archive", ref, "--", ...paths], { cwd: REPO, maxBuffer: 1 << 30 }) });
   for (const one of ["node_modules", "apps/learn/node_modules"]) if (fs.existsSync(path.join(REPO, one))) fs.symlinkSync(path.join(REPO, one), path.join(into, one));

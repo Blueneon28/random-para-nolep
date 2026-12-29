@@ -1,18 +1,20 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Lookup } from "./Lookup";
 import { Top } from "./Top";
 import { ActionButton } from "./ui/controls/Action";
 import { isCalm } from "./lib/settings";
 import { Reader } from "./LibraryReader";
-import { lastRead, markedBooks, pagePath, readingAt, savedPage } from "./library/reading";
-import { books, kinds, outline, type Book, type Leaf } from "./library/catalog";
+import { keyOf, marks as savedMarks, pathOf, readingAt, savedPlace, start, titleOf, type Place } from "./library/reading";
+import { coming, main, type Book } from "./library/catalog";
+import { chapters, isWritten, parts, ready, type Text, type Written } from "./library/contents";
 import css from "./Library.module.css";
 import { go, to } from "./lib/route";
 
-function Preview({ book, dismiss, read }: { book: Book; dismiss: () => void; read: () => void }) {
+const SOON = "Segera hadir";
+
+function Coming({ book, dismiss }: { book: Book; dismiss: () => void }) {
   const modal = useRef<HTMLDialogElement>(null);
   const swipe = useRef<number | undefined>(undefined);
-  const { count, interactions } = outline(book);
   useEffect(() => { modal.current?.showModal(); }, []);
   return <dialog ref={modal} className={css.preview} aria-labelledby="book-title"
     onTouchStart={e => {
@@ -25,19 +27,16 @@ function Preview({ book, dismiss, read }: { book: Book; dismiss: () => void; rea
     }}
     onClose={dismiss} onClick={e => { if (e.target === modal.current) modal.current.close(); }}>
     <article>
-      <button className={css.close} aria-label="Tutup buku" onClick={() => modal.current?.close()}>×</button>
       <div className={css.summary}>
         <img src={book.cover} alt="" width="96" height="144" />
         <div>
           <h2 id="book-title">{book.title}</h2>
-          <p>{book.excerpt && "Cuplikan · "}{count} halaman · sekitar {book.minutes} menit</p>
-          {interactions.length > 0 && <p className={css.hint}>{interactions.join(" · ")}</p>}
+          <p>{book.kind}</p>
+          <p className={css.soon}>{SOON}</p>
         </div>
       </div>
       <p>{book.synopsis}</p>
-      <ActionButton onClick={read}>
-        {savedPage(book) !== undefined ? "Lanjut membaca →" : "Mulai membaca →"}
-      </ActionButton>
+      <ActionButton onClick={() => modal.current?.close()}>Kembali ke rak</ActionButton>
     </article>
   </dialog>;
 }
@@ -60,32 +59,30 @@ function backToShelf() {
 }
 
 function Reading({ route }: { route: string }) {
-  const target = readingAt(route);
-  const book = target?.book;
+  const [place] = useState(() => readingAt(route));
   const modal = useRef<HTMLDialogElement>(null);
-  const [pages, setPages] = useState<Leaf[]>();
+  const [texts, setTexts] = useState<[Written, Text][]>();
   const [failed, fail] = useState(false);
   useLayoutEffect(() => { modal.current?.showModal(); }, []);
   useEffect(() => {
-    if (!book) return;
+    if (!place) return;
     let active = true;
-    Promise.all(book.chapters.map(chapter => chapter.load(book))).then(
-      chapters => { if (active) setPages(chapters.flat()); },
-      () => { if (active) fail(true); },
-    );
+    Promise.all(ready.map(async (chapter): Promise<[Written, Text]> => [chapter, await chapter.load()])).then((all) => { if (active) setTexts(all); }, () => { if (active) fail(true); });
     return () => { active = false; };
-  }, [book]);
+  }, [place]);
 
-  if (pages && target) return <Reader {...target} pages={pages} close={backToShelf} />;
+  if (texts && place) return <Reader place={place} texts={texts} close={backToShelf} />;
+  const [, id, asked] = route.split("/");
+  const later = coming.find((book) => book.id === id)?.title ?? (id === main.id ? chapters.find((one) => one.id === asked)?.name : undefined);
   return <dialog ref={modal} className={css.preview} aria-label="Buka bacaan" onClose={backToShelf}>
     <article>
-      <button className={css.close} aria-label="Kembali ke rak" onClick={backToShelf}>×</button>
-      {!book ? <>
-        <p role="alert">Halaman ini tidak ditemukan.</p>
+      {!place ? <>
+        <p role="alert">{later ? `${later}: ${SOON.toLowerCase()}.` : "Halaman ini tidak ditemukan."}</p>
         <ActionButton onClick={backToShelf}>Kembali ke rak</ActionButton>
       </> : failed ? <>
         <p role="alert">Bacaan belum bisa dimuat. Periksa koneksimu lalu coba lagi.</p>
         <ActionButton onClick={() => location.reload()}>Coba lagi</ActionButton>
+        <ActionButton variant="text" onClick={backToShelf}>Kembali ke rak</ActionButton>
       </> : <p role="status">Membuka buku…</p>}
     </article>
   </dialog>;
@@ -93,45 +90,25 @@ function Reading({ route }: { route: string }) {
 
 export default function Library({ route }: { route: string }) {
   const reading = route !== "library";
-  const [query, setQuery] = useState<string>(() => history.state?.shelf?.query ?? "");
-  const [kind, setKind] = useState<typeof kinds[number]>(() => history.state?.shelf?.kind ?? "Semua");
-  const last = lastRead();
-  const [showMarks, setShowMarks] = useState<boolean>(() => history.state?.shelf?.showMarks ?? false);
-  const marksButton = useRef<HTMLButtonElement>(null);
-  // Keep the triggering button mounted behind the reader and refresh on return.
-  const groups = useMemo(markedBooks, [reading]);
-  const markCount = groups.reduce((sum, group) => sum + group.pages.length, 0);
   const [picked, pick] = useState<Book>();
-  const origin = useRef<HTMLElement | null>(null);
-  const shelfY = useRef<number | undefined>(history.state?.shelf?.y);
-  function read(book: Book, index = savedPage(book) ?? 0) {
-    origin.current ??= document.activeElement as HTMLElement;
-    shelfY.current = window.scrollY;
-    const shelf = { query, kind, showMarks, y: shelfY.current };
-    history.replaceState({ ...history.state, shelf }, "");
-    go(to("library/" + pagePath(book, index)), { state: { fromShelf: true, shelf } });
-    pick(undefined);
-  }
-  function open(book: Book) {
-    origin.current = document.activeElement as HTMLElement;
-    pick(book);
-  }
-  const term = query.trim().toLowerCase();
-  const list = books.filter(book => (kind === "Semua" || kind === book.kind) &&
-    [book.title, book.topic, book.kind, ...book.genres].join(" ").toLowerCase().includes(term));
-  function surprise() {
-    const pool = list.length ? list : books;
-    open(pool[Math.floor(Math.random() * pool.length)]!);
-  }
+  const origin = useRef<HTMLElement | null>(null), shelfY = useRef<number | undefined>(history.state?.shelf?.y);
   const title = useRef<HTMLHeadingElement>(null);
+  // Read again whenever the book closes.
+  const last = savedPlace(), marks = savedMarks();
+  function read(place: Place) {
+    origin.current = document.activeElement as HTMLElement;
+    shelfY.current = window.scrollY;
+    const shelf = { y: shelfY.current };
+    history.replaceState({ ...history.state, shelf }, "");
+    go(to(`library/${pathOf(place)}`), { state: { fromShelf: true, shelf } });
+  }
   useLayoutEffect(() => {
     if (reading) return;
     if (shelfY.current !== undefined) window.scrollTo(0, shelfY.current);
-    const fallback = marksButton.current?.getAttribute("aria-expanded") === "true" ? marksButton.current : title.current;
-    const target = origin.current?.isConnected ? origin.current : fallback;
-    target?.focus({ preventScroll: true });
+    (origin.current?.isConnected ? origin.current : title.current)?.focus({ preventScroll: true });
     origin.current = null;
   }, [reading]);
+
   return <>
     <Top><a href={to("")}>Menu</a></Top>
     <main className={css.library} data-open={reading || !!picked} onPointerMove={e => {
@@ -142,70 +119,55 @@ export default function Library({ route }: { route: string }) {
         <Room />
         <div className={css.desk}>
           <h1 ref={title} tabIndex={-1}>Perpustakaan <em>Moci</em></h1>
-          <ActionButton onClick={surprise} aria-haspopup="dialog">
-            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c2 0 3-2 4-3m4-6c1-1 2-3 4-3h3m-4-4 4 4-4 4"/></svg>
-            Pilihkan buku
-          </ActionButton>
-          <Lookup from="desk" className={css.index} />
+          <section className={css.open} aria-labelledby="main-book">
+            <img src={main.cover} alt="" width="480" height="720" />
+            <div>
+              <h2 id="main-book">{main.title}</h2>
+              <p>{main.synopsis}</p>
+              <p className={css.count}>{ready.length} dari {chapters.length} bab sudah bisa dibaca</p>
+            </div>
+            <ActionButton onClick={() => read(last ?? start())}>
+              {last ? <span>Lanjut Bab {last.chapter.number} <small>{titleOf(last)}</small></span> : "Mulai membaca"}
+            </ActionButton>
+          </section>
         </div>
       </div>
-      <section className={css.collection} aria-label="Rak buku">
-        {(last || markCount > 0 || showMarks) && <div className={css.readingTools}>
-          {last && <button className={css.resume} onClick={() => read(last.book)}>
-            <strong>Lanjut membaca</strong>
-            <span>{last.book.title}</span>
-            <span>Halaman {last.index + 1} dari {outline(last.book).count} →</span>
-          </button>}
-          <button ref={marksButton} className={css.marksButton} aria-expanded={showMarks}
-            aria-controls="library-marks" onClick={() => setShowMarks(!showMarks)}>
-            <svg aria-hidden="true" width="16" height="20" viewBox="0 0 20 24">
-              <path d="M3 2h14v19l-7-5-7 5z" stroke="currentColor" strokeWidth="2" fill={markCount ? "currentColor" : "none"} />
-            </svg>
-            Penanda Saya ({markCount})
-          </button>
-        </div>}
-        <section id="library-marks" className={css.marks} aria-label="Penanda Saya" hidden={!showMarks}>
-          {!markCount && <p>Belum ada penanda. Ketuk ikon pita di halaman buku untuk menandainya.</p>}
-          {showMarks && groups.map(({ book, pages }) => <section key={book.id}>
-            <h2>
-              <button className={css.bookStart} onClick={() => read(book, 0)}>
-                <img src={book.cover} alt="" width="48" height="72" />
-                <span>{book.title}</span>
-                <span className={css.startLabel}>Baca dari awal →</span>
-              </button>
-            </h2>
-            {pages.map(({ index, title }) => <button className={css.markPage} key={index} onClick={() => read(book, index)}>
-              <span className={css.pageNumber}>Halaman {index + 1}</span>
-              <span>{title}</span>
-              <span className={css.openLabel}>Buka halaman →</span>
-            </button>)}
-          </section>)}
+      <div className={css.collection}>
+        <section aria-labelledby="chapters">
+          <h2 id="chapters">Daftar isi</h2>
+          {marks.length > 0 && <details className={css.part}>
+            <summary>Penanda ({marks.length})</summary>
+            <ol>{marks.map(mark => <li key={keyOf(mark)}><button onClick={() => read(mark)}>Bab {mark.chapter.number} · {titleOf(mark)}</button></li>)}</ol>
+          </details>}
+          {parts.map(part => {
+            const any = part.chapters.some(isWritten);
+            return <details key={part.number} className={css.part} open={part.number === (last?.chapter.part ?? 1)}>
+              <summary><span>Bagian {part.number}</span> {part.name}{!any && <small>{SOON}</small>}</summary>
+              <ol>{part.chapters.map(chapter => <li key={chapter.id}>
+                {isWritten(chapter)
+                  ? <button onClick={() => read(start(chapter))}><b>{chapter.number}</b> {chapter.name}<small>{chapter.minutes} menit</small></button>
+                  : <span><b>{chapter.number}</b> {chapter.name}{any && <small>{SOON}</small>}</span>}
+              </li>)}</ol>
+            </details>;
+          })}
         </section>
-        <div className={css.tools}>
-          <div role="group" aria-label="Jenis buku" className={css.filters}>
-            {kinds.map(name => <button key={name} aria-pressed={kind === name} onClick={() => setKind(name)}>{name}</button>)}
-          </div>
-          <label className={css.search}>
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-            <input type="search" placeholder="Cari judul atau topik" aria-label="Cari judul atau topik" value={query} onChange={e => setQuery(e.target.value)} />
-          </label>
-        </div>
-        <p className="sr" role="status">{list.length} buku</p>
-        {list.length ? <ul className={css.shelf}>
-          {list.map(book => <li key={book.id}>
-            <button aria-label={book.title + ", " + book.kind} aria-haspopup="dialog"
-              data-picked={book === picked} onClick={() => open(book)}>
-              <img src={book.cover} alt="" width="480" height="720" />
-              {savedPage(book) !== undefined && <span className={css.ribbon} aria-label="Sedang dibaca" />}
-            </button>
-          </li>)}
-        </ul> : <div className={css.empty}>
-          <p>Tidak ada buku yang cocok.</p>
-          <ActionButton variant="text" onClick={() => { setQuery(""); setKind("Semua"); }}>Tampilkan semua buku</ActionButton>
-        </div>}
-      </section>
-      {reading ? <Reading key={route} route={route} /> : picked && <Preview book={picked} read={() => read(picked)}
-        dismiss={() => { pick(undefined); origin.current?.focus({preventScroll:true}); origin.current = null; }} />}
+        <section aria-labelledby="coming">
+          <h2 id="coming">Buku lain</h2>
+          <ul className={css.shelf}>
+            {coming.map(book => <li key={book.id}>
+              <button aria-label={`${book.title}, ${book.kind}, ${SOON.toLowerCase()}`} aria-haspopup="dialog"
+                onClick={e => { origin.current = e.currentTarget; pick(book); }}>
+                <img src={book.cover} alt="" width="480" height="720" />
+                <span aria-hidden="true">{SOON}</span>
+              </button>
+            </li>)}
+          </ul>
+          <p>Cari arti istilah yang belum kamu kenal di ensiklopedia.</p>
+          <Lookup from="desk" />
+        </section>
+      </div>
+      {reading ? <Reading key={route.split("/").slice(0, 2).join("/")} route={route} /> : picked && <Coming book={picked}
+        dismiss={() => { pick(undefined); origin.current?.focus({ preventScroll: true }); origin.current = null; }} />}
     </main>
   </>;
 }
