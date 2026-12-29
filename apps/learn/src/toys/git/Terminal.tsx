@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Pane } from "../../learning/Pane";
+import { tx, useBi } from "../../lib/lang";
 import { isCalm } from "../../lib/settings";
 import css from "./Terminal.module.css";
 import type { Entry } from "./useGit";
@@ -94,24 +95,25 @@ type Props = {
 };
 /** Commands and their answers. Only the last answer is open, so a phone keeps room for it. */
 export function Terminal({ log, line, onLine, onRun, pieces, buttons, onReset, told, asked, tabs }: Props) {
+  const bi = useBi();
   const last = useLatest(`${log.length} ${told}`), now = log.at(-1), older = log.slice(0, -1);
   return (
     <section className="files" data-terminal="" aria-label="Terminal">
-      <div className={css.head}>{tabs ?? <span>Terminal</span>}{onReset && <button type="button" onClick={onReset}>Ulang dari awal</button>}</div>
-      <Pane className={`sheet ${css.sheet}`} label="Jawaban Git">
+      <div className={css.head}>{tabs ?? <span>Terminal</span>}{onReset && <button type="button" onClick={onReset}>{bi("Ulang dari awal", "Restart")}</button>}</div>
+      <Pane className={`sheet ${css.sheet}`} label={bi("Jawaban Git", "Git output")}>
         {older.map((one, i) => one.out ? <details key={i} className={css.old}><summary><Line text={one.line} /></summary><Said out={one.out} /></details> : <div key={i} className={css.old}><Line text={one.line} /></div>)}
         <div ref={last} className={css.last} data-machine="" aria-live="polite">
-          {now ? <div key={log.length}><Line text={now.line} /><Said out={now.out} /></div> : <p>Belum ada perintah yang jalan.</p>}
+          {now ? <div key={log.length}><Line text={now.line} /><Said out={now.out} /></div> : <p>{bi("Belum ada perintah yang jalan.", "No commands run yet.")}</p>}
         </div>
       </Pane>
-      {now && !asked && <p className={css.note} data-note="" aria-live="polite">{now.note}</p>}
+      {now && !asked && <p className={css.note} data-note="" aria-live="polite">{tx(now.note)}</p>}
       {onLine && <form data-prompt="" className={css.prompt} onSubmit={(event) => { event.preventDefault(); if (line!.trim()) onRun(line!); }}>
         <span aria-hidden="true">$</span>
-        <input aria-label="Perintahmu" value={line} placeholder="ketuk potongannya" autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false} onChange={(event) => onLine(event.target.value)} />
-        <button type="button" aria-label="Hapus potongan terakhir" disabled={!line} onClick={() => onLine(shorter(line!))}>⌫</button>
+        <input aria-label={bi("Perintahmu", "Your command")} value={line} placeholder={bi("ketuk potongannya", "tap the pieces")} autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false} onChange={(event) => onLine(event.target.value)} />
+        <button type="button" aria-label={bi("Hapus potongan terakhir", "Delete last piece")} disabled={!line} onClick={() => onLine(shorter(line!))}>⌫</button>
       </form>}
-      {onLine && pieces && <div className={css.pieces} data-pieces="" role="group" aria-label="Potongan perintah">{pieces.map((some, i) => <div key={i}>{some.map((piece) => <button type="button" key={piece} onClick={() => onLine(joined(line!, piece))}>{piece}</button>)}</div>)}</div>}
-      {buttons && <div className={css.pieces} role="group" aria-label="Perintah yang bisa dijalankan"><div>{buttons.map((one) => <button type="button" key={one} onClick={() => onRun(one)}>{one}</button>)}</div></div>}
+      {onLine && pieces && <div className={css.pieces} data-pieces="" role="group" aria-label={bi("Potongan perintah", "Command pieces")}>{pieces.map((some, i) => <div key={i}>{some.map((piece) => <button type="button" key={piece} onClick={() => onLine(joined(line!, piece))}>{piece}</button>)}</div>)}</div>}
+      {buttons && <div className={css.pieces} role="group" aria-label={bi("Perintah yang bisa dijalankan", "Commands to run")}><div>{buttons.map((one) => <button type="button" key={one} onClick={() => onRun(one)}>{one}</button>)}</div></div>}
     </section>
   );
 }

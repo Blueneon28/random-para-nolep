@@ -2,26 +2,46 @@
 import Page from "../layouts/Page.astro";
 import TopBar from "../components/TopBar.astro";
 import Footer from "../components/Footer.astro";
+import { copy } from "../lib/i18n";
 // "404" on an 11 by 5 building, one character per window.
 const facade = ["#.#.###.#.#", "#.#.#.#.#.#", "###.#.#.###", "..#.#.#...#", "..#.###...#"].join("");
+const t = copy.id.notFound;
 ---
-<Page title="Halaman nggak ketemu | Random Para Nolep" description="Halaman ini nggak ada atau sudah pindah." index={false}>
-  <TopBar />
+<Page title={t.title} description={t.desc} index={false}>
+  <TopBar page="404" />
   <main id="isi" tabindex="-1">
     <div class="facade" aria-hidden="true">
       {[...facade].map((pane, i) => <i class:list={{ lit: pane === "#" }} style={`--i:${i * 37 % 11}`}></i>)}
     </div>
     <div class="note">
-      <h1>Kamar ini <em>kosong.</em></h1>
-      <p>Halaman yang kamu cari nggak ada atau sudah pindah. Lampunya aja yang masih nyala.</p>
+      <h1 id="nf-title">{t.h1Before}<em>{t.h1Em}</em></h1>
+      <p id="nf-body">{t.body}</p>
       <div class="actions">
-        <a class="primary" href="/">Balik ke kamar</a>
-        <a href="/#belajar">Lihat peta belajar</a>
+        <a class="primary" id="nf-home" href="/">{t.home}</a>
+        <a id="nf-map" href="/#belajar">{t.map}</a>
       </div>
     </div>
   </main>
   <Footer />
 </Page>
+<script>
+  import { copy } from "../lib/i18n";
+  const isEn = location.pathname.startsWith("/en") || (() => { try { return localStorage.getItem("rpn.lang") === "en"; } catch { return false; } })();
+  if (isEn) {
+    const t = copy.en.notFound;
+    document.documentElement.lang = "en";
+    document.title = t.title;
+    const h1 = document.querySelector("#nf-title")!;
+    h1.innerHTML = `${t.h1Before}<em>${t.h1Em}</em>`;
+    document.querySelector("#nf-body")!.textContent = t.body;
+    const home = document.querySelector<HTMLAnchorElement>("#nf-home")!;
+    home.textContent = t.home;
+    home.href = "/en/";
+    const map = document.querySelector<HTMLAnchorElement>("#nf-map")!;
+    map.textContent = t.map;
+    map.href = "/en/#belajar";
+  }
+</script>
 <style>
   main { min-height:calc(100svh - 85px); display:grid; align-content:center; gap:clamp(32px,5vw,64px); padding:100px 7vw 56px; outline:none; background:var(--grain),radial-gradient(ellipse 70% 60% at 50% 30%,#2320a8,transparent),var(--bg); }
   .facade { display:grid; grid-template-columns:repeat(11,1fr); gap:clamp(3px,.7vw,9px); width:min(100%,860px); padding:clamp(8px,1.4vw,18px); background:#1b1a66; box-shadow:0 0 0 3px #5b63d8; }

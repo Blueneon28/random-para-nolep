@@ -235,6 +235,18 @@ async fn a_reset_link_works_once_and_signs_everyone_out(db: PgPool) {
 }
 
 #[sqlx::test]
+async fn a_reset_letter_is_in_the_language_of_the_screen(db: PgPool) {
+    let app = server(&db, 100);
+    join(&app, "bahasa@contoh.test").await;
+    for lang in [json!("en"), json!("id"), Value::Null] {
+        assert_eq!(post(&app, "/api/forgot", None, json!({ "email": "bahasa@contoh.test", "lang": lang })).await.status, 204);
+    }
+    let letters: Vec<(String, bool)> = sqlx::query_as("SELECT subject, body LIKE '%http://app.test/?lang=en#/atur-ulang/%' FROM mails ORDER BY id").fetch_all(&db).await.unwrap();
+    let ours = ("Atur ulang kata sandi".to_string(), false);
+    assert_eq!(letters, [("Reset your password".to_string(), true), ours.clone(), ours]);
+}
+
+#[sqlx::test]
 async fn a_letter_waits_when_the_mail_service_is_down(db: PgPool) {
     let app = server(&db, 100);
     join(&app, "surat@contoh.test").await;

@@ -1,4 +1,5 @@
 /** What a reply may say about a program: only what is found in the code, or shown on the screen. */
+import { bi } from "../lib/lang";
 import { result, trace, type Value } from "../toys/run";
 
 /** The code without its texts and comments, where a name would only be a word. */
@@ -6,7 +7,7 @@ export const bare = (code: string) => code.replace(/\/\/.*|"[^"\n]*"|'[^'\n]*'/g
 /** Made, but used nowhere else in the program. */
 export const idle = (code: string, name: string) => (bare(code).match(new RegExp(`\\b${name}\\b`, "g"))?.length ?? 0) === 1;
 /** What stands on the screen, short enough for a reply. */
-export const told = (shown: string[]) => shown.length ? `${shown.slice(0, 4).map((one) => one.trim() || "baris kosong").join(", ")}${shown.length > 4 ? `, dan ${shown.length - 4} lagi` : ""}` : "belum ada";
+export const told = (shown: string[]) => shown.length ? `${shown.slice(0, 4).map((one) => one.trim() || bi("baris kosong", "blank line")).join(", ")}${shown.length > 4 ? bi(`, dan ${shown.length - 4} lagi`, `, and ${shown.length - 4} more`) : ""}` : bi("belum ada", "nothing yet");
 /** What a name of the program itself starts with, also where that is worked out, such as 80 + 20. */
 export const startOf = (code: string, name: string): Value => trace(code).steps.flatMap(({ calls }) => calls[0]!.holds).find((one) => one.name === name)?.value;
 /** What is written inside the first loop, or nothing where there is none. */
@@ -33,6 +34,6 @@ export const sentTo = (code: string, name: string) => result(code.replace(new Re
 /** The half sentence for values that differ from the task, to follow what is right already. Nothing when they all fit. */
 export function unlike(...values: [name: string, got: unknown, want: string | number | boolean][]) {
   const off = values.filter(([, got, want]) => got !== want), quoted = off.find(([, got, want]) => typeof got === "string" && typeof want !== "string");
-  if (quoted) return `"${quoted[1]}" pakai tanda kutip itu teks. Isi ${quoted[0]} harusnya ${quoted[2]}, tanpa tanda kutip.`;
-  return off.length ? `isi awalnya belum cocok. ${off.map(([name, , want], i) => `${name}${i ? "" : " harusnya"} ${typeof want === "string" ? `"${want}"` : want}`).join(", dan ")}.` : undefined;
+  if (quoted) return bi(`"${quoted[1]}" pakai tanda kutip itu teks. Isi ${quoted[0]} harusnya ${quoted[2]}, tanpa tanda kutip.`, `"${quoted[1]}" in quotes is text. ${quoted[0]} should be ${quoted[2]}, without quotes.`);
+  return off.length ? bi(`isi awalnya belum cocok. ${off.map(([name, , want], i) => `${name}${i ? "" : " harusnya"} ${typeof want === "string" ? `"${want}"` : want}`).join(", dan ")}.`, `the starting values don't match yet. ${off.map(([name, , want], i) => `${name}${i ? "" : " should be"} ${typeof want === "string" ? `"${want}"` : want}`).join(", and ")}.`) : undefined;
 }

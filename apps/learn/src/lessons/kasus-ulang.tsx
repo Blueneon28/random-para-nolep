@@ -1,4 +1,5 @@
 import { type Display, type Experiment, picture } from "./Experiment";
+import { bi } from "../lib/lang";
 
 /** What a wrong choice believes, without the numbers of the case, so the notes can see it come back another day. */
 type Belief = readonly [thought: string, truth: string];
@@ -35,20 +36,20 @@ const judge = ({ belief }: Choice) => belief ? { thought: belief[0], truth: beli
 /** A miss goes on with the next state, never with the same question. */
 export function play(one: Case, turn: number): Experiment {
   const now = one.variants[turn % one.variants.length]!;
-  const again = [{ label: "Coba keadaan lain", next: () => play(one, turn + 1) }];
+  const again = [{ label: bi("Coba keadaan lain", "Try another case"), next: () => play(one, turn + 1) }];
   return {
     feedback: "guess", ask: now.ask, more: now.more, task: now.task, says: now.says, display: now.before,
     moves: now.choices.map((choice) => {
       const stuck = !!choice.miss && now.stuck;
       const found = choice.found ?? (stuck || now.found), display = choice.after ?? (stuck ? now.before : now.after);
       return { label: choice.label, assessment: judge(choice), next: (): Experiment => choice.miss
-        ? { ask: found, more: choice.miss, display, says: "Lho, kok begitu?", moves: again }
+        ? { ask: found, more: choice.miss, display, says: bi("Lho, kok begitu?", "Wait, why did that happen?"), moves: again }
         // The verdict has a screen of its own, or it reads as one on the question below it.
-        : { ask: found, more: "Hasilnya terlihat di gambar.", task: "Sekarang cari sebabnya.", display, says: "Tepat!", moves: [{ label: "Cari sebabnya", next: () => ({
-          ask: found, task: now.why ?? one.whys?.[turn % one.variants.length] ?? "", display, says: "Kenapa, ya?", moves: now.reasons.map((reason) => ({
+        : { ask: found, more: bi("Hasilnya terlihat di gambar.", "The result is shown in the picture."), task: bi("Sekarang cari sebabnya.", "Now find out why."), display, says: bi("Tepat!", "Spot on!"), moves: [{ label: bi("Cari sebabnya", "Find out why"), next: () => ({
+          ask: found, task: now.why ?? one.whys?.[turn % one.variants.length] ?? "", display, says: bi("Kenapa, ya?", "Hmm, why?"), moves: now.reasons.map((reason) => ({
             label: reason.label, assessment: judge(reason), next: (): Experiment => reason.miss
-              ? { ask: "Hasilnya tepat, sebabnya belum.", more: reason.miss, display, says: "Bukan itu.", moves: again }
-              : { ask: one.same.ask, more: one.same.more, display: beside(one.same.lesson, one.same.today), says: "Mirip, ya!", complete: true },
+              ? { ask: bi("Hasilnya tepat, sebabnya belum.", "Right result, not the right reason yet."), more: reason.miss, display, says: bi("Bukan itu.", "Not that one."), moves: again }
+              : { ask: one.same.ask, more: one.same.more, display: beside(one.same.lesson, one.same.today), says: bi("Mirip, ya!", "Pretty similar!"), complete: true },
           })),
         }) }] } };
     }),

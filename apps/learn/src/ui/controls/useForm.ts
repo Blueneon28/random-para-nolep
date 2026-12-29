@@ -1,10 +1,11 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Refused } from "../../lib/account";
+import { bi } from "../../lib/lang";
 
 /** Complaints by the name of the field. "form" is about all of it. */
 export type Errors = Record<string, string | undefined>;
-const NO_SERVER = "Servernya nggak menjawab. Isianmu masih ada, coba lagi sebentar.";
-const BUSY = "Kebanyakan percobaan. Tunggu beberapa menit, lalu coba lagi.";
+const noServer = () => bi("Servernya nggak menjawab. Isianmu masih ada, coba lagi sebentar.", "The server didn't answer. Your input is still here. Try again in a moment.");
+const busyMsg = () => bi("Kebanyakan percobaan. Tunggu beberapa menit, lalu coba lagi.", "Too many attempts. Wait a few minutes, then try again.");
 
 /** A named field error replaces the general one. */
 const clean = (errors: Errors): Errors => (Object.keys(errors).length ? { form: undefined, ...errors } : {});
@@ -62,8 +63,8 @@ export function useForm(
         const code = error instanceof Refused ? error.code : 0;
         setErrors(
           code === 429
-            ? { form: BUSY }
-            : { form: NO_SERVER, ...(code && { form: "Ada yang salah di server. Coba lagi sebentar." }), ...clean(explain(code)) },
+            ? { form: busyMsg() }
+            : { form: noServer(), ...(code && { form: bi("Ada yang salah di server. Coba lagi sebentar.", "Something went wrong on the server. Try again in a moment.") }), ...clean(explain(code)) },
         );
       } finally {
         setBusy(false);

@@ -39,7 +39,7 @@ const REMARK = "Di HP kecil menunya keluar layar.\nCek lebar gambarnya.";
 /** Route, what is saved or signed in, and what to do to get there. */
 const SCREENS = {
   "menu baru": [""], "menu jalan": ["", { user: me, saved: passed("penjawab", "isi"), places: at("struktur", 3) }],
-  "menu pengaturan": ["", {}, press("Pengaturan tampilan")],
+  "menu pengaturan": ["", {}, press("Pengaturan tampilan dan bahasa")],
   "skill tree": ["skill", { saved: known }], "skill tree baru": ["skill"], "skill daftar": ["skill", { saved: known }, press("Versi teks")], "skill cari": ["skill", { saved: known }, press("Cari materi")],
   "catatan kosong": ["catatan"], "catatan": ["catatan", { saved: [...known, note("isi", "judul", "guess", { ok: false, thought: "Judul ditulis pakai p", truth: "Judul utama pakai h1" })] }],
   "kamus kosong": ["kamus"], kamus: ["kamus", { saved: known }],

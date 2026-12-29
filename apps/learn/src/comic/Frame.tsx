@@ -1,4 +1,5 @@
 import { type ReactNode, type RefObject, useLayoutEffect, useRef } from "react";
+import { tx, txNode, useBi } from "../lib/lang";
 import { isCalm, useSettings } from "../lib/settings";
 import { Portrait } from "./Portrait";
 import type { Cat, Mood } from "./draw";
@@ -9,9 +10,10 @@ import css from "./Comic.module.css";
 
 /** With feedback, its mark stands large behind the cat. */
 export function Actor({cat,mood,feedback,children}:{cat:Cat;mood:Mood;feedback?:Feedback;children:ReactNode}) {
+  useBi();
   return <section className={cat==="Dini"?css.dini:css.raka} data-mood={mood}>
     {feedback && <Mark of={feedback} className={css.behind}/>}
-    <p><b>{cat}</b>{children}</p>
+    <p><b>{cat}</b>{txNode(children)}</p>
     <div className={css.actor}><Portrait cat={cat} mood={mood}/></div>
   </section>;
 }
@@ -43,6 +45,7 @@ type FrameProps = {
 };
 /** The page of a comic: panels, then the boxed instruction and what can be pressed. */
 export function Frame({part,shot,stage,children,status,actions,focus,turn,feedback,count,tools,back,hint,reading}:FrameProps) {
+  const bi = useBi();
   const buttons=useRef<HTMLDivElement>(null), page=useRef<HTMLElement>(null);
   useLayoutEffect(()=>{
     if(focus!==null && !document.querySelector("dialog[open]")) buttons.current?.querySelector("button")?.focus({preventScroll:true});
@@ -61,17 +64,20 @@ export function Frame({part,shot,stage,children,status,actions,focus,turn,feedba
   return <article ref={page} className={`${css.comic} ${tones.tones}`} data-comic={part} data-feedback={feedback} data-tools={tools || undefined} data-reading={reading || undefined} data-back={back || count || hint ? true : undefined}>
     <div ref={stage} className={css.panels} data-shot={shot}>{children}</div>
     <div className={css.dock}>
-      <div role="status">{(count || feedback) && <><span className={css.edge}>{count && <b>{count}</b>}{feedback && <Tag key={turn ?? focus} of={feedback}/>}</span>{" "}</>}{status}
-        {back && <button type="button" className={css.back} aria-label="Tadi, lihat layar sebelumnya" onClick={back}><span>‹ Tadi</span></button>}
-        {hint && <button type="button" className={`${css.back} ${css.help}`} onClick={hint.open}><span><Mark of="hint"/>{hint.label}</span></button>}</div>
-      <div ref={buttons} className={css.actions}>{actions}</div>
+      <div role="status">{(count || feedback) && <><span className={css.edge}>{count && <b>{tx(count)}</b>}{feedback && <Tag key={turn ?? focus} of={feedback}/>}</span>{" "}</>}{txNode(status)}
+        {back && <button type="button" className={css.back} aria-label={bi("Tadi, lihat layar sebelumnya", "Back, view previous screen")} onClick={back}><span>{bi("‹ Tadi", "‹ Back")}</span></button>}
+        {hint && <button type="button" className={`${css.back} ${css.help}`} onClick={hint.open}><span><Mark of="hint"/>{tx(hint.label)}</span></button>}</div>
+      <div ref={buttons} className={css.actions}>{txNode(actions)}</div>
     </div>
   </article>;
 }
 
 /** Answers to pick from. The ones that were wrong stay marked. */
-export const Answers = ({list,missed,onPick}:{list:string[];missed:(i:number)=>boolean;onPick:(i:number)=>void}) => <>{list.map((text,i)=>
-  <button key={text} aria-pressed={missed(i)} onClick={()=>onPick(i)}><span aria-hidden="true">{missed(i)?"×":String.fromCharCode(65+i)}</span>{text}</button>)}</>;
+export const Answers = ({list,missed,onPick}:{list:string[];missed:(i:number)=>boolean;onPick:(i:number)=>void}) => {
+  useBi();
+  return <>{list.map((text,i)=>
+    <button key={text} aria-pressed={missed(i)} onClick={()=>onPick(i)}><span aria-hidden="true">{missed(i)?"×":String.fromCharCode(65+i)}</span>{tx(text)}</button>)}</>;
+};
 
 type Animate = (selector:string,frames:Keyframe[],duration:number)=>Animation;
 /** Plays one move for each new key and then calls done. Without motion it is done at once. */

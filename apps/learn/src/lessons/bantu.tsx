@@ -1,3 +1,4 @@
+import { bi, tx } from "../lib/lang";
 import { Box, Memory, type View } from "../toys/Machine";
 import { type Broke, type Step, stepAt } from "../toys/run";
 import css from "./bantu.module.css";
@@ -13,8 +14,8 @@ export const Moment = ({ step, ...view }: { step?: Step } & View) => <div classN
 /** What a program remembers after its last line, with arrays and objects by themselves and an arrow from every name that points at one. */
 export const Pointing = ({ code, lost }: { code: string; lost?: boolean }) => <Moment step={stepAt(code, code.split("\n").length)} apart lost={lost} />;
 /** What went wrong in the words of the engine, with the way out this exercise knows instead of the general one. */
-export const stopped = ({ line, text }: Broke, more: string) => <><b>Baris {line}.</b> {text.split(/(?<=\.) /)[0]} {more}</>;
+export const stopped = ({ line, text }: Broke, more: string) => <><b>{bi(`Baris ${line}.`, `Line ${line}.`)}</b> {tx(text.split(/(?<=\.) /)[0]!, "global")} {tx(more)}</>;
 /** The same for calls without an end. The engine counts them, and here they get their name. */
-export const overflow = ({ line }: Broke, why: string) => <><b>Baris {line}.</b> Stack overflow. {why}</>;
+export const overflow = ({ line }: Broke, why: string) => <><b>{bi(`Baris ${line}.`, `Line ${line}.`)}</b> Stack overflow. {tx(why)}</>;
 /** The example of a card where every choice is told in one sentence. */
 export const says = (label: string, options: [choice: string, means: string][]) => () => <Try label={label} options={options.map(([choice]) => [choice, choice])}>{(choice) => <p>{options.find(([one]) => one === choice)![1]}</p>}</Try>;

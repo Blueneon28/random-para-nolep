@@ -1,12 +1,17 @@
 ---
-import { topics } from "../lib/topics";
+import { copy, type Lang } from "../lib/i18n";
+import { topicsFor } from "../lib/topics";
+interface Props { lang?: Lang }
+const { lang = "id" } = Astro.props;
+const t = copy[lang].topicMap;
+const topics = topicsFor(lang);
 ---
 <section class="topics" aria-labelledby="pilih">
   <div class="intro">
-    <h2 id="pilih">Mau belajar <em>apa?</em></h2>
-    <p>Pilih bidang yang bikin kamu penasaran. Tiap bidang punya satu contoh soal yang bisa langsung kamu coba.</p>
+    <h2 id="pilih">{t.heading} <em>{t.headingEm}</em></h2>
+    <p>{t.sub}</p>
   </div>
-  <nav class="map" aria-label="Pilih contoh latihan">
+  <nav class="map" aria-label={t.aria}>
     <svg viewBox="0 0 600 400" preserveAspectRatio="none" aria-hidden="true">
       <path d="M100 100H500M100 300H500M300 100V300M100 100V300M500 100V300"/>
       <path class="junction" d="M100 200H500M200 100V300M400 100V300"/>

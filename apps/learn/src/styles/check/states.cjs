@@ -45,7 +45,7 @@ function statesFor({ all, web }) {
   add("menu-akun", "", { saved: passed(EVERY), user: someone });
   add("menu-ujian", "", { saved: passed(PART1), server: true });
   add("menu-proyek", "", { saved: passed([...EVERY, ...EXAMS]), user: newcomer });
-  add("pengaturan", "", {}, [["buka", press("Pengaturan tampilan")], ["fokus", key("Tab")]]);
+  add("pengaturan", "", {}, [["buka", press(/^Pengaturan tampilan/)], ["fokus", key("Tab")]]);
   add("catatan", "catatan");
   add("catatan-isi", "catatan", { saved: [...known, ...wrong] });
 

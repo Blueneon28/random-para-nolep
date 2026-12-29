@@ -22,7 +22,7 @@ Nggak ada pilihan role, perintah, database, atau pembacaan chat. Akun Discord ba
 - `bun test` di `apps/bot`: 3 lolos, di Bun 1.3.14 dan 1.5.0. Isinya jawaban benar, salah, pencetan ganda, role gagal diberikan, dan sapaan gagal dikirim.
 - Pemeriksaan tipe dengan TypeScript 7.1.2 lolos.
 - `.env` kosong dan token salah: bot berhenti dengan pesan yang jelas.
-- `bun test` di `apps/learn`: 419 lolos dan 10 gagal. Sepuluh yang sama juga gagal di `bf32200` tanpa perubahan ini, dijalankan di macOS. Isinya tes simulasi Git dan tes program JavaScript. Penyebabnya belum dicari.
+- `bun test` di `apps/learn`: 419 lolos dan 10 gagal. Sepuluh yang sama juga gagal di `bf32200` tanpa perubahan ini, dijalankan di macOS. Isinya tes simulasi Git dan tes program JavaScript. Penyebabnya belum dicari. Sesudah `577f277` digabungkan: 427 lolos dan 10 yang sama gagal.
 
 - Di server RPN, 30 Desember 2026, dijalankan dari laptop: bot menyala, panel terkirim ke `#verifikasi`, dan tombolnya menjawab anggota yang sudah punya role.
 

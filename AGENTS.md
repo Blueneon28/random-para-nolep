@@ -11,6 +11,7 @@
 
 - Sebelum membuat animasi Learn, memilih renderer, atau mengoptimalkan efek untuk HP kelas bawah, baca [panduan Canvas 2D](docs/canvas-2d.md).
 - Menyusun layar atau materi baru: baca "Putting a screen together" di [DESIGN.md](DESIGN.md). Pakai komponen yang sudah ada. Warna baru harus jadi token.
+- Teks baru ditulis dalam dua bahasa di perubahan yang sama. Tempatnya ada di "Dua bahasa" di [docs/frontend-architecture.md](docs/frontend-architecture.md).
 - Mengubah, memindahkan atau menghapus CSS: cek akhir batch membandingkan aturan yang menang dengan versi asal. Tulis di tiket apa yang sengaja diubah, supaya koordinator bisa menjelaskan tiap baris `BEDA`. Jangan membuat pembanding sendiri. Caranya di [styles/README.md](apps/learn/src/styles/README.md).
 - Mencari bagian kode, atau bingung di mana menaruh sesuatu: mulai dari [docs/frontend-architecture.md](docs/frontend-architecture.md).
 

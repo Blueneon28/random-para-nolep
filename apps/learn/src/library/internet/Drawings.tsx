@@ -58,3 +58,15 @@ export function Lengths({ centimetres }: { centimetres: number }) {
 
 /** A row of pixels: b for blue sky, k for dark roof, y for a lit window. */
 export const Row = ({ cells }: { cells: string }) => <div className={css.cells} aria-hidden="true">{[...cells].map((cell, i) => <i key={i} data-ink={cell} />)}</div>;
+
+/** Two roads from Jakarta to Makassar, what each part costs, and the one that is taken. */
+export function Roads({ by, broken }: { by?: "Surabaya" | "Balikpapan"; broken: boolean }) {
+  const line = (d: string, used: boolean, cut = false) => <path d={d} className={used ? css.curve : css.thin} strokeDasharray={cut ? "3 7" : undefined} />;
+  return <svg className={css.graph} viewBox="0 0 300 150" role="img" aria-label={`${by ? `Jalur yang digunakan melalui ${by}` : "Belum ada jalur yang digunakan"}${broken ? ". Surabaya ke Makassar terputus" : ""}`}>
+    {line("M30 75L150 25", by === "Balikpapan")}{line("M150 25L270 75", by === "Balikpapan")}
+    {line("M30 75L150 125", by === "Surabaya")}{line("M150 125L270 75", by === "Surabaya", broken)}
+    {[[30, 75], [150, 25], [270, 75], [150, 125]].map(([x, y]) => <circle key={`${x} ${y}`} cx={x} cy={y} r="7" className={css.inkDark} />)}
+    <text x="0" y="101">Jakarta</text><text x="150" y="12" textAnchor="middle">Balikpapan</text><text x="300" y="101" textAnchor="end">Makassar</text><text x="150" y="148" textAnchor="middle">Surabaya</text>
+    <text x="80" y="42" textAnchor="middle">8</text><text x="220" y="42" textAnchor="middle">3</text><text x="80" y="118" textAnchor="middle">4</text><text x="220" y="118" textAnchor="middle">{broken ? "putus" : "5"}</text>
+  </svg>;
+}

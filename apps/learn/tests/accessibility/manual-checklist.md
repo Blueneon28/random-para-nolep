@@ -52,11 +52,11 @@ Target utama awal: `#/gaya` (grup `Menu`, `Formulir`, `Progres`) serta `<dialog 
 
 ## 3. Skenario Uji `<dialog class="settings">` (`.gear` — Pengaturan Tampilan)
 
-1. Arahkan fokus keyboard ke tombol `.gear` (`"Pengaturan tampilan"`).
-   - **Harus diumumkan**: tombol, nama `"Pengaturan tampilan"`, status popup/dialog (`aria-haspopup="dialog"`).
+1. Arahkan fokus keyboard ke tombol `.gear` (`"Pengaturan tampilan dan bahasa"`).
+   - **Harus diumumkan**: tombol, nama `"Pengaturan tampilan dan bahasa"`, status popup/dialog (`aria-haspopup="dialog"`).
 2. Tekan `Enter` atau `Space`:
    - Dialog terbuka sebagai modal (`showModal()`).
-   - Screen reader mengumumkan dialog bernama `"Tampilan"` (`aria-labelledby="settings"`).
+   - Screen reader mengumumkan dialog bernama `"Pengaturan"` (`aria-labelledby="settings"`).
    - Konten latar belakang (`.tools`, `<nav>`, `<main>`) menjadi inert dan **tidak bisa** dicapai dengan panah Browse mode maupun `Tab`.
 3. Tekan `Tab` dan `Shift+Tab` berulang kali di dalam dialog:
    - Pastikan seluruh tombol dalam 3 `<fieldset>` (`Tekstur`, `Gerak`, `Ukuran huruf`) dan tombol `Selesai` dapat dijangkau.
@@ -66,7 +66,7 @@ Target utama awal: `#/gaya` (grup `Menu`, `Formulir`, `Progres`) serta `<dialog 
    - Saat dialog terbuka di atas `Menu`, tekan `ArrowDown` dan `ArrowUp` berkali-kali.
    - **Verifikasi**: Pilihan baris di `Menu` di belakang dialog **tidak berubah** dan fokus tetap di dalam dialog.
 5. Tutup dialog dengan `Escape`, lalu ulangi buka dan tutup dengan tombol `Selesai`:
-   - **Verifikasi wajib**: Setelah dialog tertutup di kedua cara tersebut, fokus keyboard kembali persis ke tombol `.gear` (`"Pengaturan tampilan"`).
+   - **Verifikasi wajib**: Setelah dialog tertutup di kedua cara tersebut, fokus keyboard kembali persis ke tombol `.gear` (`"Pengaturan tampilan dan bahasa"`).
 
 ---
 

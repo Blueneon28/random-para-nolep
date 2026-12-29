@@ -8,16 +8,20 @@ Hanya memuat rilis terakhir. Tiap rilis isinya ditimpa, dan riwayatnya ada di [C
 - Paling panjang 2.000 karakter, batas satu pesan Discord.
 
 ```md
-**UPDATE LOG · 29 Desember 2026, 20.36 WIB**
-Bagian 3 buku "Bagaimana Internet Bekerja?" sudah bisa dibaca. Sekarang 15 dari 48 bab.
+**UPDATE LOG · 30 Desember 2026, 01.16 WIB**
+RPN sekarang bisa dipakai dalam bahasa Inggris. Terjemahannya dikerjakan Blueneon28 lewat pull request pertama di repo RPN. Makasih banyak!
 
-**Materi baru**
-- Bab 11, Wi-Fi: titik akses, WPA2 dan WPA3, pembagian giliran di satu saluran
-- Bab 12, Switch dan alamat MAC: tabel switch, ARP, alamat MAC acak
-- Bab 13, Router dan modem rumah: ONT, gateway, alamat pribadi, keamanan router
-- Bab 14, Jaringan seluler: sel, handover, kartu SIM, sasaran 4G dan 5G menurut ITU
-- Bab 15, ISP: transit dan peering, IIX, asal alamat IP, arti "sampai dengan" di paket internet
+**Fitur baru**
+- Pilihan bahasa Indonesia dan Inggris di halaman depan dan app belajar
+- Yang sudah berbahasa Inggris: 88 materi beserta tes ulangnya, ujian, proyek, kamus, catatan, dan semua layar
+- Ganti bahasa di tengah latihan nggak menghapus kode yang sudah diketik
+- Di laptop tombolnya di bilah atas. Di HP ada di bawah daftar menu utama, atau lewat pengaturan
 
-Baca di sini: https://learn.randomparanolep.org/library
-Ada kalimat yang bikin bingung atau fakta yang keliru? Lapor di sini.
+**Improvement**
+- Email lupa kata sandi mengikuti bahasa layar saat diminta
+
+Isi buku "Bagaimana Internet Bekerja?" masih bahasa Indonesia.
+
+Coba di sini: https://learn.randomparanolep.org/?lang=en
+Ada bahasa Inggris yang aneh atau kalimat yang masih bahasa Indonesia? Lapor di sini.
 ```

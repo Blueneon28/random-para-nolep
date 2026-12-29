@@ -1,18 +1,23 @@
 ---
+import { ABOUT_PATH, copy, HOME_PATH, type Lang } from "../lib/i18n";
 import { community, donate } from "../lib/links";
 import Discord from "./Discord.astro";
+interface Props { lang?: Lang }
+const { lang = "id" } = Astro.props;
+const t = copy[lang].footer;
+const base = HOME_PATH[lang];
 ---
 <footer>
   <div class="top">
-    <p class="say"><time id="clock" hidden></time><span id="greeting">Satu soal dulu, baru lanjut scroll.</span></p>
-    <nav aria-label="Navigasi bawah">
-      <a href="/#belajar">Peta belajar</a>
-      <a href="/#latihan">Coba soal</a>
-      <a href="/#filosofi">Kenapa RPN ada</a>
-      <a href="/tentang/">Tentang kami</a>
+    <p class="say"><time id="clock" hidden></time><span id="greeting">{t.defaultGreeting}</span></p>
+    <nav aria-label={t.navAria}>
+      <a href={`${base}#belajar`}>{t.map}</a>
+      <a href={`${base}#latihan`}>{t.practice}</a>
+      <a href={`${base}#filosofi`}>{t.why}</a>
+      <a href={ABOUT_PATH[lang]}>{t.about}</a>
       <div class="join">
-        {community && <Discord href={community}>Gabung Discord</Discord>}
-        <a href={donate} target="_blank" rel="noopener">Donasi<span class="unseen"> (Saweria, buka tab baru)</span></a>
+        {community && <Discord href={community} lang={lang}>{t.discord}</Discord>}
+        <a href={donate} target="_blank" rel="noopener">{t.donate}<span class="unseen">{t.donateSr}</span></a>
       </div>
     </nav>
   </div>
@@ -20,27 +25,21 @@ import Discord from "./Discord.astro";
     <div class="cat"></div>
     <p class="wordmark">Random Para Nolep</p>
   </div>
-  <p class="line">Belajar IT gratis dan non-profit, dari kamar masing-masing. <a href="#">Balik ke atas</a></p>
+  <p class="line">{t.tagline} <a href="#">{t.top}</a></p>
 </footer>
 
 <script>
+  import { copy } from "../lib/i18n";
   // The cat knows what time it is where the visitor is.
+  const lang = document.documentElement.lang === "en" ? "en" : "id";
   const clock = document.querySelector<HTMLTimeElement>("#clock")!;
   const greeting = document.querySelector("#greeting")!;
-  const lines: [until: number, text: string][] = [
-    [4, "Masih melek juga? Satu soal, habis itu tidur."],
-    [6, "Udah mau pagi. Istirahat dulu, soalnya nggak ke mana-mana."],
-    [11, "Pagi. Satu soal sebelum mulai scroll?"],
-    [15, "Siang-siang gini enaknya satu soal pendek."],
-    [18, "Udah sore. Hari ini belajar apa?"],
-    [22, "Malam. Waktunya ngulik pelan-pelan."],
-    [24, "Udah malam banget. Satu soal lagi, terus tidur ya."],
-  ];
+  const lines = copy[lang].footer.greetings;
   function tell() {
     const now = new Date();
     const time = [now.getHours(), now.getMinutes()].map((part) => String(part).padStart(2, "0"));
     clock.dateTime = time.join(":");
-    clock.textContent = time.join(".");
+    clock.textContent = time.join(lang === "en" ? ":" : ".");
     clock.hidden = false;
     greeting.textContent = lines.find(([until]) => now.getHours() < until)![1];
   }

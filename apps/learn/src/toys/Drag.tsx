@@ -1,4 +1,5 @@
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useRef } from "react";
+import { useBi } from "../lib/lang";
 import css from "./Drag.module.css";
 
 type Props = {
@@ -23,6 +24,7 @@ export const Grip = ({ tone, children }: { tone?: "pink"; children: ReactNode })
 
 /** A distance you can grab. It is also a slider, so arrow keys do the same job. */
 export function Drag({ label, value, min, max, axis, of, at: place, step: size = 1, ratio = 1, onChange }: Props) {
+  const bi = useBi();
   const from = useRef<{ at: number; value: number } | null>(null);
   const clamp = (next: number) => Math.min(max, Math.max(min, Math.round(next)));
   const at = (event: PointerEvent) => (axis === "x" ? event.clientX : event.clientY);
@@ -44,7 +46,7 @@ export function Drag({ label, value, min, max, axis, of, at: place, step: size =
       aria-valuemin={min}
       aria-valuemax={max}
       aria-valuenow={value}
-      aria-valuetext={`${value} piksel`}
+      aria-valuetext={bi(`${value} piksel`, `${value} pixels`)}
       onKeyDown={key}
       onPointerDown={(event) => {
         event.currentTarget.setPointerCapture(event.pointerId);

@@ -3,6 +3,7 @@ import { Theory } from "../learning/cards";
 import { Frame, Moves, Reply, Task } from "../learning/Frame";
 import { useHints } from "../learning/useHints";
 import { journal } from "../lib/journal";
+import { tx, txNode, useBi, usePack } from "../lib/lang";
 import { isCalm } from "../lib/settings";
 
 export type SceneProps = { lesson: string; onNext: () => void };
@@ -69,7 +70,9 @@ function useHintInSight(open: number) {
 }
 
 /** One scene of a lesson: the shared frame, with what this answer means and what goes in the journal. */
-export function Scene({ lesson, id, ask, todo, step, guess, more, solved, say, miss, hit, hints = [], hintLabel, onHint, action, next = "Lanjut", card, onNext, children, ...frame }: FrameProps) {
+export function Scene({ lesson, id, ask, todo, step, guess, more, solved, say, miss, hit, hints = [], hintLabel, onHint, action, next = "Lanjut", card, onNext, children, title, controls, ...frame }: FrameProps) {
+  const bi = useBi();
+  usePack(lesson);
   const theory = useContext(Theory), clues = useHints(hints);
   const help = !solved && card !== undefined && !!theory.cards[card];
   useSolved(lesson, id, solved);
@@ -80,13 +83,13 @@ export function Scene({ lesson, id, ask, todo, step, guess, more, solved, say, m
     journal.add({ lesson, scene: id, kind: "hint" });
   };
   return (
-    <Frame {...frame} solved={solved}
-      task={<Task ask={ask} todo={todo} step={step} done={solved && !more} guess={guess} />}
-      reply={<Reply tone={solved || hit ? "right" : miss || help ? "wrong" : undefined} hints={solved ? [] : clues.open}>{say}</Reply>}
-      moves={<Moves solved={solved} next={next} onNext={onNext} action={action}
-        hint={!solved && clues.more ? { label: hintLabel ?? (clues.used ? "Petunjuk lagi" : "Petunjuk"), open: openHint } : undefined}
+    <Frame {...frame} title={tx(title, lesson)} controls={txNode(controls, lesson)} solved={solved}
+      task={<Task ask={ask} todo={todo} step={step} done={solved && !more} guess={guess} scope={lesson} />}
+      reply={<Reply tone={solved || hit ? "right" : miss || help ? "wrong" : undefined} hints={solved ? [] : clues.open} scope={lesson}>{say}</Reply>}
+      moves={<Moves solved={solved} next={next === "Lanjut" ? bi("Lanjut", "Continue") : tx(next, lesson)} onNext={onNext} action={action} scope={lesson}
+        hint={!solved && clues.more ? { label: hintLabel ? tx(hintLabel, lesson) : (clues.used ? bi("Petunjuk lagi", "Another hint") : bi("Petunjuk", "Hint")), open: openHint } : undefined}
         theory={help ? () => theory.open(card!) : undefined} />}>
-      {children}
+      {txNode(children, lesson)}
     </Frame>
   );
 }

@@ -1,5 +1,7 @@
 import { type Lesson, isComputer, lessons } from "./lessons";
 import { examId, exams } from "./lessons/kasus-ujian";
+import { examTitle, lessonName } from "./lib/en/meta";
+import { bi } from "./lib/lang";
 import { type Entry, wrongGuesses } from "./lib/journal";
 
 /**
@@ -25,7 +27,9 @@ const DOUBLE_TAP = 1000;
 const time = (entry: Entry) => Date.parse(entry.at);
 const nameOf = (id: string) => {
   const part = Object.keys(exams).find((one) => examId(one) === id);
-  return part ? `Ujian ${exams[part]!.name}` : lessons.find((lesson) => lesson.id === id)?.name ?? "Materi lama";
+  if (part) return bi(`Ujian ${exams[part]!.name}`, `${examTitle(part, exams[part]!.name)} exam`);
+  const found = lessons.find((lesson) => lesson.id === id);
+  return found ? lessonName(found) : "Materi lama";
 };
 
 function sinceOf(all: Entry[], last: Entry): Trace["since"] {
@@ -49,7 +53,8 @@ export function groupsOf(all: Entry[]): Group[] {
     const nol = lessons.find((one) => one.id === lesson && isComputer(one));
     const group = groups.get(lesson) ?? { id: lesson, name: nameOf(lesson), nol, guesses: [] };
     groups.set(lesson, group);
-    const key = JSON.stringify([lesson, nol && scene, thought, truth]), row = rows.get(key);
+    // A note from before has a space where one from now has a new line.
+    const key = JSON.stringify([lesson, nol && scene, thought.replace(/\s+/g, " "), truth]), row = rows.get(key);
     if (row) {
       if (!nol || row.seen - time(entry) > DOUBLE_TAP) row.guess.times++;
       row.seen = time(entry);

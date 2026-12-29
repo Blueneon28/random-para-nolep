@@ -37,7 +37,7 @@ const body: Text["body"] = {
     </Figure>
   </>,
   jauh: <>
-    <p>Cahaya di dalam serat optik juga melemah, tetapi jauh lebih sedikit daripada sinyal listrik di dalam tembaga. Kabel laut dapat mencapai ribuan kilometer, sehingga cahayanya tetap perlu diperkuat. Alat penguat dipasang di sepanjang kabel, misalnya setiap 50 kilometer.<Citation id="repeater" /></p>
+    <p>Cahaya di dalam serat optik juga melemah, tetapi jauh lebih sedikit daripada sinyal listrik di dalam tembaga. Kabel laut dapat mencapai ribuan kilometer, sehingga cahayanya tetap perlu diperkuat. Alat penguat dipasang di sepanjang kabel, biasanya sekitar setiap 70 kilometer.<Citation id="repeater" /></p>
     <p>Kapasitas serat optik sangat besar karena satu serat dapat membawa beberapa cahaya yang berbeda secara bersamaan. Perbedaannya mirip dengan perbedaan warna, meskipun cahaya ini tidak terlihat oleh mata. Setiap cahaya membawa datanya sendiri, lalu dipisahkan kembali di ujung kabel. Dengan cara ini, kapasitas kabel dapat ditambah dengan mengganti alat di kedua ujungnya, tanpa memasang kabel baru.</p>
   </>,
   rumah: <>

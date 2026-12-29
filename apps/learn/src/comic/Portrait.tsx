@@ -1,10 +1,13 @@
 import { useLayoutEffect, useRef } from "react";
+import { useBi } from "../lib/lang";
 import { isCalm, useSettings } from "../lib/settings";
 import { usePalette } from "../lib/palette";
 import { draw, interpolate, poses, sharpness, type Cat, type Mood } from "./draw";
 
+const FEELS: Record<Mood,string> = { Biasa:"Calm", Senang:"Happy", Bingung:"Puzzled", Kaget:"Surprised", Ngantuk:"Sleepy", Tidur:"Asleep" };
+
 export function Portrait({cat,mood,mini=false}:{cat:Cat;mood:Mood;mini?:boolean}) {
-  const ref = useRef<HTMLCanvasElement>(null);
+  const ref = useRef<HTMLCanvasElement>(null), bi = useBi();
   const pose = useRef(poses[mood]);
   const {texture,motion} = useSettings(), colours = usePalette();
   useLayoutEffect(()=>{
@@ -62,5 +65,5 @@ export function Portrait({cat,mood,mini=false}:{cat:Cat;mood:Mood;mini?:boolean}
       document.removeEventListener("visibilitychange",visibility);
     };
   },[cat,mood,mini,texture,motion,colours]);
-  return <canvas ref={ref} width="1" height="1" aria-hidden={mini} role={mini?undefined:"img"} aria-label={mini?undefined:cat+" · "+mood}/>;
+  return <canvas ref={ref} width="1" height="1" aria-hidden={mini} role={mini?undefined:"img"} aria-label={mini?undefined:cat+" · "+bi(mood,FEELS[mood])}/>;
 }

@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useRef } from "react";
 import { Mark } from "../ui/art/Mark";
 import { read } from "../Istilah";
+import { tx, txNode, useBi } from "../lib/lang";
 import { isCalm } from "../lib/settings";
 import { ActionButton } from "../ui/controls/Action";
 import css from "./Board.module.css";
@@ -58,13 +59,15 @@ type TaskProps = {
   done?: boolean;
   /** An answer is waited for that will be judged. Leave it out while the learner is free to try. */
   guess?: boolean;
+  scope?: string;
 };
-export function Task({ ask, todo, step, done, guess }: TaskProps) {
+export function Task({ ask, todo, step, done, guess, scope }: TaskProps) {
+  useBi();
   return (
     <div id="tugas" className="todo" aria-live="polite" aria-atomic="true" data-done={done || undefined} data-guess={(guess && !done) || undefined}>
       <div className="instruction" key={step}>
-        {ask && <div className="task">{read(ask)}</div>}
-        <p>{read(todo)}</p>
+        {ask && <div className="task">{read(ask, scope)}</div>}
+        <p>{read(todo, scope)}</p>
       </div>
     </div>
   );
@@ -72,7 +75,8 @@ export function Task({ ask, todo, step, done, guess }: TaskProps) {
 
 export type Tone = "right" | "wrong";
 /** What just happened, with the hints that are open under it. */
-export function Reply({ tone, hints = [], children }: { tone?: Tone; hints?: string[]; children?: ReactNode }) {
+export function Reply({ tone, hints = [], scope, children }: { tone?: Tone; hints?: string[]; scope?: string; children?: ReactNode }) {
+  useBi();
   // A new reply catches the eye once, also when one wrong answer follows another.
   const reply = useRef<HTMLDivElement>(null), said = useRef(""), open = useRef(0);
   useEffect(() => {
@@ -87,8 +91,8 @@ export function Reply({ tone, hints = [], children }: { tone?: Tone; hints?: str
   });
   return (
     <div className="say" role="status" ref={reply} data-tone={tone} tabIndex={hints.length ? 0 : undefined}>
-      {children}
-      {hints.map((hint) => <p className="hint" key={hint}>{read(hint)}</p>)}
+      {txNode(children, scope)}
+      {hints.map((hint) => <p className="hint" key={hint}>{read(hint, scope)}</p>)}
     </div>
   );
 }
@@ -103,15 +107,17 @@ type MovesProps = {
   action?: ReactNode;
   next: string;
   onNext: () => void;
+  scope?: string;
 };
 /** What can be pressed under the reply. Theory or an action of the scene takes the place of the way forward until it is solved. */
-export function Moves({ solved, hint, theory, action, next, onNext }: MovesProps) {
+export function Moves({ solved, hint, theory, action, next, onNext, scope }: MovesProps) {
+  const bi = useBi();
   return (
     <div className="moves">
-      {hint && !(theory && action) && <ActionButton variant="quiet" className={css.aid} onClick={hint.open}><Mark of="hint" />{hint.label}</ActionButton>}
-      {theory && <ActionButton variant="quiet" onClick={theory}>Lihat teorinya</ActionButton>}
-      {action}
-      {(solved || (!action && !theory)) && <ActionButton disabled={!solved} onClick={onNext}>{next}</ActionButton>}
+      {hint && !(theory && action) && <ActionButton variant="quiet" className={css.aid} onClick={hint.open}><Mark of="hint" />{tx(hint.label, scope)}</ActionButton>}
+      {theory && <ActionButton variant="quiet" onClick={theory}>{bi("Lihat teorinya", "See the theory")}</ActionButton>}
+      {txNode(action, scope)}
+      {(solved || (!action && !theory)) && <ActionButton disabled={!solved} onClick={onNext}>{tx(next, scope)}</ActionButton>}
     </div>
   );
 }

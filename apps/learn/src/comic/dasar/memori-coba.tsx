@@ -1,6 +1,7 @@
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { tell } from "../../Istilah";
+import { useTranslateSubtree } from "../../lib/lang";
 import { type Display, type Experiment, type Marks, picture, spaces } from "../../lessons/Experiment";
 import { Inside } from "../../ui/art";
 import { ActionButton } from "../../ui/controls/Action";
@@ -375,6 +376,8 @@ function Depth({ onDone }: { onDone: () => void }) {
   const [cell, set] = useState({ charge: FULL, news: "Muatan banyak terbaca 1. Tapi muatannya bocor sendiri. Tekan Tunggu." });
   const [answer, pick] = useState<boolean | null>(null);
   const { charge, news } = cell, level = levels[at], root = useRef<HTMLDivElement>(null);
+  // This dialog stands outside the lesson, whose own text is translated as a whole.
+  useTranslateSubtree(root, "memori");
   // Some buttons are gone once they are pressed. The next one to press takes over the focus.
   useLayoutEffect(() => {
     if (document.activeElement === document.body) root.current!.querySelector<HTMLElement>(at === LIES - 1 ? `.${css.tools} button` : `.${css.moves} button`)?.focus();

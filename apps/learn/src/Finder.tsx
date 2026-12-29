@@ -1,7 +1,8 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { type Found, find } from "./lib/find";
+import { useBi } from "./lib/lang";
 import { lookOf, type Skill, type Sub, type Trunk } from "./lib/tree";
-import { lookAt, Sign, WORDS } from "./Sign";
+import { lookAt, Sign, wordOf } from "./Sign";
 import css from "./Finder.module.css";
 
 type Spot = Trunk | Sub | Skill;
@@ -10,17 +11,19 @@ const Glass = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path fillRule="
 
 /** The way into the tree by name: a word to look for, or parent, part and skill one after the other. A choice goes to its place on the map. */
 export function Finder({ trunks, spot, open, onOpen, onPick }: { trunks: Trunk[]; spot?: Spot; open: boolean; onOpen: (open: boolean) => void; onPick: (one: Spot) => void }) {
+  const bi = useBi();
   const door = useRef<HTMLButtonElement>(null), back = useRef(false);
   const close = () => { back.current = true; onOpen(false); };
   // Only once the button can be reached again.
   useEffect(() => { if (!open && back.current) { back.current = false; door.current?.focus(); } }, [open]);
   return <>
-    <button type="button" ref={door} inert={open} className={css.door} aria-expanded={open} aria-controls={open ? "cari" : undefined} onClick={() => onOpen(!open)}><Glass /><span>Cari materi</span></button>
+    <button type="button" ref={door} inert={open} className={css.door} aria-expanded={open} aria-controls={open ? "cari" : undefined} onClick={() => onOpen(!open)}><Glass /><span>{bi("Cari materi", "Find lesson")}</span></button>
     {open && <Drawer trunks={trunks} spot={spot} onClose={close} onPick={onPick} />}
   </>;
 }
 
 function Drawer({ trunks, spot, onClose, onPick }: { trunks: Trunk[]; spot?: Spot; onClose: () => void; onPick: (one: Spot) => void }) {
+  const bi = useBi();
   const [typed, setTyped] = useState(""), field = useRef<HTMLInputElement>(null), sheet = useRef<HTMLElement>(null);
   // It opens where the map is: the parent and the part of what is chosen there.
   const holds = (one: Trunk | Sub): boolean => one.key === spot?.key || (one.kind === "trunk" ? one.subs.some(holds) : one.skills.some((skill) => skill.key === spot?.key));
@@ -41,23 +44,23 @@ function Drawer({ trunks, spot, onClose, onPick }: { trunks: Trunk[]; spot?: Spo
     return <li key={skill.key}><button type="button" className={css.skill} data-look={look} aria-current={skill.key === spot?.key || undefined} onClick={() => onPick(skill)}>
       <i className={css.sign}><Sign look={look} /></i>
       <span>{nameOf(skill)}{place && <small>{place.trunk.name} / {place.sub.name}{place.word && <> · <b>{place.word}</b></>}</small>}</span>
-      <em>{WORDS[look]}</em>
+      <em>{wordOf(look)}</em>
     </button></li>;
   };
-  const there = (one: Trunk | Sub) => <li><button type="button" className={css.there} aria-current={one.key === spot?.key || undefined} onClick={() => onPick(one)}>Lihat {one.name} di peta</button></li>;
+  const there = (one: Trunk | Sub) => <li><button type="button" className={css.there} aria-current={one.key === spot?.key || undefined} onClick={() => onPick(one)}>{bi(`Lihat ${one.name} di peta`, `Show ${one.name} on map`)}</button></li>;
   const mark = (one: Trunk | Sub) => <i className={css.mark} data-look={lookOf(one)} aria-hidden="true"><b>{one.mark}</b></i>;
 
   return (
-    <section id="cari" ref={sheet} tabIndex={-1} className={css.drawer} aria-label="Cari materi" onKeyDown={keys}>
+    <section id="cari" ref={sheet} tabIndex={-1} className={css.drawer} aria-label={bi("Cari materi", "Find lesson")} onKeyDown={keys}>
       <div className={css.top}>
-        <label className={css.field}><Glass /><input ref={field} type="search" value={typed} placeholder="Misalnya RAM" aria-label="Nama materi" enterKeyHint="search" autoComplete="off" autoCapitalize="off" spellCheck={false}
+        <label className={css.field}><Glass /><input ref={field} type="search" value={typed} placeholder={bi("Misalnya RAM", "e.g. RAM")} aria-label={bi("Nama materi", "Lesson name")} enterKeyHint="search" autoComplete="off" autoCapitalize="off" spellCheck={false}
           onChange={(event) => setTyped(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && found[0]) onPick(found[0].skill); }} /></label>
-        <button type="button" className={css.shut} onClick={onClose}>Tutup</button>
+        <button type="button" className={css.shut} onClick={onClose}>{bi("Tutup", "Close")}</button>
       </div>
-      <p className={looking ? css.count : "sr"} role="status">{!looking ? "" : found.length ? `${found.length} materi` : `Nggak ada materi yang cocok dengan “${typed.trim()}”.`}</p>
+      <p className={looking ? css.count : "sr"} role="status">{!looking ? "" : found.length ? bi(`${found.length} materi`, `${found.length} ${found.length === 1 ? "lesson" : "lessons"}`) : bi(`Nggak ada materi yang cocok dengan “${typed.trim()}”.`, `No lessons match “${typed.trim()}”.`)}</p>
       {looking ? found.length
         ? <ul className={css.rows}>{found.map((one) => skillRow(one.skill, one))}</ul>
-        : <button type="button" className={css.there} onClick={() => { setTyped(""); field.current?.focus(); }}>Hapus, lalu lihat semua materi</button>
+        : <button type="button" className={css.there} onClick={() => { setTyped(""); field.current?.focus(); }}>{bi("Hapus, lalu lihat semua materi", "Clear and show all lessons")}</button>
       : <ul className={css.rows}>{trunks.map((one) => {
         const isOpen = trunk === one.key;
         return <li key={one.key}>

@@ -123,6 +123,7 @@
 .board :global(.todo[data-guess] .instruction) { background:none; }
 .board :global(.todo[data-guess] .instruction)::before { border-color:var(--tone-guess); }
 .board :global(.todo[data-guess])::after { content:"? DUGAAN"; position:absolute; top:-10px; right:10px; padding:0 8px; background:var(--tone-guess); color:var(--on-accent); font:700 .85rem/1.45 var(--mono); pointer-events:none; }
+:global([data-lang=en]) .board :global(.todo[data-guess])::after { content:"? GUESS"; }
 @media (max-width:699px) {
   .board :global(.todo[data-guess]) { padding-top:6px; }
   .board :global(.todo[data-guess])::after { top:-12px; font-size:.75rem; }
@@ -272,6 +273,8 @@
 @media (prefers-reduced-motion:reduce) { .board :global(.say[data-tone]:not(:empty))::before { animation:none; } }
 .board :global(.say[data-tone=wrong]:not(:empty))::before { content:"BELUM"; background:var(--tone-wrong); color:var(--on-accent); }
 .board :global(.say[data-tone=right]:not(:empty))::before { content:"MANTAP"; background:var(--tone-right); color:var(--on-accent); }
+:global([data-lang=en]) .board :global(.say[data-tone=wrong]:not(:empty))::before { content:"NOT YET"; }
+:global([data-lang=en]) .board :global(.say[data-tone=right]:not(:empty))::before { content:"NICE"; }
 .board :global(.hint) { position:relative; padding:8px 10px 8px 32px; border:0; background:var(--panel); font-weight:400; }
 .board :global(.hint)::before { content:""; position:absolute; left:12px; top:1rem; width:10px; height:10px; background:var(--tone-hint); }
 .board :global(.goals) { display:flex; flex-wrap:wrap; gap:4px 16px; }

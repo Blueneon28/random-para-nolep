@@ -1,0 +1,64 @@
+---
+import { Image } from "astro:assets";
+import rooms from "../assets/plates/rooms-together.avif";
+import Page from "../layouts/Page.astro";
+import TopBar from "./TopBar.astro";
+import Footer from "./Footer.astro";
+import { ABOUT_PATH, copy, HOME_PATH, type Lang } from "../lib/i18n";
+import { donate } from "../lib/links";
+
+interface Props { lang?: Lang }
+const { lang = "id" } = Astro.props;
+const t = copy[lang].about;
+const newTab = copy[lang].newTab;
+---
+<Page lang={lang} title={t.title} description={t.desc} alternates={ABOUT_PATH}>
+  <TopBar lang={lang} page="about" />
+  <main id="isi" tabindex="-1">
+    <header>
+      <h1>{t.h1Before}<em>Random Para Nolep</em></h1>
+      <p class="lead">{t.lead}</p>
+    </header>
+    <Image src={rooms} alt={t.imgAlt} loading="eager" />
+    <article>
+      <section>
+        <h2>{t.s1Title}</h2>
+        <p>{t.s1P1}</p>
+        <p>{t.s1P2}</p>
+      </section>
+      <section>
+        <h2>{t.s2Title}</h2>
+        <p>{t.s2P1}</p>
+      </section>
+      <section>
+        <h2>{t.s3Title}</h2>
+        <p>{t.s3P1}</p>
+      </section>
+      <section>
+        <h2>{t.s4Title}</h2>
+        <p>{t.s4P1}</p>
+        <p>{t.s4P2}</p>
+      </section>
+      <section>
+        <h2>{t.s5Title}</h2>
+        <p>{t.s5Before}<a href={donate} target="_blank" rel="noopener">Saweria<span class="unseen">{newTab}</span></a>{t.s5After}</p>
+        <p>{t.s5P2}</p>
+      </section>
+      <a class="primary" href={`${HOME_PATH[lang]}#belajar`}>{t.cta}</a>
+    </article>
+  </main>
+  <Footer lang={lang} />
+</Page>
+<style>
+  main { padding:clamp(110px,12vw,170px) 7vw clamp(56px,7vw,100px); display:grid; gap:clamp(36px,5vw,72px); outline:none; }
+  h1 { max-width:16ch; font-size:clamp(2.3rem,6vw,5.6rem); line-height:1; letter-spacing:-.05em; text-transform:uppercase; text-shadow:var(--split); }
+  em { color:var(--accent); text-shadow:.035em .025em #ff38c8,.075em .07em #15033a; }
+  .lead { max-width:52ch; margin-top:24px; font-size:clamp(1.1rem,1.6vw,1.4rem); line-height:1.5; }
+  main > img { width:100%; max-width:62rem; height:auto; }
+  article { display:grid; gap:40px; max-width:44rem; }
+  h2 { font-size:clamp(1.5rem,2.6vw,2.2rem); line-height:1.1; letter-spacing:-.03em; text-transform:none; color:var(--accent); }
+  section p { margin-top:12px; font-size:1.125rem; line-height:1.7; }
+  section a { color:var(--accent); text-underline-offset:5px; }
+  section a:hover { color:white; }
+  .unseen { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+</style>

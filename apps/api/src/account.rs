@@ -123,7 +123,11 @@ fn strong(password: &str) -> Result<(), Error> {
 #[derive(Deserialize)]
 pub struct Credentials { email: String, password: String }
 #[derive(Deserialize)]
-pub struct Address { email: String }
+pub struct Address {
+    email: String,
+    /// What the screen was in. Anything but "en" gives an Indonesian letter, also from an app of before.
+    lang: Option<String>,
+}
 #[derive(Deserialize)]
 pub struct Username { username: String }
 #[derive(Deserialize)]
@@ -186,8 +190,14 @@ pub async fn forgot(State(app): State<App>, From(ip): From, Json(body): Json<Add
         let token = random()?;
         let mut tx = app.db.begin().await?;
         sqlx::query("INSERT INTO resets (token_hash, user_id, expires_at) VALUES ($1, $2, now() + interval '1 hour')").bind(digest(&token)).bind(id).execute(&mut *tx).await?;
-        let link = format!("{}/#/atur-ulang/{token}", app.settings.app_url);
-        mail::queue(&mut tx, &email, 1, "Atur ulang kata sandi", &format!("Halo,\n\nAda yang minta kata sandi baru untuk akunmu di Random Para Nolep. Bikin yang baru lewat tautan ini:\n\n{link}\n\nTautannya berlaku satu jam dan cuma bisa dipakai sekali. Kalau bukan kamu yang minta, abaikan saja. Kata sandimu nggak berubah.\n")).await?;
+        let app_url = &app.settings.app_url;
+        let (subject, letter) = if body.lang.as_deref() == Some("en") {
+            // The letter may be opened on another device, which has not been told the language.
+            ("Reset your password", format!("Hi,\n\nSomeone asked for a new password for your Random Para Nolep account. Set a new one here:\n\n{app_url}/?lang=en#/atur-ulang/{token}\n\nThe link works once and expires in one hour. If it wasn't you, ignore this email. Your password stays the same.\n"))
+        } else {
+            ("Atur ulang kata sandi", format!("Halo,\n\nAda yang minta kata sandi baru untuk akunmu di Random Para Nolep. Bikin yang baru lewat tautan ini:\n\n{app_url}/#/atur-ulang/{token}\n\nTautannya berlaku satu jam dan cuma bisa dipakai sekali. Kalau bukan kamu yang minta, abaikan saja. Kata sandimu nggak berubah.\n"))
+        };
+        mail::queue(&mut tx, &email, 1, subject, &letter).await?;
         tx.commit().await?;
     }
     Ok(StatusCode::NO_CONTENT)

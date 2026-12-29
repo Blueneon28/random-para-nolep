@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { Pane } from "../learning/Pane";
 import { journal } from "../lib/journal";
+import { tx, txNode, useBi } from "../lib/lang";
 import { isCalm } from "../lib/settings";
 import { Editor, Keys } from "../toys/Editor";
 import { Machine, type View } from "../toys/Machine";
@@ -69,11 +70,15 @@ export function useJudged(code: string, judge: Judge, where: { lesson: string; s
     else if (result?.belief) journal.add({ ...where, kind: "guess", ok: false, thought: result.belief[0], truth: result.belief[1] });
   }, [run.ended]);
   useSight(run, solved);
+  const bi = useBi();
   const goals = (result ?? judge("")).goals.map(([goal, met]): [string, boolean] => [goal, solved || (!!result && met)]);
   return { run, solved, miss: run.ended && !right && !solved, goals,
-    why: solved ? undefined : run.ended && run.broke && !result?.wrong ? <p><b>Baris {run.broke.line}.</b> {run.broke.text}</p> : run.ended && !right ? <p>{result!.wrong}</p> : undefined };
+    why: solved ? undefined : run.ended && run.broke && !result?.wrong ? <p><b>{bi("Baris", "Line")} {run.broke.line}.</b> {tx(run.broke.text, where.lesson)}</p> : run.ended && !right ? <p>{txNode(result!.wrong, where.lesson)}</p> : undefined };
 }
-export const Goals = ({ list }: { list: [string, boolean][] }) => <ul className="goals">{list.map(([goal, met]) => <li key={goal} data-done={met}>{goal}</li>)}</ul>;
+export const Goals = ({ list }: { list: [string, boolean][] }) => {
+  useBi();
+  return <ul className="goals">{list.map(([goal, met]) => <li key={goal} data-done={met}>{tx(goal)}</li>)}</ul>;
+};
 
 type Props = SceneProps & { id: string; title: string; ask: ReactNode; todo: ReactNode; file: string; start: string; judge: Judge; /** Given the code where another way to solve it deserves another reply. */ done: ReactNode | ((code: string) => ReactNode); hints: string[]; next?: string;
   /** The pieces this lesson offers above the code, and names of its own besides those in the program. */
@@ -86,18 +91,19 @@ type Props = SceneProps & { id: string; title: string; ask: ReactNode; todo: Rea
   ready?: { code: string; says: ReactNode } } & Omit<Judging, "before">;
 /** A program that is typed, or put together from the buttons above it, and then run. */
 export function WriteIt({ file, start, judge, done, words, signs, names = [], want, view, ready, broken, deep, ...frame }: Props) {
+  const bi = useBi();
   const [code, write] = useState(start), offered = [...new Set([...(ready ? functionsIn(ready.code) : []), ...namesIn(code), ...names, ...keysIn(code).map((one) => `.${one}`)])];
   const { run, solved, miss, goals, why } = useJudged(code, judge, { lesson: frame.lesson, scene: frame.id }, { broken, deep, before: ready?.code });
   return (
     <Scene {...frame} solved={solved} miss={miss} action={solved ? undefined : <RunButton run={run} />}
       say={run.at < 0 && !solved ? undefined : <>{(broken || !run.broke) && <Goals list={goals} />}{solved ? typeof done === "function" ? done(code) : done : why}</>}>
-      <Pane className="case" label="Isi memori dan layar"><Machine run={run} slim {...view} /></Pane>
-      <section className="files" aria-label="Kode" data-keys>
+      <Pane className="case" label={bi("Isi memori dan layar", "Memory and screen")}><Machine run={run} slim {...view} /></Pane>
+      <section className="files" aria-label={bi("Kode", "Code")} data-keys>
         {/* After a run the code and the reply need the room, as with what is wanted. */}
         {ready && run.at < 0 && !solved && <Ready {...ready} />}
         <div className="tabs"><span>{file}</span></div>
         {!solved && <Keys title={file} names={offered} words={words} signs={signs} onBack={run.at < 0 ? undefined : run.reset} />}
-        {want && !solved && run.at < 0 && <div className={css.want}><b>Yang diminta</b>{want}</div>}
+        {want && !solved && run.at < 0 && <div className={css.want}><b>{bi("Yang diminta", "Required")}</b>{want}</div>}
         <div className="sheet"><Editor title={file} value={code} readOnly={solved} onChange={write} /></div>
       </section>
     </Scene>

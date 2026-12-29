@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Recap } from "../comic/Recap";
 import { journal } from "../lib/journal";
+import { useBi } from "../lib/lang";
 import { type SceneProps, useSolved } from "./Scene";
 
 import { type Display, type Experiment, Explore, type Past, picture } from "./Experiment";
@@ -18,7 +19,7 @@ export function trials(part: "kejadian" | "coba", /** Which of the four challeng
     const last = at === tasks.length - 1;
     const current = tasks[at]!;
     useSolved(lesson, part, last && completed);
-    return <Explore key={at} start={current} part={part} number={first === null ? undefined : first+at} past={past}
+    return <Explore key={at} start={current} part={part} scope={lesson} number={first === null ? undefined : first+at} past={past}
       onMove={(assessment, complete) => {
         if (assessment === "hint") journal.add({ lesson, scene: part, kind: "hint" });
         else if (assessment) journal.add({ lesson, scene: part, kind: "guess", ok: assessment === "correct",
@@ -38,11 +39,12 @@ type Panel = [string, Display];
 export function summary(panels: [Panel, Panel, Panel, Panel], line: string) {
   const beats = panels.map(([text, display]) => ({ view: "0 0 420 180", text, art: display.art }));
   return function End({ lesson, onNext }: SceneProps) {
+    const bi = useBi();
     const [done, finish] = useState(false);
     useSolved(lesson, "kesimpulan", done);
     return <>
-      <h1 className="sr">Kesimpulan</h1>
-      <Recap part="kesimpulan" beats={beats} line={line} onNext={onNext} next="Selesai" onDone={() => finish(true)} />
+      <h1 className="sr">{bi("Kesimpulan", "Recap")}</h1>
+      <Recap part="kesimpulan" scope={lesson} beats={beats} line={line} onNext={onNext} next={bi("Selesai", "Finish")} onDone={() => finish(true)} />
     </>;
   };
 }

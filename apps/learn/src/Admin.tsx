@@ -4,6 +4,8 @@ import { drafts } from "./drafts";
 import { call, Refused } from "./lib/account";
 import type { Project } from "./lib/api/Project";
 import type { Verdict } from "./lib/api/Verdict";
+import { taskMeta } from "./lib/en/meta";
+import { bi as biStatic, getLang, useBi } from "./lib/lang";
 import { tasks } from "./lessons/proyek";
 import { Block, Empty, Page } from "./Page";
 import { Links } from "./Proyek";
@@ -11,8 +13,9 @@ import { createSubmitGuard } from "./ui/controls/useForm";
 import css from "./Admin.module.css";
 import { to } from "./lib/route";
 
-const day = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
-const since = (sent: string) => { const days = Math.floor((Date.now() - Date.parse(sent)) / 86_400_000); return days > 0 ? `${days} hari menunggu` : "Baru hari ini"; };
+const dayId = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+const dayEn = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+const since = (sent: string) => { const days = Math.floor((Date.now() - Date.parse(sent)) / 86_400_000); return days > 0 ? biStatic(`${days} hari menunggu`, `Waiting ${days}d`) : biStatic("Baru hari ini", "Today"); };
 
 /** Buttons change under the finger, after a decision and when accepting asks first. This long, a tap may still be meant for what was there. */
 const PAUSE = 600;
@@ -21,12 +24,15 @@ type Take = (one: Project, verdict: Verdict) => Promise<string>;
 
 export const codeOf = (reason: unknown) => (reason instanceof Refused ? reason.code : 0);
 export const BARRED = "Halaman ini cuma untuk admin.", LEFT = "Kamu sudah keluar dari akun. Masuk lagi di tab baru, lalu coba lagi di sini.";
-const doneWith = (one: Project, accept: boolean) => (accept ? `Proyek ${one.username} diterima.` : `Proyek ${one.username} dikembalikan dengan catatanmu.`);
+const barredMsg = () => biStatic(BARRED, "This page is for admins only.");
+const leftMsg = () => biStatic(LEFT, "You've been signed out. Sign in again in a new tab, then retry here.");
+const doneWith = (one: Project, accept: boolean) => (accept ? biStatic(`Proyek ${one.username} diterima.`, `Accepted ${one.username}'s project.`) : biStatic(`Proyek ${one.username} dikembalikan dengan catatanmu.`, `Returned ${one.username}'s project with your notes.`));
 /** A remark the way the server keeps it, see words() in apps/api/src/project.rs. */
 const plain = (text: string | null) => (text ?? "").replaceAll("\0", "").trim();
 
 /** Projects waiting for a decision, oldest first. */
 export function AdminPage() {
+  const bi = useBi();
   const [list, setList] = useState<Project[] | null>(null), [error, setError] = useState(""), [loading, setLoading] = useState(true), [told, setTold] = useState({ say: "" });
   /** The project whose acceptance is being asked about. One at a time, or one left open moves up under a finger. */
   const [asking, setAsking] = useState("");
@@ -42,7 +48,7 @@ export function AdminPage() {
     } catch (reason) {
       const code = codeOf(reason);
       if (code === 404) setList(null);
-      setError(code === 404 ? BARRED : code === 401 ? LEFT : list ? "Servernya nggak menjawab, jadi daftarnya belum yang terbaru." : "Daftarnya belum bisa dimuat. Servernya nggak menjawab.");
+      setError(code === 404 ? barredMsg() : code === 401 ? leftMsg() : list ? biStatic("Servernya nggak menjawab, jadi daftarnya belum yang terbaru.", "The server didn't respond, so the list might be stale.") : biStatic("Daftarnya belum bisa dimuat. Servernya nggak menjawab.", "Couldn't load the queue. The server isn't responding."));
       return null;
     } finally { setLoading(false); }
   };
@@ -66,14 +72,14 @@ export function AdminPage() {
       catch (reason) {
         const code = codeOf(reason);
         // No answer does not mean it was not decided. Asking again is safe, the server decides only once.
-        if (code !== 409) { wrong = code === 401 ? LEFT : code === 404 ? BARRED : "Belum ada kabar dari server, jadi belum tentu terkirim. Coba lagi. Nggak akan terkirim dua kali."; return; }
+        if (code !== 409) { wrong = code === 401 ? leftMsg() : code === 404 ? barredMsg() : biStatic("Belum ada kabar dari server, jadi belum tentu terkirim. Coba lagi. Nggak akan terkirim dua kali.", "No reply from the server yet. Try again. It won't submit twice."); return; }
         const now = await load(), it = now?.find((other) => other.id === one.id);
         // The block goes once it no longer waits, so what happened is said above the queue.
-        if (!now || it?.status === "waiting") wrong = "Nggak bisa diputuskan. Mungkin sudah diputuskan, dibatalkan, atau ini kirimanmu sendiri.";
-        else if (!it) setTold({ say: `Kiriman ${one.username} sudah nggak menunggu. Mungkin sudah diputuskan atau dibatalkan.` });
+        if (!now || it?.status === "waiting") wrong = biStatic("Nggak bisa diputuskan. Mungkin sudah diputuskan, dibatalkan, atau ini kirimanmu sendiri.", "Couldn't submit decision. It may already be decided, withdrawn, or your own submission.");
+        else if (!it) setTold({ say: biStatic(`Kiriman ${one.username} sudah nggak menunggu. Mungkin sudah diputuskan atau dibatalkan.`, `${one.username}'s submission is no longer waiting. It may already be decided or withdrawn.`) });
         // The same decision with the same words is this one, of which only the answer got lost.
         else if ((it.status === "accepted") === verdict.accept && plain(it.remark) === plain(verdict.remark)) setTold({ say: doneWith(one, verdict.accept) });
-        else setTold({ say: `Proyek ${one.username} sudah ${it.status === "accepted" ? "diterima" : "dikembalikan"} lebih dulu. Keputusan barusan nggak dipakai.` });
+        else setTold({ say: biStatic(`Proyek ${one.username} sudah ${it.status === "accepted" ? "diterima" : "dikembalikan"} lebih dulu. Keputusan barusan nggak dipakai.`, `${one.username}'s project was already ${it.status === "accepted" ? "accepted" : "returned"}. Your latest decision wasn't applied.`) });
         return;
       }
       drafts.write(one.id, "");
@@ -84,33 +90,34 @@ export function AdminPage() {
     });
     return wrong;
   };
-  const again = () => hold({ id: "", accept: false }, async () => { if (await load()) setTold({ say: "Daftarnya sudah yang terbaru." }); });
+  const again = () => hold({ id: "", accept: false }, async () => { if (await load()) setTold({ say: biStatic("Daftarnya sudah yang terbaru.", "The queue is up to date.") }); });
   // The decided block took the focus with it. Someone already writing in another one keeps theirs.
   useEffect(() => { if (told.say && document.activeElement === document.body) status.current?.focus(); }, [told]);
   const waiting = list?.filter((one) => one.status === "waiting") ?? [], decided = list?.filter((one) => one.status !== "waiting") ?? [];
   return (
-    <Page bar={<a href={to("akun")}>Akun</a>} title={<>Periksa <em>proyek</em></>}>
+    <Page bar={<a href={to("akun")}>{bi("Akun", "Account")}</a>} title={bi(<>Periksa <em>proyek</em></>, <>Review <em>projects</em></>)}>
       <p ref={status} role="status" tabIndex={-1} className={css.told}>{told.say}</p>
-      {error && <div className={css.failed}><Alert>{error}</Alert><ActionButton variant="quiet" busy={loading} aria-disabled={!!held} onClick={again}>Coba lagi</ActionButton></div>}
-      {!list ? !error && <p>Memuat kiriman...</p> : <>
-        {waiting.length ? <><p className={css.lead}>{waiting.length} menunggu. Yang paling lama ada di atas.</p>
+      {error && <div className={css.failed}><Alert>{error}</Alert><ActionButton variant="quiet" busy={loading} aria-disabled={!!held} onClick={again}>{bi("Coba lagi", "Try again")}</ActionButton></div>}
+      {!list ? !error && <p>{bi("Memuat kiriman...", "Loading submissions...")}</p> : <>
+        {waiting.length ? <><p className={css.lead}>{bi(`${waiting.length} menunggu. Yang paling lama ada di atas.`, `${waiting.length} waiting. Oldest first.`)}</p>
           <ul className={css.queue} data-queue>{waiting.map((one) => <Review key={one.id} one={one} held={held} take={take} asking={asking === one.id} ask={setAsking} />)}</ul></>
-          : <Empty pose="keren"><p>Nggak ada yang menunggu. Kiriman baru muncul di sini.</p>{/* Only here: beside a queue it would move the buttons, which have to stay under a finger. */}<NavLink href={to("admin/nyangkut")}>Lihat orang nyangkut</NavLink></Empty>}
-        {decided.length > 0 && <section className={css.decided} aria-labelledby="diputuskan" data-decided><h2 id="diputuskan">Baru diputuskan</h2>
-          <ul>{decided.map((one) => <li key={one.id} data-ok={one.status === "accepted"}><b>{one.username}</b><small>{tasks[one.trunk]?.name}: {one.status === "accepted" ? "diterima" : "perlu diperbaiki"}</small></li>)}</ul></section>}
+          : <Empty pose="keren"><p>{bi("Nggak ada yang menunggu. Kiriman baru muncul di sini.", "Nothing waiting. New submissions will appear here.")}</p>{/* Only here: beside a queue it would move the buttons, which have to stay under a finger. */}<NavLink href={to("admin/nyangkut")}>{bi("Lihat orang nyangkut", "View stuck reports")}</NavLink></Empty>}
+        {decided.length > 0 && <section className={css.decided} aria-labelledby="diputuskan" data-decided><h2 id="diputuskan">{bi("Baru diputuskan", "Recently decided")}</h2>
+          <ul>{decided.map((one) => <li key={one.id} data-ok={one.status === "accepted"}><b>{one.username}</b><small>{tasks[one.trunk] ? taskMeta(one.trunk, tasks[one.trunk]!).name : one.trunk}: {one.status === "accepted" ? bi("diterima", "accepted") : bi("perlu diperbaiki", "needs revisions")}</small></li>)}</ul></section>}
       </>}
     </Page>
   );
 }
 
 function Review({ one, held, take, asking, ask: setAsking }: { one: Project; held: Held; take: Take; /** Accepting is final and sends an email, so it asks first. */ asking: boolean; ask: (id: string) => void }) {
+  const bi = useBi();
   const [remark, setRemark] = useState(() => drafts.read(one.id)), [missing, setMissing] = useState<{ say: string } | null>(null), [error, setError] = useState("");
   // On a phone the list would push the next one far down, so there it opens on a tap.
   const [wide] = useState(() => matchMedia("(min-width:700px)").matches);
   /** The buttons on the left decide at once. They wait after every change, for a second tap that was meant for the right. */
   const [was, setWas] = useState(asking), [calm, setCalm] = useState(true), foot = useRef<HTMLDivElement>(null), asked = useRef(asking), backed = useRef(false);
   if (was !== asking) { setWas(asking); setCalm(false); }
-  const id = `r-${one.id}`, task = tasks[one.trunk], busy = held?.id === one.id ? held : null;
+  const id = `r-${one.id}`, rawTask = tasks[one.trunk], task = rawTask && taskMeta(one.trunk, rawTask), busy = held?.id === one.id ? held : null;
   // Once the complaint is on the page, so it is read out with the field.
   useEffect(() => { if (missing) document.getElementById(id)?.focus(); }, [missing, id]);
   // The safe answer takes the focus, and going back gives it to the button that asked. Closed by a decision elsewhere, it stays
@@ -132,35 +139,36 @@ function Review({ one, held, take, asking, ask: setAsking }: { one: Project; hel
   const decide = async (accept: boolean) => {
     if (held) return;
     setError(""); setMissing(null);
-    if (!accept && !remark.trim()) return setMissing({ say: "Tulis dulu apa yang perlu diperbaiki." });
+    if (!accept && !remark.trim()) return setMissing({ say: bi("Tulis dulu apa yang perlu diperbaiki.", "Write what needs to be fixed first.") });
     setError(await take(one, { accept, remark: remark.trim() || null }));
   };
+  const fmt = getLang() === "en" ? dayEn : dayId;
   return (
     <Block as="li" id={`p-${one.id}`} title={one.username} aside={<p className={css.since}>{since(one.sent_at)}</p>}>
       <div className={css.halves}>
         <div>
-          <p className={css.sent}>{task?.name}, {day.format(new Date(one.sent_at))}</p>
+          <p className={css.sent}>{task?.name}, {fmt.format(new Date(one.sent_at))}</p>
           <Links project={one} />
-          <h3>Bagian paling susah</h3>
+          <h3>{bi("Bagian paling susah", "Hardest part")}</h3>
           <p className={css.story}>{one.story}</p>
         </div>
-        {task && <details open={wide}><summary>Yang harus ada</summary><ul className="rules">{task.checks.map((check) => <li key={check}>{check}</li>)}</ul></details>}
+        {task && <details open={wide}><summary>{bi("Yang harus ada", "Checklist")}</summary><ul className="rules">{task.checks.map((check) => <li key={check}>{check}</li>)}</ul></details>}
       </div>
       <form onSubmit={(event: FormEvent) => { event.preventDefault(); if (!asking) ask(); }}>
         <div className={css.remark}>
-          <Area id={id} label={`Catatan untuk ${one.username}`} hint="Wajib diisi kalau minta perbaikan." error={missing?.say} maxLength={1000} value={remark} onChange={(event) => { setRemark(event.target.value); drafts.write(one.id, event.target.value); setMissing(null); }} />
+          <Area id={id} label={bi(`Catatan untuk ${one.username}`, `Notes for ${one.username}`)} hint={bi("Wajib diisi kalau minta perbaikan.", "Required when requesting revisions.")} error={missing?.say} maxLength={1000} value={remark} onChange={(event) => { setRemark(event.target.value); drafts.write(one.id, event.target.value); setMissing(null); }} />
           <Alert>{error}</Alert>
         </div>
         {asking
           ? <div ref={foot} className={css.verdict} role="group" aria-labelledby={`q-${one.id}`} onKeyDown={(event: KeyboardEvent) => { if (event.key === "Escape") back(); }}>
-            <p id={`q-${one.id}`}>Terima proyek {one.username}? Dia langsung dapat email, dan ini nggak bisa dibatalkan.</p>
+            <p id={`q-${one.id}`}>{bi(`Terima proyek ${one.username}? Dia langsung dapat email, dan ini nggak bisa dibatalkan.`, `Accept ${one.username}'s project? They'll get an email right away and this can't be undone.`)}</p>
             {/* On the left, away from where "Terima" was, so a double tap ends on the answer that changes nothing. */}
-            <ActionButton busy={busy?.accept === true} aria-disabled={!calm || !!held} onClick={() => decide(true)}>Ya, terima</ActionButton>
-            <ActionButton variant="quiet" data-first aria-disabled={!!busy} onClick={back}>Nggak jadi</ActionButton>
+            <ActionButton busy={busy?.accept === true} aria-disabled={!calm || !!held} onClick={() => decide(true)}>{bi("Ya, terima", "Yes, accept")}</ActionButton>
+            <ActionButton variant="quiet" data-first aria-disabled={!!busy} onClick={back}>{bi("Nggak jadi", "Cancel")}</ActionButton>
           </div>
           : <div ref={foot} className={css.verdict}>
-            <ActionButton variant="quiet" busy={busy?.accept === false} aria-disabled={!calm || !!held} onClick={() => decide(false)}>Minta perbaikan</ActionButton>
-            <Submit data-first aria-disabled={!!held}>Terima</Submit>
+            <ActionButton variant="quiet" busy={busy?.accept === false} aria-disabled={!calm || !!held} onClick={() => decide(false)}>{bi("Minta perbaikan", "Request revisions")}</ActionButton>
+            <Submit data-first aria-disabled={!!held}>{bi("Terima", "Accept")}</Submit>
           </div>}
       </form>
     </Block>

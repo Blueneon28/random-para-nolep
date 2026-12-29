@@ -1,0 +1,130 @@
+import type { Pack } from "../../lang";
+
+const pack: Pack = {
+  exact: {
+    // Guesses that miss ("I thought, turns out") and other late additions
+    "Commit langsung sampai ke GitHub": "A commit goes straight to GitHub",
+    "Commit ada di laptopmu sampai kamu menjalankan git push": "A commit stays on your laptop until you run git push",
+    // dapur.ts
+    "Laptop Raka": "Raka's laptop",
+    "Laptop Dini": "Dini's laptop",
+    "Laptopmu": "Your laptop",
+
+    // github.tsx - WhereIsIt
+    "Kok Dini belum lihat?": "Why can't Dini see it yet?",
+    "Laptop Raka, GitHub, dan laptop Dini menyimpan repo masing-masing. git commit cuma menambah commit di repo tempat perintahnya dijalankan.": "Raka's laptop, GitHub, and Dini's laptop each keep their own repo. git commit only adds a commit to the repo where you ran it.",
+    "Tebak di mana saja commit Tambah seledri ada sesudah dua perintah ini jalan.": "Guess where the Tambah seledri commit exists after these two commands run.",
+    "Laptop Raka saja": "Raka's laptop only",
+    "Laptop Raka dan GitHub": "Raka's laptop and GitHub",
+    "GitHub punya repo sendiri. git commit di laptop Raka tidak mengubahnya.": "GitHub has its own repo. git commit on Raka's laptop doesn't touch it.",
+    "Di ketiganya": "On all three",
+    "Tiga repo itu terpisah. Baru satu yang mendapat commit-nya.": "Those three repos are separate. Only one of them got the commit.",
+    "Pas.": "Spot on.",
+    "Commit-nya masih di laptop Raka. Supaya sampai ke Dini, ia harus dikirim dulu.": "The commit is still only on Raka's laptop. To reach Dini, it has to be pushed first.",
+
+    // github.tsx - ToDini
+    "Dari Raka ke Dini": "From Raka to Dini",
+    "git push mengirim commit dari laptop ke GitHub. git pull mengambil commit dari GitHub ke laptop.": "git push sends commits from a laptop to GitHub. git pull brings commits from GitHub down to a laptop.",
+    "Jalankan perintahnya sampai seledri ada di laptop Dini.": "Run the commands until the celery is on Dini's laptop.",
+    "Commit-nya harus singgah di GitHub dulu.": "The commit needs to stop at GitHub first.",
+    "Raka git push, lalu Dini git pull.": "Raka runs git push, then Dini runs git pull.",
+    "Seledri ada di GitHub": "Celery is on GitHub",
+    "Seledri ada di laptop Dini": "Celery is on Dini's laptop",
+    "Yang baru justru ada di laptop Raka.": "The new commit is actually on Raka's laptop.",
+    "Di GitHub belum ada yang baru, karena Raka belum mengirim.": "Nothing new is on GitHub yet, because Raka hasn't pushed.",
+    "Di GitHub ada commit yang belum Dini punya. Ambil dulu dengan git pull.": "GitHub has a commit Dini doesn't have yet. Fetch it first with git pull.",
+    "Dini tidak punya commit baru untuk dikirim.": "Dini doesn't have any new commits to push.",
+    "Sampai.": "Delivered.",
+    "Lewat dua langkah: Raka mengirim, lalu Dini mengambil.": "In two steps: Raka pushes, then Dini pulls.",
+
+    // github.tsx - GithubTheory
+    "Susun perintah": "Order commands",
+
+    // github.tsx - SendIt
+    "Seledrinya dikirim": "Sending the celery",
+    "Raka sudah menulis seledri 1 di sup.txt, tapi belum menjalankan perintah apa pun.": "Raka already wrote seledri 1 in sup.txt, but hasn't run any commands yet.",
+    "Susun perintahnya sampai seledri ada di GitHub.": "Put the commands in order until the celery reaches GitHub.",
+    "Yang dikirim push cuma commit.": "push only sends commits.",
+    "git push paling akhir.": "git push goes last.",
+    "Seledri ada di commit Raka": "Celery is in Raka's commit",
+    "Staging masih kosong di baris itu, jadi Git menolak.": "Staging is still empty at that line, so Git rejects it.",
+    "Waktu push jalan, seledrinya belum jadi commit. GitHub tidak menerima apa-apa.": "When push ran, the celery wasn't a commit yet. GitHub didn't receive anything.",
+    "Masih ada perintah yang belum dipakai.": "There's still a command you haven't used.",
+    "Terkirim.": "Pushed.",
+    "Dini tinggal menjalankan git pull di laptopnya.": "Now Dini just needs to run git pull on her laptop.",
+
+    // github.tsx - NotTheLatest
+    "Katanya sudah terbaru": "It says up-to-date?",
+    "GitHub punya commit Tambah seledri, tapi laptop Dini belum. git status membandingkan dengan keadaan GitHub yang terakhir dilihat Git, jadi ia belum tahu. origin itu nama pendek untuk alamat repo di GitHub.": "GitHub has the Tambah seledri commit, but Dini's laptop doesn't yet. git status checks against the last snapshot of GitHub that Git saw, so it doesn't know. origin is the short name for the repo's URL on GitHub.",
+    "Tulis satu perintah supaya seledri masuk ke laptop Dini.": "Write one command to bring the celery onto Dini's laptop.",
+    "Commit-nya ada di GitHub, dan harus masuk ke laptop.": "The commit is on GitHub, and needs to come down to the laptop.",
+    "Kebalikan dari push.": "The opposite of push.",
+    "Push mengirim, dan Dini tidak punya yang baru. Git menolak karena GitHub malah punya commit yang belum ada di laptop ini.": "Push sends commits out, and Dini has nothing new. Git rejects it because GitHub actually has commits this laptop doesn't.",
+    "Clone untuk laptop yang belum punya repo-nya. Dini sudah punya.": "Clone is for a laptop that doesn't have the repo yet. Dini already has it.",
+    "git status tidak menghubungi GitHub, jadi jawabannya tetap sama.": "git status doesn't contact GitHub, so its answer stays the same.",
+    "Sekarang sama.": "Now they match.",
+    "git pull bertanya langsung ke GitHub, lalu mengambil yang baru.": "git pull checks directly with GitHub, then fetches what's new.",
+
+    // github.tsx - YourTurn
+    "Giliranmu": "Your turn",
+    "Dini memberimu alamat repo-nya. Laptopmu masih kosong, dan jumlah airnya mau kamu ubah.": "Dini gave you her repo's URL. Your laptop is still empty, and you want to change the water amount.",
+    "Ambil repo-nya, ubah airnya, lalu kirim sampai ada di GitHub.": "Clone the repo, change the water, then push it until it's on GitHub.",
+    "Mulai dari git clone, lalu alamatnya.": "Start with git clone, followed by the URL.",
+    "Ubah airnya, lalu add dan commit.": "Change the water, then add and commit.",
+    "Terakhir git push.": "Finish with git push.",
+    "Laptopmu masih kosong, jadi belum ada repo di sini. Salin dulu dari GitHub dengan git clone.": "Your laptop is still empty, so there's no repo here yet. Copy it from GitHub first with git clone.",
+    "Repo-nya ada di laptopmu": "The repo is on your laptop",
+    "Air yang baru sudah di-commit": "The new water amount is committed",
+    "Commit-mu ada di GitHub": "Your commit is on GitHub",
+    "Repo-nya sudah ada di GitHub. Ambil dengan git clone.": "The repo is already on GitHub. Grab it with git clone.",
+    "Belum ada commit baru untuk dikirim, karena airnya belum kamu ubah.": "No new commit to push yet, because you haven't changed the water.",
+    "Belum ada commit baru untuk dikirim. Jalankan git commit dulu.": "No new commit to push yet. Run git commit first.",
+    "Belum ada commit baru untuk dikirim. Jalankan add dan commit dulu.": "No new commit to push yet. Run add and commit first.",
+    "Commit-nya masih di laptopmu saja. Kirim dengan git push.": "The commit is still only on your laptop. Send it with git push.",
+    "Commit-mu sampai.": "Your commit arrived.",
+    "Siapa pun yang menjalankan git pull sekarang mendapat airmu. Di GitHub asli, kamu login dulu dan butuh izin dari pemilik repo.": "Anyone who runs git pull now gets your water update. On real GitHub, you'd sign in first and need permission from the repo owner.",
+
+    // teori-github.tsx
+    "Salinan pertama": "First copy",
+    "menyimpan repo di internet.": "stores repos online.",
+    "menyalin repo itu ke laptopmu, lengkap dengan file dan semua commit-nya.": "copies that repo to your laptop, complete with all its files and commits.",
+    "Clone cukup sekali, waktu laptopmu belum punya repo-nya.": "You only need to clone once, when your laptop doesn't have the repo yet.",
+    "Isi laptop Raka": "On Raka's laptop",
+    "Sebelum clone": "Before clone",
+    "Sesudah clone": "After clone",
+    "Belum ada apa-apa.": "Nothing here yet.",
+    "Folder resep": "resep folder",
+    "Commit Resep sup Nenek": 'Commit "Resep sup Nenek"',
+    "Mengirim": "Pushing",
+    "mengirim commit yang belum ada di GitHub. Perubahan yang belum di-commit tidak ikut.": "sends commits that aren't on GitHub yet. Uncommitted changes don't go.",
+    "Jawabannya Everything up-to-date, padahal kamu baru mengubah file? Kemungkinan belum di-commit.": "Says Everything up-to-date even though you just edited a file? You probably haven't committed it yet.",
+    "Seledri di GitHub sesudah git push": "Celery on GitHub after git push",
+    "Sudah di-commit": "Already committed",
+    "Baru di-add": "Only staged with add",
+    "Seledri di GitHub:": "Celery on GitHub:",
+    "Ada.": "Yes, it's there.",
+    "Belum ada.": "Not there yet.",
+    "Mengambil": "Pulling",
+    "mengambil commit baru dari GitHub, lalu memperbarui isi folder.": "fetches new commits from GitHub, then updates your folder.",
+    "Jalankan": "Run",
+    "sebelum mulai mengubah sesuatu, supaya kamu bekerja dari versi terbaru.": "before you start editing, so you're working from the latest version.",
+    "sup.txt di laptop Dini": "sup.txt on Dini's laptop",
+    "Sebelum pull": "Before pull",
+    "Sesudah pull": "After pull",
+    "Baris terakhir sup.txt:": "Last line of sup.txt:",
+
+    // githubQuestions
+    "Lengkapi perintah yang mengirim commit ke GitHub.": "Complete the command that sends commits to GitHub.",
+    "laptop ke GitHub": "laptop to GitHub",
+    "Lengkapi perintah yang mengambil commit baru dari GitHub.": "Complete the command that fetches new commits from GitHub.",
+    "GitHub ke laptop": "GitHub to laptop",
+    "Laptopmu belum punya repo-nya. Lengkapi perintah yang menyalinnya.": "Your laptop doesn't have the repo yet. Complete the command that copies it.",
+    "salinan pertama": "first copy",
+    "Tiga file berubah. Satu sudah di-commit, dua belum. Berapa file yang perubahannya sampai ke GitHub?": "Three files changed. One is committed, two aren't. How many files have their changes reach GitHub?",
+    "push cuma membawa commit": "push only sends commits",
+    "satu": "one",
+    "satufile": "onefile",
+  },
+};
+
+export default pack;
