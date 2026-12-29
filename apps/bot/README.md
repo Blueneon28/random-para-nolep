@@ -39,14 +39,32 @@ Matikan Onboarding bawaan Discord. AutoMod dan syarat email terverifikasi tetap 
 
 ## Di server
 
-Satu proses, tanpa port dan tanpa domain. Jalankan sebagai layanan yang menyala lagi sendiri, misalnya dengan systemd:
+Satu proses, tanpa port, domain, atau database. Setup-nya sekali:
+
+1. Pasang Bun yang bisa membaca `bun.lock` repo ini. 1.5.0 sudah dicoba, 1.3.14 nggak bisa.
+2. Di akar repo, jalankan `bun install --frozen-lockfile`.
+3. Salin `.env.example` ke `apps/bot/.env`, isi token dan kelima ID, lalu `chmod 600 apps/bot/.env`.
+4. Daftarkan sebagai layanan, misalnya `/etc/systemd/system/rpn-bot.service`:
 
 ```ini
+[Unit]
+Description=Bot Discord RPN
+After=network-online.target
+Wants=network-online.target
+
 [Service]
+User=user-tanpa-hak-root
 WorkingDirectory=/path/ke/repo/apps/bot
 ExecStart=/path/ke/bun src/index.ts
 Restart=on-failure
 RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
 ```
+
+5. Nyalakan dengan `systemctl enable --now rpn-bot`, lalu lihat `journalctl -u rpn-bot`. Kalau berhasil, muncul “Moci siap di …”.
+
+Matikan bot di laptop begitu yang di server menyala. Dua bot dengan token yang sama akan berebut menjawab tombol. Setelah kode berubah: ambil kodenya, ulangi langkah 2, lalu `systemctl restart rpn-bot`.
 
 Selama bot mati, orang baru tertahan di `#verifikasi`. Admin bisa memberi role Member dengan tangan.
