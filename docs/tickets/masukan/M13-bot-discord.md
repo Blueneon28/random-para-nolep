@@ -32,7 +32,9 @@ Belum: jawaban benar dan salah dari akun tanpa role, sapaannya, dan pemasangan d
 
 - Role yang diberikan adalah Warga Nolep yang sudah ada. Role bot digeser ke atasnya.
 - `#verifikasi` baru. Semua orang melihatnya, dan cuma bot dan admin yang bisa mengirim pesan.
-- Channel lain belum dikunci dan Onboarding Discord masih aktif. Keduanya menunggu bot dipasang di VPS.
+- Onboarding Discord dimatikan 30 Desember 2026. Pertanyaannya masih tersimpan, jadi bisa dinyalakan lagi.
+- Warga Nolep dan bot sudah diberi izin melihat di semua channel selain `#rules` dan `#verifikasi`.
+- Channel belum dikunci. Sisanya mencabut izin melihat dari `@everyone` di channel yang sama, setelah bot dipasang di VPS dan alurnya dicoba dengan akun tanpa role. `#feedback` memberi izin itu langsung ke `@everyone`, jadi harus ikut diganti.
 
 ## Untuk koordinator
 
