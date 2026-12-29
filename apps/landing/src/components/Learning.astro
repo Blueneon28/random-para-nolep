@@ -1,5 +1,10 @@
 ---
-import { topics } from "../lib/topics";
+import { copy, type Lang } from "../lib/i18n";
+import { topicsFor } from "../lib/topics";
+interface Props { lang?: Lang }
+const { lang = "id" } = Astro.props;
+const t = copy[lang].learning;
+const topics = topicsFor(lang);
 ---
 <section id="latihan" aria-labelledby="contoh-soal" tabindex="-1" data-mood="focus">
   <div class="home" id="progres" tabindex="-1">
@@ -7,33 +12,37 @@ import { topics } from "../lib/topics";
       {topics.map((topic,i) => <i data-pane={topic.id} style={`--x:${i%3*50}%;--y:${i<3?0:100}%`}></i>)}
       <div class="mascot"></div>
     </div>
-    <p id="count" aria-live="polite">0 dari {topics.length} soal selesai</p>
-    <p id="scope">Progres ini hanya tersimpan di browser ini.</p>
+    <p id="count" aria-live="polite">{t.count(0, topics.length)}</p>
+    <p id="scope">{t.scope}</p>
   </div>
   <div class="quiz">
-    <h2 class="eyebrow" id="contoh-soal">Contoh soal belajar IT</h2>
-    {topics.map((topic, t) =>
-      <article class:list={["question", { current: t === 0 }]} data-question={topic.id}>
+    <h2 class="eyebrow" id="contoh-soal">{t.eyebrow}</h2>
+    {topics.map((topic, tIndex) =>
+      <article class:list={["question", { current: tIndex === 0 }]} data-question={topic.id}>
         <h3>{topic.name}</h3>
-        <p class="about"><span>{topic.concept}</span> <a href="#belajar">Ganti bidang ↑</a></p>
+        <p class="about"><span>{topic.concept}</span> <a href="#belajar">{t.switchTopic}</a></p>
         <fieldset>
           <legend>{topic.question}</legend>
           {topic.answers.map((answer, i) =>
             <label><input type="radio" name={`answer-${topic.id}`} value={i}/><b aria-hidden="true">{String.fromCharCode(65 + i)}</b><span>{answer}</span></label>)}
         </fieldset>
         <details>
-          <summary>Mentok? Lihat jawabannya</summary>
+          <summary>{t.reveal}</summary>
           <p><strong>{topic.answers[topic.correct]}.</strong> {topic.hints[topic.correct]}</p>
         </details>
       </article>)}
-    <p role="status" id="feedback">Pilih satu jawaban. Tiap jawaban benar menyalakan satu lampu di jendela kamarmu.</p>
-    <button id="next" type="button" hidden>Soal berikutnya →</button>
+    <p role="status" id="feedback">{t.prompt}</p>
+    <button id="next" type="button" hidden>{t.next}</button>
   </div>
 </section>
 <script>
   import { registerTools } from "../lib/agent";
+  import { copy } from "../lib/i18n";
   import { loadSolved, saveSolved } from "../lib/panes";
-  import { topics } from "../lib/topics";
+  import { topicsFor } from "../lib/topics";
+  const lang = document.documentElement.lang === "en" ? "en" : "id";
+  const t = copy[lang].learning;
+  const topics = topicsFor(lang);
   const map = document.querySelectorAll<HTMLAnchorElement>(".map a");
   const questions = [...document.querySelectorAll<HTMLElement>("[data-question]")];
   const feedback = document.querySelector("#feedback")!;
@@ -48,12 +57,12 @@ import { topics } from "../lib/topics";
   function updateProgress() {
     const count = completed.size;
     document.querySelector("#count")!.textContent = count === topics.length
-      ? "Semua soal selesai. Jendelamu nyala penuh!" : `${count} dari ${topics.length} soal selesai`;
+      ? t.countAll : t.count(count, topics.length);
     topics.forEach(({id}) => pane(id).classList.toggle("done",completed.has(id)));
     map.forEach(link => {
       const done = completed.has(link.dataset.topic!);
       link.classList.toggle("done",done);
-      link.setAttribute("aria-label",link.textContent!.trim() + (done ? ", selesai" : ""));
+      link.setAttribute("aria-label",link.textContent!.trim() + (done ? t.doneSuffix : ""));
     });
   }
 
@@ -88,7 +97,7 @@ import { topics } from "../lib/topics";
     const current = questions.find((question) => question.classList.contains("current"))!;
     current.querySelectorAll("input").forEach((input) => { input.checked = false; });
     current.querySelector("details")!.open = false;
-    feedback.textContent = "Pilih satu jawaban. Tiap jawaban benar menyalakan satu lampu di jendela kamarmu.";
+    feedback.textContent = t.prompt;
     next.hidden = true;
     map.forEach(link => link.setAttribute("aria-current",String(link.dataset.topic === active.id)));
     topics.forEach(({id}) => pane(id).classList.toggle("active",id === active.id));
@@ -102,17 +111,17 @@ import { topics } from "../lib/topics";
     active = topics.find((topic) => topic.id === question.dataset.question)!;
     const correct = i === active.correct;
     quiz.dataset.mood = correct ? "happy" : "puzzled";
-    feedback.textContent = (correct ? "Benar! " : "Belum tepat. ") + active.hints[i];
+    feedback.textContent = (correct ? t.rightPrefix : t.wrongPrefix) + active.hints[i];
     next.hidden = !correct;
     if (!correct) return;
     const fresh = !completed.has(active.id);
     completed.add(active.id);
-    if (!saveSolved(completed)) scope.textContent = "Progres berlaku selama halaman ini terbuka.";
+    if (!saveSolved(completed)) scope.textContent = t.scopeSession;
     updateProgress();
     if (fresh) light(active.id, input.parentElement!);
     document.dispatchEvent(new Event("rpn:solved"));
     if (completed.size === topics.length) quiz.dataset.mood = "complete";
-    next.textContent = completed.size === topics.length ? "Lihat jendelamu di kota →" : "Soal berikutnya →";
+    next.textContent = completed.size === topics.length ? t.toCity : t.next;
   })));
   next.addEventListener("click", () => {
     const start = topics.indexOf(active)+1;

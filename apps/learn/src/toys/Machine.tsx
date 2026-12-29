@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { bi as biStatic, tx, useBi } from "../lib/lang";
 import { Arrows } from "./Arrows";
 import { type Broke, type Call, isFn, isRef, PROGRAM, type Side, type Step, type Thing, type Value } from "./run";
 import { Sides } from "./Sides";
@@ -18,7 +19,7 @@ type Marks = [name: string, at: number][];
 /** One value. An array shows its indexes and an object its names, or both only the label of the thing they point at. */
 function Shown({ value, things = [], apart, inside = [], marks }: { value: Value; things?: Thing[]; apart?: boolean; inside?: number[]; marks?: Marks }): ReactNode {
   if (typeof value === "string") return <span className={code.text}>{`"${value}"`}</span>;
-  if (isFn(value)) return "fungsi";
+  if (isFn(value)) return biStatic("fungsi", "function");
   if (!isRef(value)) return <span className={typeof value === "number" ? code.figure : code.word}>{String(value)}</span>;
   const thing = things.find((one) => one.id === value.ref);
   if (!thing) return "...";
@@ -58,35 +59,37 @@ const holds = (call: Call, { bare, apart, marks }: View, things: Thing[], broke:
     marks={marks?.[name]?.flatMap((mark): Marks => { const at = [...call.holds].reverse().find((one) => one.name === mark)?.value; return typeof at === "number" ? [[mark, at]] : []; })} />);
 /** What each call remembers, with the one that runs now on top. */
 function Calls({ calls, view, things, broke }: { calls: Call[]; view: View; things: Thing[]; broke: boolean }) {
+  const bi = useBi();
   const all = calls.map((call, i) => ({ call, i })).reverse(), hidden = all.length > CALLS ? all.splice(CALLS - 2, all.length - CALLS + 1).length : 0;
   const rows: ReactNode[] = all.map(({ call, i }) => {
     const boxes = holds(call, view, things, broke), runs = i === calls.length - 1;
     return (
       <li key={i} data-runs={runs || undefined}>
-        <h3>{call.name}<span>{runs ? `baris ${call.line}` : `menunggu di baris ${call.line}`}</span></h3>
+        <h3>{call.name}<span>{runs ? `${bi("baris", "line")} ${call.line}` : `${bi("menunggu di baris", "waiting at line")} ${call.line}`}</span></h3>
         {(boxes.length > 0 || call.gives) && <div className={css.boxes}>{boxes}{call.gives && <Box name="return" value={call.gives.value} touched={!broke} things={things} apart={view.apart} />}</div>}
       </li>
     );
   });
-  if (hidden) rows.splice(-1, 0, <li key="more" className={css.more}>{hidden} panggilan lain menunggu</li>);
+  if (hidden) rows.splice(-1, 0, <li key="more" className={css.more}>{bi(`${hidden} panggilan lain menunggu`, `${hidden} more calls waiting`)}</li>);
   return <ol className={css.calls}>{rows}</ol>;
 }
 
-const sideOf = ({ text, result }: Side) => <li key={text}><code><Js code={text} /></code><b data-result={result}>{result === undefined ? "tidak diperiksa" : String(result)}</b></li>;
+const sideOf = ({ text, result }: Side) => <li key={text}><code><Js code={text} /></code><b data-result={result}>{result === undefined ? biStatic("tidak diperiksa", "not checked") : String(result)}</b></li>;
 /** An error the way Chrome prints it, without “Uncaught” and without the column. */
 export const worded = ({ real, calls }: Broke, file: string) => real && [`${real.name}: ${real.text}`, ...calls.slice(0, CALLS).map(({ name, line }) => `    at ${name === PROGRAM ? `${file}:${line}` : `${name} (${file}:${line})`}`)].join("\n");
 
 /** The names of every call with what they hold, and with `apart` the things they point at. */
 function Remembered({ step, view, broke, things: any }: { step?: Step; view: View; broke: boolean; /** There will be things, so their place is kept. */ things: boolean }) {
+  const bi = useBi();
   const { things = [], calls = [] } = step ?? {}, boxes = calls.length === 1 ? holds(calls[0]!, view, things, broke) : [], kept = things.filter((one) => view.lost || !one.lost);
   const memory = <>
-    <section aria-label="Yang diingat program"><h2>Yang diingat</h2>
-      {calls.length > 1 ? <Calls calls={calls} view={view} things={things} broke={broke} /> : <div className={css.boxes}>{boxes.length ? boxes : <p>Belum ada.</p>}</div>}
+    <section aria-label={bi("Yang diingat program", "Program memory")}><h2>{bi("Yang diingat", "Memory")}</h2>
+      {calls.length > 1 ? <Calls calls={calls} view={view} things={things} broke={broke} /> : <div className={css.boxes}>{boxes.length ? boxes : <p>{bi("Belum ada.", "None yet.")}</p>}</div>}
     </section>
-    {view.apart && any && <section aria-label="Array dan objek"><h2>Array dan objek</h2>
+    {view.apart && any && <section aria-label={bi("Array dan objek", "Arrays and objects")}><h2>{bi("Array dan objek", "Arrays and objects")}</h2>
       <div className={css.things}>{kept.length ? kept.map((one) => (
-        <div className={css.thing} key={one.id} data-lost={one.lost} data-thing={one.id}><small>{labelOf(one)}{one.lost && <span>tidak ditunjuk siapa pun</span>}</small><Items thing={one} things={things} apart /></div>
-      )) : <p>Belum ada.</p>}</div>
+        <div className={css.thing} key={one.id} data-lost={one.lost} data-thing={one.id}><small>{labelOf(one)}{one.lost && <span>{bi("tidak ditunjuk siapa pun", "unreachable")}</span>}</small><Items thing={one} things={things} apart /></div>
+      )) : <p>{bi("Belum ada.", "None yet.")}</p>}</div>
     </section>}
   </>;
   return view.apart && any ? <Arrows className={css.apart}>{memory}</Arrows> : memory;
@@ -100,6 +103,7 @@ export const Memory = ({ step, ...view }: { step?: Step } & View) => <div classN
  * last line the button is gone, since the one to change the code takes over. `auto` has no button.
  */
 export function Machine({ run, slim, auto, ...view }: { run: Run; slim?: boolean; auto?: boolean } & View) {
+  const bi = useBi();
   const { step, broke, at, stops, ended, playing, has, quick } = run, { check, printed = [] } = step ?? {};
   const said = broke && view.original ? worded(broke, view.original) : undefined, early = printed.length - LINES;
   // Once the last line has run nothing waits any more. Where an error stopped it, the calls stay: they show how it got there.
@@ -107,16 +111,16 @@ export function Machine({ run, slim, auto, ...view }: { run: Run; slim?: boolean
   return (
     <div className={css.machine} data-machine="" data-slim={(slim && at < 0) || undefined} data-wide={has.things || has.calls || has.check || !!view.original || undefined}>
       <Remembered step={left} view={view} broke={!!broke} things={has.things} />
-      {view.height && <p className={css.height}>Tumpukan paling tinggi: <b>{run.height}</b> panggilan</p>}
-      {has.check && <section className={css.check} aria-label="Syarat"><h2>Syarat</h2>
-        {check && !broke ? <ul>{check.sides.length > 1 && check.sides.map(sideOf)}{sideOf({ text: check.text, result: check.result })}</ul> : <p>{broke ? "Programnya berhenti karena error." : step ? "Baris ini tidak memeriksa syarat." : "Belum ada yang diperiksa."}</p>}
+      {view.height && <p className={css.height}>{bi("Tumpukan paling tinggi:", "Peak stack:")} <b>{run.height}</b> {bi("panggilan", "calls")}</p>}
+      {has.check && <section className={css.check} aria-label={bi("Syarat", "Condition")}><h2>{bi("Syarat", "Condition")}</h2>
+        {check && !broke ? <ul>{check.sides.length > 1 && check.sides.map(sideOf)}{sideOf({ text: check.text, result: check.result })}</ul> : <p>{broke ? bi("Programnya berhenti karena error.", "Program stopped with an error.") : step ? bi("Baris ini tidak memeriksa syarat.", "This line doesn't check a condition.") : bi("Belum ada yang diperiksa.", "Nothing checked yet.")}</p>}
       </section>}
-      <section className={css.screen} aria-label="Layar"><h2>Layar</h2>
-        <pre>{early > 0 && <span>{early} baris lagi di atas{"\n"}</span>}{printed.length ? printed.slice(-LINES).join("\n") : !said && <span>Kosong.</span>}{said && <span className={css.said} lang="en">{printed.length > 0 && "\n"}{said}</span>}</pre>
+      <section className={css.screen} aria-label={bi("Layar", "Screen")}><h2>{bi("Layar", "Screen")}</h2>
+        <pre>{early > 0 && <span>{bi(`${early} baris lagi di atas`, `${early} more lines above`)}{"\n"}</span>}{printed.length ? printed.slice(-LINES).join("\n") : !said && <span>{bi("Kosong.", "Empty.")}</span>}{said && <span className={css.said} lang="en">{printed.length > 0 && "\n"}{said}</span>}</pre>
       </section>
       {!auto && <div className={css.walk}>
-        {!(slim && ended) && <button type="button" disabled={!stops || playing} onClick={run.next}>{at < 0 ? "Selangkah" : ended ? "Ulangi" : "Baris berikutnya"}</button>}
-        <p aria-live={quick ? "off" : "polite"} data-broke={!!broke || undefined}>{at < 0 ? "Programnya belum jalan." : <><b>Baris {run.line}.</b> {broke ? "Programnya berhenti di sini." : <Sides text={step!.note} note />}</>}</p>
+        {!(slim && ended) && <button type="button" disabled={!stops || playing} onClick={run.next}>{at < 0 ? bi("Selangkah", "Step") : ended ? bi("Ulangi", "Restart") : bi("Baris berikutnya", "Next line")}</button>}
+        <p aria-live={quick ? "off" : "polite"} data-broke={!!broke || undefined}>{at < 0 ? bi("Programnya belum jalan.", "Program hasn't run yet.") : <><b>{bi("Baris", "Line")} {run.line}.</b> {broke ? bi("Programnya berhenti di sini.", "Program stopped here.") : <Sides text={tx(step!.note)} note />}</>}</p>
       </div>}
     </div>
   );

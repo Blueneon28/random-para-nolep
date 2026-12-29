@@ -26,7 +26,7 @@ export function Citation({ id }: { id: Source }) {
       aria-label={`Sumber ${number}, ${item.label}`} title={item.label}
       onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey) return; event.preventDefault(); dialog.current?.showModal(); }}>[{number}]</a>
     {createPortal(
-      <dialog ref={dialog} className={css.source} aria-label={item.label}
+      <dialog ref={dialog} lang="id" className={css.source} aria-label={item.label}
         onKeyDown={event => event.stopPropagation()}
         onTouchStart={event => event.stopPropagation()}
         onTouchEnd={event => event.stopPropagation()}

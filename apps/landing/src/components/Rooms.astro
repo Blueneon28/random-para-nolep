@@ -2,42 +2,37 @@
 import { Image } from "astro:assets";
 import Discord from "./Discord.astro";
 import alone from "../assets/plates/rooms-alone.avif";
-interface Props { community?: string }
-const { community } = Astro.props;
-const talks = [
-  { topic: "Web", text: "Di laptop, tampilan webku udah pas. Di HP kok bisa digeser ke samping, ya? Ada yang mau bantu cek CSS-nya?" },
-  { topic: "Jaringan", text: "Aku baru nyampe materi DNS. Ada yang mau belajar bareng malam ini?" },
-  { topic: "Proyek", text: "Aku lagi bikin bot buat ngingetin jadwal belajar. Ada yang mau ngulik bagian databasenya bareng?" },
-  { topic: "Python", text: "Loop-ku nggak mau berhenti dan aku nggak tahu kenapa. Kucingku juga nggak tahu." },
-  { topic: "AI", text: "Kode dari AI-nya jalan, tapi aku belum paham kenapa bisa. Ada yang mau bantu bacain?" },
-  { topic: "Baru mulai", text: "Hari ini mulai dari nol. Boleh nanya yang dasar banget, kan?" },
-];
+import { copy, type Lang } from "../lib/i18n";
+interface Props { community?: string; lang?: Lang }
+const { community, lang = "id" } = Astro.props;
+const t = copy[lang].rooms;
+const talks = t.talks;
 ---
 <section id="filosofi" aria-labelledby="judul-filosofi">
   <span id="komunitas" class="arrival" tabindex="-1"></span>
   <div class="stage">
     <div class="beat one">
-      <h2 id="judul-filosofi">Nolep, tapi <em>gitu-gitu aja.</em></h2>
-      <p>Nggak keluar rumah, nggak belajar juga. Scroll sampai pagi, besok diulang lagi.</p>
+      <h2 id="judul-filosofi">{t.beat1Top} <em>{t.beat1Em}</em></h2>
+      <p>{t.beat1Body}</p>
     </div>
-    <Image class="before" src={alone} loading="lazy" alt="Enam anak muda di enam kamar gelap, masing-masing sendirian menatap HP."/>
+    <Image class="before" src={alone} loading="lazy" alt={t.aloneAlt}/>
     <div class="beat two">
-      <h3>Kamar sebelah <em>juga sama.</em></h3>
-      <p>Banyak yang begini, cuma nggak saling tahu. Tiap orang ngira dia sendirian.</p>
+      <h3>{t.beat2Top} <em>{t.beat2Em}</em></h3>
+      <p>{t.beat2Body}</p>
     </div>
     <div class="together">
       <div class="beat three">
-        <h3>Ya udah, <em>kita satuin.</em></h3>
-        <p>Itu alasan Random Para Nolep ada. Kamu tetap di kamar dan belajar pelan-pelan, tapi sekarang ada temannya.</p>
+        <h3>{t.beat3Top} <em>{t.beat3Em}</em></h3>
+        <p>{t.beat3Body}</p>
         <div class="talk">
-          <p class="eyebrow">Contoh obrolan: <span id="topic">{talks[0]!.topic}</span></p>
+          <p class="eyebrow">{t.chatPrefix}<span id="topic">{talks[0]!.topic}</span></p>
           <p id="talk" aria-live="polite">{talks[0]!.text}</p>
         </div>
-        {community ? <div class="join"><Discord href={community}>Ngobrol di Discord RPN</Discord></div> : <small>Klik kamar lain buat lihat obrolannya. Undangan komunitas belum dibuka.</small>}
+        {community ? <div class="join"><Discord href={community} lang={lang}>{t.discord}</Discord></div> : <small>{t.noCommunity}</small>}
       </div>
-      <div class="rooms" role="group" aria-label="Kamar yang saling terhubung">
+      <div class="rooms" role="group" aria-label={t.groupAria}>
         {talks.map((talk, i) =>
-          <button type="button" aria-pressed={i === 0 ? "true" : "false"} aria-label={`Kamar ${i + 1}, obrolan ${talk.topic}`} data-topic={talk.topic} data-talk={talk.text} style={`--x:${i % 3 * 50}%;--y:${i < 3 ? 0 : 100}%`}></button>)}
+          <button type="button" aria-pressed={i === 0 ? "true" : "false"} aria-label={t.roomAria(i + 1, talk.topic)} data-topic={talk.topic} data-talk={talk.text} style={`--x:${i % 3 * 50}%;--y:${i < 3 ? 0 : 100}%`}></button>)}
       </div>
     </div>
   </div>

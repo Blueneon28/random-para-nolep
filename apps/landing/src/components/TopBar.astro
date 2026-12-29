@@ -1,10 +1,23 @@
 ---
+import { ABOUT_PATH, copy, HOME_PATH, type Lang } from "../lib/i18n";
 import Emblem from "./Emblem.astro";
+interface Props { lang?: Lang; page?: "home" | "about" | "404" }
+const { lang = "id", page = "home" } = Astro.props;
+const t = copy[lang].nav;
+const base = HOME_PATH[lang];
+const idHref = page === "about" ? ABOUT_PATH.id : HOME_PATH.id;
+const enHref = page === "about" ? ABOUT_PATH.en : HOME_PATH.en;
 ---
 <header>
-  <a class="brand" href="/#awal"><Emblem /><span>Random Para Nolep</span></a>
-  <nav aria-label="Navigasi utama"><a href="/#belajar">Peta belajar</a><a href="/#latihan">Latihan</a><a href="/#komunitas">Komunitas</a></nav>
-  <button id="texture" type="button" aria-pressed="true"><span aria-hidden="true"></span>Tekstur</button>
+  <a class="brand" href={`${base}#awal`}><Emblem /><span>Random Para Nolep</span></a>
+  <nav class="links" aria-label={t.aria}><a href={`${base}#belajar`}>{t.map}</a><a href={`${base}#latihan`}>{t.practice}</a><a href={`${base}#komunitas`}>{t.community}</a></nav>
+  <div class="controls">
+    <nav class="lang" aria-label={t.langAria}>
+      <a href={idHref} hreflang="id" lang="id" data-lang-pick="id" aria-current={lang === "id" ? "page" : undefined}>ID</a>
+      <a href={enHref} hreflang="en" lang="en" data-lang-pick="en" aria-current={lang === "en" ? "page" : undefined}>EN</a>
+    </nav>
+    <button id="texture" type="button" aria-pressed="true"><span aria-hidden="true"></span><b class="label">{t.texture}</b></button>
+  </div>
 </header>
 
 <script>
@@ -17,22 +30,46 @@ import Emblem from "./Emblem.astro";
     sync();
   });
   sync();
+
+  document.querySelectorAll<HTMLAnchorElement>("[data-lang-pick]").forEach((link) => {
+    link.addEventListener("click", () => {
+      try { localStorage.setItem("rpn.lang", link.dataset.langPick!); } catch {}
+      if (location.hash && !link.hash) link.hash = location.hash;
+    });
+  });
 </script>
 
 <style>
-  header { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px clamp(12px, 3vw, 40px); background: var(--bg); border-bottom: 1px solid #46499d; }
-  .brand { display:flex; align-items:center; gap:9px; min-height:44px; color:var(--accent); font:italic 700 clamp(.88rem,4.4vw,1.45rem)/1 var(--display); text-decoration:none; text-transform:uppercase; letter-spacing:-.045em; }
-  .brand :global(svg) { width:clamp(32px,9vw,42px); height:auto; }
+  header { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px clamp(10px, 3vw, 40px); background: var(--bg); border-bottom: 1px solid #46499d; }
+  .brand { display:flex; align-items:center; gap:9px; min-height:44px; min-width:0; color:var(--accent); font:italic 700 clamp(.82rem,4vw,1.45rem)/1 var(--display); text-decoration:none; text-transform:uppercase; letter-spacing:-.045em; }
+  .brand :global(svg) { flex:none; width:clamp(30px,8.5vw,42px); height:auto; }
   .brand span { color:var(--text); text-shadow:var(--split); }
   .brand:hover span { color:var(--accent); }
-  nav { margin-left:auto; display:flex; gap:30px; margin-right:24px; }
-  nav a { font-weight:600; font-size:1rem; color:var(--muted); text-decoration:none; }
-  nav a:hover { color:var(--accent); }
-  @media (max-width:760px) { nav { display:none; } }
-  button { display:flex; align-items:center; gap:8px; min-height:44px; padding:0 clamp(8px,2vw,14px); background:var(--surface); color:var(--muted); border:1px solid var(--line); border-radius:3px; font:600 13px Mono,monospace; }
-  button span { width: 14px; height: 14px; border: 1px solid currentColor; }
+  .links { margin-left:auto; display:flex; gap:30px; margin-right:20px; }
+  .links a { font-weight:600; font-size:1rem; color:var(--muted); text-decoration:none; }
+  .links a:hover { color:var(--accent); }
+  @media (max-width:860px) { .links { display:none; } }
+  .controls { display:flex; align-items:center; gap:8px; flex:none; }
+  .lang { display:inline-flex; align-items:stretch; min-height:44px; background:var(--surface); border:1px solid var(--line); border-radius:3px; overflow:hidden; }
+  .lang a { display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:42px; padding:0 8px; color:var(--muted); text-decoration:none; font:600 13px Mono,monospace; }
+  .lang a + a { border-left:1px solid var(--line); }
+  .lang a:hover { background:#2a3876; color:var(--text); }
+  .lang a[aria-current="page"] { background:var(--accent); color:var(--on-accent); }
+  .lang a[aria-current="page"]:hover { background:var(--accent); color:var(--on-accent); }
+  .lang a:focus-visible { outline-offset:-4px; outline-color:var(--accent); }
+  .lang a[aria-current="page"]:focus-visible { outline-color:var(--on-accent); }
+  button { display:flex; align-items:center; gap:8px; min-width:44px; min-height:44px; padding:0 clamp(8px,2vw,14px); background:var(--surface); color:var(--muted); border:1px solid var(--line); border-radius:3px; font:600 13px Mono,monospace; }
+  button span { flex:none; width: 14px; height: 14px; border: 1px solid currentColor; }
+  button .label { font-weight:600; }
   button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
   button[aria-pressed="true"] span { background: repeating-conic-gradient(currentColor 0 25%, transparent 0 50%) 0 0 / 7px 7px; }
   button:hover { background: #2a3876; }
   button:active { transform: translateY(1px); }
+  @media (max-width:460px) {
+    header { gap:6px; }
+    .brand span { font-size:.82rem; }
+    .controls { gap:6px; }
+    button { justify-content:center; padding:0 10px; }
+    button .label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  }
 </style>

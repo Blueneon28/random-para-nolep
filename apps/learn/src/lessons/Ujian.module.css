@@ -11,4 +11,6 @@
 .weak li:last-child { border-bottom:0; }
 .weak p:first-child::before { content:"Keluhan"; }
 .weak p:last-child::before { content:"Sebabnya"; }
+:global([data-lang=en]) .weak p:first-child::before { content:"Report"; }
+:global([data-lang=en]) .weak p:last-child::before { content:"Cause"; }
 .weak > a { justify-self:start; display:inline-flex; align-items:center; min-height:44px; scroll-margin-block:90px; }

@@ -1,4 +1,5 @@
 import { type InputHTMLAttributes, type TextareaHTMLAttributes, useId, useState } from "react";
+import { useBi } from "../../lib/lang";
 import css from "./Controls.module.css";
 
 const join = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ") || undefined;
@@ -14,6 +15,7 @@ export type FieldProps = {
 } & InputHTMLAttributes<HTMLInputElement>;
 
 export function Field({ label, hint, error, className, ...input }: FieldProps) {
+  const bi = useBi();
   const autoId = useId();
   const id = input.id ?? autoId;
   const [open, setOpen] = useState(false);
@@ -40,10 +42,10 @@ export function Field({ label, hint, error, className, ...input }: FieldProps) {
             type="button"
             className={css.toggle}
             disabled={input.disabled}
-            aria-label={open ? "Tutup kata sandi" : "Lihat kata sandi"}
+            aria-label={open ? bi("Tutup kata sandi", "Hide password") : bi("Lihat kata sandi", "Show password")}
             onClick={() => setOpen((current) => !current)}
           >
-            {open ? "Tutup" : "Lihat"}
+            {open ? bi("Tutup", "Hide") : bi("Lihat", "Show")}
           </button>
         )}
       </div>

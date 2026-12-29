@@ -711,7 +711,7 @@ const tests = {
       await pick("Tekstur", "Mati"); await pick("Gerak", "Nyala");
       const want = { texture: "off", motion: "on", size: "big" };
       assert.deepEqual(await looks(), want);
-      assert.equal(await box.getByRole("button", { pressed: true }).count(), 3);
+      assert.equal(await box.getByRole("button", { pressed: true }).count(), 4, "one choice in each group, the language included");
       await sound(page, `settings ${view.width}`);
       await done.click();
       assert.equal(await focus(page), "Pengaturan tampilan");

@@ -1,5 +1,7 @@
 import { type Lesson, isComputer, lessons } from "./lessons";
 import { examId, exams } from "./lessons/kasus-ujian";
+import { examTitle, lessonName } from "./lib/en/meta";
+import { bi } from "./lib/lang";
 import { type Entry, wrongGuesses } from "./lib/journal";
 
 /**
@@ -25,7 +27,9 @@ const DOUBLE_TAP = 1000;
 const time = (entry: Entry) => Date.parse(entry.at);
 const nameOf = (id: string) => {
   const part = Object.keys(exams).find((one) => examId(one) === id);
-  return part ? `Ujian ${exams[part]!.name}` : lessons.find((lesson) => lesson.id === id)?.name ?? "Materi lama";
+  if (part) return bi(`Ujian ${exams[part]!.name}`, `${examTitle(part, exams[part]!.name)} exam`);
+  const found = lessons.find((lesson) => lesson.id === id);
+  return found ? lessonName(found) : "Materi lama";
 };
 
 function sinceOf(all: Entry[], last: Entry): Trace["since"] {

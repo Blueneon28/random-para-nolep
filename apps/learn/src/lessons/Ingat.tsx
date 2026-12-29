@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { journal } from "../lib/journal";
+import { tx, useBi } from "../lib/lang";
 import { isCalm } from "../lib/settings";
 import { Sides } from "../toys/Sides";
 import { Submit } from "../ui/controls/Action";
@@ -35,6 +36,7 @@ function useOwnAnswer(missed: boolean) {
 
 /** From memory, without anything on the screen to copy. A miss comes back at the end. */
 export function Recall({ asked, ...props }: SceneProps & { asked: Question[] }) {
+  const bi = useBi();
   const [queue, setQueue] = useState(asked);
   const [typed, setTyped] = useState("");
   const [missed, setMissed] = useState(false);
@@ -43,26 +45,30 @@ export function Recall({ asked, ...props }: SceneProps & { asked: Question[] }) 
     event.preventDefault();
     const mine = plain(typed);
     if (!now || !mine) return;
+    const translatedAnswer = tx(now.answer, props.lesson);
     if (missed) { setQueue([...queue.slice(1), now]); setMissed(false); }
-    else if (mine === plain(now.answer) || now.also?.includes(mine)) setQueue(queue.slice(1));
+    else if (mine === plain(now.answer) || mine === plain(translatedAnswer) || now.also?.includes(mine) || now.also?.some((alt) => plain(tx(alt, props.lesson)) === mine)) setQueue(queue.slice(1));
     else {
       setMissed(true);
-      journal.add({ lesson: props.lesson, scene: "ingat-lagi", kind: "guess", ok: false, thought: `${now.code ? `${now.code.replace(/\n/g, " ")} ` : ""}${now.ask} ${mine}`, truth: `Jawabannya ${now.answer}` });
+      journal.add({ lesson: props.lesson, scene: "ingat-lagi", kind: "guess", ok: false, thought: `${now.code ? `${now.code.replace(/\n/g, " ")}\n` : ""}${now.ask}\n${mine}`, truth: `Jawabannya ${now.answer}` });
       return;
     }
     setTyped("");
   };
+  const shownAnswer = now ? tx(now.answer, props.lesson) : "";
+  const shownAsk = now ? tx(now.ask, props.lesson) : "";
   return (
-    <Scene {...props} guess id="ingat-lagi" title="Ingat lagi" solved={solved} next="Selesai" card={missed ? now!.card : undefined}
-      ask={solved ? "Semuanya dari ingatanmu sendiri." : "Tanpa contekan. Lupa itu wajar, nanti ditanya lagi."} todo={solved ? "Materi ini selesai." : "Ketik jawabannya, pendek saja."}
-      say={solved ? <p><b>Semua ingat.</b> Mengingat sendiri kayak gini bikin lebih nempel daripada baca ulang.</p> : missed ? <p>Jawabannya <b>{now!.answer}</b>. Nanti pertanyaan ini muncul lagi.</p> : <p>{asked.length - queue.length} dari {asked.length} sudah ingat.</p>}>
+    <Scene {...props} guess id="ingat-lagi" title={bi("Ingat lagi", "Recall")} solved={solved} next={bi("Selesai", "Finish")} card={missed ? now!.card : undefined}
+      ask={solved ? bi("Semuanya dari ingatanmu sendiri.", "Every single one from memory.") : bi("Tanpa contekan. Lupa itu wajar, nanti ditanya lagi.", "No peeking. Forgetting is normal—we'll ask again later.")}
+      todo={solved ? bi("Materi ini selesai.", "This lesson is complete.") : bi("Ketik jawabannya, pendek saja.", "Type your answer, keep it short.")}
+      say={solved ? <p><b>{bi("Semua ingat.", "All remembered.")}</b> {bi("Mengingat sendiri kayak gini bikin lebih nempel daripada baca ulang.", "Pulling answers from memory makes them stick way better than rereading.")}</p> : missed ? <p>{bi("Jawabannya", "The answer is")} <b>{shownAnswer}</b>. {bi("Nanti pertanyaan ini muncul lagi.", "This question will come back later.")}</p> : <p>{bi(`${asked.length - queue.length} dari ${asked.length} sudah ingat.`, `${asked.length - queue.length} of ${asked.length} remembered.`)}</p>}>
       <form className="ask-me" tabIndex={solved ? 0 : undefined} onSubmit={check}>
         {now ? <>
           {now.code && <pre id="ingat-kode" className={css.code}>{now.sides ? <Sides text={now.code} /> : now.code.includes("\n") && !now.message ? now.code.split("\n").map((line, i) => <span key={i}>{line}{"\n"}</span>) : now.code}</pre>}
-          <label htmlFor="ingat">{now.sides ? <Sides text={now.ask} /> : now.ask}</label>
+          <label htmlFor="ingat">{now.sides ? <Sides text={shownAsk} /> : shownAsk}</label>
           <div ref={row}><input id="ingat" key={now.ask} aria-describedby={now.code && "ingat-kode"} autoFocus value={typed} readOnly={missed} maxLength={16} autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false} onChange={(event) => setTyped(event.target.value)} />
-            <Submit disabled={!typed.trim()}>{missed ? "Lanjut" : "Cek"}</Submit></div>
-        </> : <ul>{asked.map((one) => <li key={one.answer}><code>{one.answer}</code>{one.fact}</li>)}</ul>}
+            <Submit disabled={!typed.trim()}>{missed ? bi("Lanjut", "Continue") : bi("Cek", "Check")}</Submit></div>
+        </> : <ul>{asked.map((one) => <li key={one.answer}><code>{tx(one.answer, props.lesson)}</code>{tx(one.fact, props.lesson)}</li>)}</ul>}
       </form>
     </Scene>
   );

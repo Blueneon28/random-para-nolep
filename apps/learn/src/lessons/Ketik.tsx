@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from "react";
+import { tx, useBi } from "../lib/lang";
 import { Editor, TidyButton } from "../toys/Editor";
 import { Fit } from "../toys/Fit";
 import { Page } from "../toys/Page";
@@ -30,6 +31,7 @@ type Props = SceneProps & {
 
 /** The last scene of a lesson: a few words typed by hand, on a page never seen before. */
 export function TypeIt({ address, file, start, goals, done, next = "Selesai", width, wide, ...frame }: Props) {
+  const bi = useBi();
   const key = file === "gaya.css" ? "css" : "html";
   const [source, setSource] = useState(start);
   const [list, setList] = useState<[string, boolean | null][]>(
@@ -39,14 +41,14 @@ export function TypeIt({ address, file, start, goals, done, next = "Selesai", wi
   const [handed, setHanded] = useState(false);
   // Right on the page is not enough: a line left half written would only look done.
   const loose = unfinished(file, source[key]);
-  const all: [string, boolean | null][] = [...list, [loose && list.every(([, ok]) => ok) ? loose : "Kodenya utuh", !loose]];
+  const all: [string, boolean | null][] = [...list, [loose && list.every(([, ok]) => ok) ? loose : bi("Kodenya utuh", "Code is valid"), !loose]];
   const right = all.every(([, ok]) => ok), solved = handed;
   return (
     <Scene {...frame} solved={solved} next={next}
-      action={solved ? undefined : <ActionButton disabled={!right} onClick={() => setHanded(true)}>Kumpulkan</ActionButton>}
-      say={solved ? (typeof done === "function" ? done(source) : done) : <ul className="goals two">{all.map(([goal, ok], i) => <li key={i} data-done={!!ok}>{goal}</li>)}</ul>}>
+      action={solved ? undefined : <ActionButton disabled={!right} onClick={() => setHanded(true)}>{bi("Kumpulkan", "Submit")}</ActionButton>}
+      say={solved ? (typeof done === "function" ? done(source) : done) : <ul className="goals two">{all.map(([goal, ok], i) => <li key={i} data-done={!!ok}>{tx(goal, frame.lesson)}</li>)}</ul>}>
       <Page address={address}><Fit tall={340} wide={size(wide)}><Preview source={source} width={size(width)} onSettled={(doc) => { if (!solved) setList(goals(doc).map(([goal, met]) => [goal, met()])); }} /></Fit></Page>
-      <section className="files" aria-label="Kode">
+      <section className="files" aria-label={bi("Kode", "Code")}>
         <div className="tabs"><span>{file}</span>{!solved && <TidyButton title={file} />}</div>
         <div className="sheet"><Editor title={file} value={source[key]} readOnly={solved} onChange={(text) => setSource({ ...source, [key]: text })} /></div>
       </section>

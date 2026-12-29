@@ -10,6 +10,7 @@
 .old .command { display:inline; color:var(--text); }
 .old summary { display:flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; list-style:none; }
 .old summary::after { content:"jawaban"; flex:none; margin-left:auto; color:var(--accent); font:600 .9rem/1.3 var(--body); text-decoration:underline; }
+:global([data-lang=en]) .old summary::after { content:"output"; }
 .old summary::-webkit-details-marker { display:none; }
 .out { min-width:0; margin:4px 0; padding:8px 10px; border-left:4px solid var(--line); background:var(--bg); color:var(--text); font:500 .92rem/1.45 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere; tab-size:4; }
 .out [data-line] { display:block; margin-inline:-10px; padding-inline:10px; }

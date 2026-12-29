@@ -7,15 +7,17 @@ import chair from "../assets/plates/chair.avif";
 import bottle from "../assets/plates/bottle.avif";
 import Discord from "./Discord.astro";
 import Emblem from "./Emblem.astro";
-interface Props { learn: string; community?: string }
-const { learn, community } = Astro.props;
+import { copy, type Lang } from "../lib/i18n";
+interface Props { learn: string; community?: string; lang?: Lang }
+const { learn, community, lang = "id" } = Astro.props;
+const t = copy[lang].hero;
 ---
-<section class="scene" id="awal" aria-label="Kamar belajar">
+<section class="scene" id="awal" aria-label={t.sceneAria}>
   <span id="belajar" class="arrival" tabindex="-1"></span>
   <div class="stage">
     <div class="room">
       <div class="layer desk">
-        <Image src={desk} alt="Monitor menerangi meja belajar di kamar yang gelap." fetchpriority="high" loading="eager"/>
+        <Image src={desk} alt={t.deskAlt} fetchpriority="high" loading="eager"/>
         <div class="screen"><Emblem /></div>
         <div class="light"></div>
       </div>
@@ -38,7 +40,7 @@ const { learn, community } = Astro.props;
         </svg>
       </div>
       <div class="layer mattress">
-        <Image src={mattress} alt="Kucing tidur di kasur dekat meja." loading="eager"/>
+        <Image src={mattress} alt={t.mattressAlt} loading="eager"/>
         <svg class="sleep" viewBox="0 0 72 52" aria-hidden="true">
           <path d="M6 37h11L6 48h11M21 21h15L21 36h15M44 4h20L44 24h20" stroke="currentColor" fill="none" stroke-width="3"/>
         </svg>
@@ -47,19 +49,19 @@ const { learn, community } = Astro.props;
       <Image class="layer bottle" src={bottle} alt="" loading="eager"/>
       <div class="pixels"></div>
       <div class="hero">
-        <h1 id="judul">Belajar IT <br/><em>bareng</em></h1>
-        <p>Pilih topik, coba soalnya, lalu cek penjelasannya. Masih bingung? Bahas bareng teman.</p>
+        <h1 id="judul">{t.headingTop} <br/><em>{t.headingEm}</em></h1>
+        <p>{t.sub}</p>
         <div class="actions">
-          <a class="primary" href={learn}>Belajar gratis sekarang <svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><path d="M0 1h7l6 8-6 8H0l6-8zm12 0h7l6 8-6 8h-7l6-8z" fill="currentColor"/></svg></a>
-          {community && <Discord href={community}>Gabung Discord</Discord>}
+          <a class="primary" href={learn}>{t.cta} <svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><path d="M0 1h7l6 8-6 8H0l6-8zm12 0h7l6 8-6 8h-7l6-8z" fill="currentColor"/></svg></a>
+          {community && <Discord href={community} lang={lang}>{t.discord}</Discord>}
         </div>
-        <p class="hint">Klik layarnya, kamarnya nyala.</p>
+        <p class="hint">{t.hint}</p>
       </div>
-      <nav class="explore" aria-label="Pilih latihan dari kamar">
-        <p>Pilih benda di kamar untuk coba latihan.</p>
-        <a class="book" href="#latihan" data-topic="web">Desain web</a>
-        <a class="pc" href="#latihan" data-topic="code">Coding</a>
-        <a class="cat" href="#latihan" data-topic="ai">AI & foto kucing</a>
+      <nav class="explore" aria-label={t.exploreAria}>
+        <p>{t.exploreLead}</p>
+        <a class="book" href="#latihan" data-topic="web">{t.web}</a>
+        <a class="pc" href="#latihan" data-topic="code">{t.code}</a>
+        <a class="cat" href="#latihan" data-topic="ai">{t.ai}</a>
       </nav>
     </div>
     <div class="screenworld"><slot /></div>

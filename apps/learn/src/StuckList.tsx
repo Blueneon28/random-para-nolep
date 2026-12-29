@@ -3,13 +3,16 @@ import { BARRED, codeOf, LEFT } from "./Admin";
 import { ActionButton, Alert, NavLink } from "./Form";
 import { call } from "./lib/account";
 import type { StuckLesson } from "./lib/api/StuckLesson";
+import { lessonName, stageName } from "./lib/en/meta";
+import { bi as biStatic, getLang, tx, useBi } from "./lib/lang";
 import { lessons } from "./lessons";
 import { PARTS } from "./mistakes";
 import { Block, Empty, Page } from "./Page";
 import css from "./StuckList.module.css";
 import { to } from "./lib/route";
 
-const day = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long" });
+const dayId = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long" });
+const dayEn = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "long" });
 /** How many lessons are shown before asking for the rest. */
 const FIRST = 10;
 
@@ -25,11 +28,12 @@ const isTrouble = (one: StuckLesson) => !!(one.reports.length || one.stopped.len
 
 /** In which lessons people get stuck, the worst first, so an admin knows what to mend. Nobody is named, because the server does not say. */
 export function StuckList() {
+  const bi = useBi();
   const [list, setList] = useState<StuckLesson[] | null>(null), [error, setError] = useState(""), [loading, setLoading] = useState(true), [whole, setWhole] = useState(false);
   const load = async () => {
     setLoading(true);
     try { setList(((await call("GET", "admin/stuck")) as StuckLesson[]).filter(isTrouble).sort(worstFirst)); setError(""); }
-    catch (reason) { const code = codeOf(reason); setError(code === 404 ? BARRED : code === 401 ? LEFT : "Rekapnya belum bisa dimuat. Servernya nggak menjawab."); }
+    catch (reason) { const code = codeOf(reason); setError(code === 404 ? biStatic(BARRED, "This page is for admins only.") : code === 401 ? biStatic(LEFT, "You've been signed out. Sign in again in a new tab, then retry here.") : biStatic("Rekapnya belum bisa dimuat. Servernya nggak menjawab.", "Couldn't load the summary. The server isn't responding.")); }
     finally { setLoading(false); }
   };
   useEffect(() => { void load(); }, []);
@@ -42,41 +46,43 @@ export function StuckList() {
   }, [whole]);
   const shown = whole ? list : list?.slice(0, FIRST);
   return (
-    <Page bar={<a href={to("akun")}>Akun</a>} title={<>Orang <em>nyangkut</em></>}>
-      <p className={css.lead}>Materi yang paling perlu dibenahi ada di atas, dihitung dari kiriman bingung ditambah orang yang berhenti. <NavLink href={to("admin")}>Periksa proyek</NavLink></p>
-      {error && <div className={css.failed}><Alert>{error}</Alert><ActionButton variant="quiet" busy={loading} onClick={load}>Coba lagi</ActionButton></div>}
-      {!shown ? !error && <p role="status">Memuat rekap...</p>
-        : !shown.length ? <Empty pose="keren"><p>Belum ada yang nyangkut. Kiriman bingung, tebakan meleset, dan orang yang berhenti di tengah materi akan muncul di sini.</p></Empty>
+    <Page bar={<a href={to("akun")}>{bi("Akun", "Account")}</a>} title={bi(<>Orang <em>nyangkut</em></>, <>Stuck <em>reports</em></>)}>
+      <p className={css.lead}>{bi("Materi yang paling perlu dibenahi ada di atas, dihitung dari kiriman bingung ditambah orang yang berhenti.", "Lessons most needing work appear at the top, ranked by stuck reports plus drop-offs.")} <NavLink href={to("admin")}>{bi("Periksa proyek", "Review projects")}</NavLink></p>
+      {error && <div className={css.failed}><Alert>{error}</Alert><ActionButton variant="quiet" busy={loading} onClick={load}>{bi("Coba lagi", "Try again")}</ActionButton></div>}
+      {!shown ? !error && <p role="status">{bi("Memuat rekap...", "Loading summary...")}</p>
+        : !shown.length ? <Empty pose="keren"><p>{bi("Belum ada yang nyangkut. Kiriman bingung, tebakan meleset, dan orang yang berhenti di tengah materi akan muncul di sini.", "Nobody stuck yet. Confusion reports, missed guesses, and mid-lesson drop-offs will show up here.")}</p></Empty>
         : <>
-          <p className={css.lead}>Yang main tanpa akun cuma terlihat lewat kiriman bingungnya. Kalau baru satu atau dua orang, bisa jadi kebetulan.</p>
+          <p className={css.lead}>{bi("Yang main tanpa akun cuma terlihat lewat kiriman bingungnya. Kalau baru satu atau dua orang, bisa jadi kebetulan.", "Guests only show up via confusion reports. One or two reports might just be a one-off.")}</p>
           {shown.map((one) => <Trouble key={one.lesson} one={one} />)}
-          {shown.length < list!.length && <div><ActionButton variant="quiet" onClick={() => setWhole(true)}>Tampilkan {list!.length - shown.length} materi lagi</ActionButton></div>}
+          {shown.length < list!.length && <div><ActionButton variant="quiet" onClick={() => setWhole(true)}>{bi(`Tampilkan ${list!.length - shown.length} materi lagi`, `Show ${list!.length - shown.length} more lessons`)}</ActionButton></div>}
         </>}
     </Page>
   );
 }
 
 function Trouble({ one }: { one: StuckLesson }) {
+  const bi = useBi();
+  const fmt = getLang() === "en" ? dayEn : dayId;
   const lesson = lessonOf(one), reports = reportsOf(one), stopped = stoppedAt(one);
   /** The step may have had another name when it was reported. */
-  const step = (part: number, stage?: string | null) => { const name = stage ?? lesson?.stages?.[part]; return `Langkah ${part + 1}${name ? `, ${name}` : ""}`; };
-  const scene = (id: string) => (Object.hasOwn(PARTS, id) ? PARTS[id] : id.replaceAll("-", " "));
+  const step = (part: number, stage?: string | null) => { const name = stage ?? lesson?.stages?.[part]; return `${bi("Langkah", "Step")} ${part + 1}${name ? `, ${stageName(name)}` : ""}`; };
+  const scene = (id: string) => (Object.hasOwn(PARTS, id) ? stageName(PARTS[id]!) : id.replaceAll("-", " "));
   return (
-    <Block id={`s-${one.lesson}`} title={lesson?.name ?? one.lesson} aside={<span className={css.code}>{lesson?.code ?? "Materi lama"}</span>}>
-      <p className={css.sum}>{one.started ? `${one.started} orang mulai, ${one.finished} lulus.` : "Belum ada yang main pakai akun."}</p>
+    <Block id={`s-${one.lesson}`} title={lesson ? lessonName(lesson) : one.lesson} aside={<span className={css.code}>{lesson?.code ?? bi("Materi lama", "Older lesson")}</span>}>
+      <p className={css.sum}>{one.started ? bi(`${one.started} orang mulai, ${one.finished} lulus.`, `${one.started} started, ${one.finished} passed.`) : bi("Belum ada yang main pakai akun.", "No signed-in learners yet.")}</p>
       <div className={css.parts}>
-        {reports > 0 && <Part title="Kiriman bingung" total={`${reports} kiriman`}>
-          {one.reports.map(({ part, stage, times }) => <Row key={`${part} ${stage}`} count={`${times} kiriman`}>{step(part, stage)}</Row>)}
-          {one.notes.map(({ part, stage, note, sent_at }, i) => <li key={i} className={css.note}><p>{note}</p><small>{step(part, stage)}, <time dateTime={sent_at}>{day.format(new Date(sent_at))}</time></small></li>)}
+        {reports > 0 && <Part title={bi("Kiriman bingung", "Stuck reports")} total={bi(`${reports} kiriman`, `${reports} reports`)}>
+          {one.reports.map(({ part, stage, times }) => <Row key={`${part} ${stage}`} count={bi(`${times} kiriman`, `${times} reports`)}>{step(part, stage)}</Row>)}
+          {one.notes.map(({ part, stage, note, sent_at }, i) => <li key={i} className={css.note}><p>{note}</p><small>{step(part, stage)}, <time dateTime={sent_at}>{fmt.format(new Date(sent_at))}</time></small></li>)}
         </Part>}
-        {stopped > 0 && <Part title="Berhenti di tengah" total={`${stopped} orang`}>
-          {one.stopped.map(({ part, people }) => <Row key={part} count={`${people} orang`}>{step(part)}</Row>)}
+        {stopped > 0 && <Part title={bi("Berhenti di tengah", "Dropped off")} total={bi(`${stopped} orang`, `${stopped} learners`)}>
+          {one.stopped.map(({ part, people }) => <Row key={part} count={bi(`${people} orang`, `${people} learners`)}>{step(part)}</Row>)}
         </Part>}
-        {one.missed.length > 0 && <Part title="Tebakan meleset">
-          {one.missed.map(({ scene: at, thought, truth, people }) => <Row key={`${at} ${thought} ${truth}`} count={`${people} orang`}><b>{thought}</b>{truth && <span>{truth}</span>}<small>{scene(at)}</small></Row>)}
+        {one.missed.length > 0 && <Part title={bi("Tebakan meleset", "Missed guesses")}>
+          {one.missed.map(({ scene: at, thought, truth, people }) => <Row key={`${at} ${thought} ${truth}`} count={bi(`${people} orang`, `${people} learners`)}><b>{tx(thought, one.lesson)}</b>{truth && <span>{tx(truth, one.lesson)}</span>}<small>{scene(at)}</small></Row>)}
         </Part>}
-        {one.hints.length > 0 && <Part title="Petunjuk dibuka">
-          {one.hints.map(({ scene: at, people }) => <Row key={at} count={`${people} orang`}>{scene(at)}</Row>)}
+        {one.hints.length > 0 && <Part title={bi("Petunjuk dibuka", "Hints opened")}>
+          {one.hints.map(({ scene: at, people }) => <Row key={at} count={bi(`${people} orang`, `${people} learners`)}>{scene(at)}</Row>)}
         </Part>}
       </div>
     </Block>

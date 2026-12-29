@@ -2,6 +2,7 @@ import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 
 import { donate } from "../../landing/src/lib/links";
 import { type Pose, Side } from "./Side";
 import { Top } from "./Top";
+import { useBi } from "./lib/lang";
 import { Barcode, Wall } from "./Vectors";
 import css from "./Menu.module.css";
 
@@ -21,6 +22,7 @@ export type Item = {
 };
 
 export function MenuView({items, fresh, children}: {items: Item[]; fresh: boolean; children?: ReactNode}) {
+  const bi = useBi();
   const [picked, setPicked] = useState<Item["id"] | null>(null);
   const on = Math.max(0, items.findIndex((item) => item.id === picked)), item = items[on]!;
   // A finger cannot look first like a mouse can, so its first tap picks a line and the second opens it.
@@ -49,7 +51,7 @@ export function MenuView({items, fresh, children}: {items: Item[]; fresh: boolea
       <main>
         <div className={css.wall} aria-hidden="true"><Wall lights /></div>
         <nav className={css.links} aria-labelledby="ask">
-          <h1 id="ask">{fresh ? <>Belajar IT <em>dari nol</em> <small>sambil main</small></> : <>Mau ke <em>mana?</em></>}</h1>
+          <h1 id="ask">{fresh ? bi(<>Belajar IT <em>dari nol</em> <small>sambil main</small></>, <>Learn IT <em>from zero</em> <small>by playing</small></>) : bi(<>Mau ke <em>mana?</em></>, <>Where <em>next?</em></>)}</h1>
           <ol ref={list}>
             {items.map((one, i) => (
               <li key={one.id} style={{ "--fill": one.fill ?? 0 } as CSSProperties}>
@@ -62,7 +64,7 @@ export function MenuView({items, fresh, children}: {items: Item[]; fresh: boolea
                     picking.current = false;
                     event.preventDefault();
                     setPicked(one.id);
-                    setTold(`${one.word} dipilih. Ketuk lagi untuk membuka.`);
+                    setTold(bi(`${one.word} dipilih. Ketuk lagi untuk membuka.`, `${one.word} selected. Tap again to open.`));
                   }}>
                   <span className={css.number} aria-hidden="true">{`0${i + 1}`}</span><span>{one.word}</span>
                   {one.count && <><span className={css.count} aria-hidden="true">{one.count[0]}</span><span className="sr">, {one.count[1]}</span></>}
@@ -73,7 +75,7 @@ export function MenuView({items, fresh, children}: {items: Item[]; fresh: boolea
             ))}
           </ol>
           <p className="sr" role="status">{told}</p>
-          <p className={css.fund}>Gratis dan non-profit. <a className="textlink" href={donate} target="_blank" rel="noopener">Donasi<span className="sr"> lewat Saweria, buka tab baru</span></a></p>
+          <p className={css.fund}>{bi("Gratis dan non-profit.", "Free and non-profit.")} <a className="textlink" href={donate} target="_blank" rel="noopener">{bi("Donasi", "Donate")}<span className="sr">{bi(" lewat Saweria, buka tab baru", " via Saweria, opens in a new tab")}</span></a></p>
         </nav>
         <Side name={item.id} mark={item.mark} pose={item.pose} tape={item.tape}>
           <Barcode label={item.tape.label} />

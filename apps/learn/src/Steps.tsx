@@ -1,5 +1,7 @@
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { stageName } from "./lib/en/meta";
+import { useBi } from "./lib/lang";
 import { ActionButton } from "./ui/controls/Action";
 import { type Lesson, sizeOf } from "./lessons";
 import css from "./Steps.module.css";
@@ -42,9 +44,12 @@ type Props = {
 };
 /** The progress of a lesson. Pressed, it tells what is done and what is left, and opens every step that is done. */
 export function Steps({ lesson, at, shots, counts, onHelp, onHow, replay }: Props) {
+  const bi = useBi();
   const all = sizeOf(lesson), steps = Array.from({ length: all }, (_, i) => i), [open, setOpen] = useState(false), [seen, see] = useState<number | null>(null);
-  const box = useRef<HTMLDialogElement>(null), nameOf = (i: number) => lesson.stages?.[i] ?? `Langkah ${i + 1}`;
-  const marks = <ol aria-label={`Bagian ${Math.min(at + 1, all)} dari ${all}`}>{steps.map((i) => <li key={i} data-state={i < at ? "done" : i === at ? "now" : "next"} />)}</ol>;
+  const box = useRef<HTMLDialogElement>(null);
+  const rawNameOf = (i: number) => lesson.stages?.[i] ?? `Langkah ${i + 1}`;
+  const nameOf = (i: number) => (lesson.stages?.[i] ? stageName(lesson.stages[i]!) : bi(`Langkah ${i + 1}`, `Step ${i + 1}`));
+  const marks = <ol aria-label={bi(`Bagian ${Math.min(at + 1, all)} dari ${all}`, `Part ${Math.min(at + 1, all)} of ${all}`)}>{steps.map((i) => <li key={i} data-state={i < at ? "done" : i === at ? "now" : "next"} />)}</ol>;
   useEffect(() => { if (open) box.current?.showModal(); }, [open]);
   useEffect(() => {
     if (!open) return;
@@ -53,33 +58,33 @@ export function Steps({ lesson, at, shots, counts, onHelp, onHow, replay }: Prop
     box.current?.scrollTo(0, 0);
   }, [open, seen]);
   if (all < 2) return marks;
-  const show = (i: number) => { if (TEACHES.includes(nameOf(i))) onHelp(); see(i); };
+  const show = (i: number) => { if (TEACHES.includes(rawNameOf(i))) onHelp(); see(i); };
   const again = steps.some((i) => i < at && !shots.has(i));
   const close = () => box.current?.close();
   return <>
-    <div className="steps">{marks}<b aria-hidden="true">{at + 1}/{all}</b><button type="button" aria-label={`Langkahmu, ${at + 1} dari ${all}`} onClick={() => setOpen(true)} /></div>
+    <div className="steps">{marks}<b aria-hidden="true">{at + 1}/{all}</b><button type="button" aria-label={bi(`Langkahmu, ${at + 1} dari ${all}`, `Your steps, ${at + 1} of ${all}`)} onClick={() => setOpen(true)} /></div>
     {/* Outside the bar, whose marks are a list too and would lend it their shape. */}
-    {open && createPortal(<dialog ref={box} className={`guide ${seen === null ? "" : css.whole}`} aria-label="Langkahmu" onClose={() => { setOpen(false); see(null); }}>
+    {open && createPortal(<dialog ref={box} className={`guide ${seen === null ? "" : css.whole}`} aria-label={bi("Langkahmu", "Your steps")} onClose={() => { setOpen(false); see(null); }}>
       {seen === null ? <div className={css.list}>
-        <h1 tabIndex={-1}>Langkahmu</h1>
-        <p>Kamu di langkah {at + 1} dari {all}. Buka lagi yang sudah selesai, soalmu tetap menunggu.{again && " “Main lagi” dimulai dari awal, karena dikerjakan di kunjungan sebelumnya."}</p>
+        <h1 tabIndex={-1}>{bi("Langkahmu", "Your steps")}</h1>
+        <p>{bi(`Kamu di langkah ${at + 1} dari ${all}. Buka lagi yang sudah selesai, soalmu tetap menunggu.`, `You're on step ${at + 1} of ${all}. Reopen any finished step—your current question stays waiting.`)}{again && bi(" “Main lagi” dimulai dari awal, karena dikerjakan di kunjungan sebelumnya.", " “Replay” starts from the beginning since it was finished on an earlier visit.")}</p>
         <ol>{steps.map((i) => {
           const row = <><span className={css.number}>{i + 1}</span><span><b>{nameOf(i)}</b>
-            {i < at && counts && TEACHES.includes(nameOf(i)) && <small>Membukanya dihitung bantuan, jadi hari ini belum dihitung.</small>}</span></>;
+            {i < at && counts && TEACHES.includes(rawNameOf(i)) && <small>{bi("Membukanya dihitung bantuan, jadi hari ini belum dihitung.", "Opening this counts as help, so today's review won't count.")}</small>}</span></>;
           return <li key={i} data-state={i < at ? "done" : i === at ? "now" : "next"}>
-            {i < at ? <button type="button" onClick={() => show(i)}>{row}<em>{shots.has(i) ? "Lihat" : "Main lagi"}</em></button> : <div>{row}<em>{i === at ? "Sekarang" : "Belum"}</em></div>}
+            {i < at ? <button type="button" onClick={() => show(i)}>{row}<em>{shots.has(i) ? bi("Lihat", "View") : bi("Main lagi", "Replay")}</em></button> : <div>{row}<em>{i === at ? bi("Sekarang", "Now") : bi("Belum", "Up next")}</em></div>}
           </li>;
         })}</ol>
         <div className="moves">
-          {onHow && <ActionButton variant="quiet" onClick={() => { close(); onHow(); }}>Cara main</ActionButton>}
-          <ActionButton onClick={close}>Kembali ke soal</ActionButton>
+          {onHow && <ActionButton variant="quiet" onClick={() => { close(); onHow(); }}>{bi("Cara main", "How to play")}</ActionButton>}
+          <ActionButton onClick={close}>{bi("Kembali ke soal", "Back to question")}</ActionButton>
         </div>
       </div> : <div className="play">
         <div className={css.top}>
-          <button type="button" className="help" aria-label="Kembali ke soal" onClick={close}>Kembali</button>
+          <button type="button" className="help" aria-label={bi("Kembali ke soal", "Back to question")} onClick={close}>{bi("Kembali", "Back")}</button>
           <h1 tabIndex={-1}>{seen + 1}. {nameOf(seen)}</h1>
-          <button type="button" className={css.turn} aria-label="Langkah sebelumnya" disabled={seen === 0} onClick={() => show(seen - 1)}>‹</button>
-          <button type="button" className={css.turn} aria-label="Langkah sesudahnya" disabled={seen === at - 1} onClick={() => show(seen + 1)}>›</button>
+          <button type="button" className={css.turn} aria-label={bi("Langkah sebelumnya", "Previous step")} disabled={seen === 0} onClick={() => show(seen - 1)}>‹</button>
+          <button type="button" className={css.turn} aria-label={bi("Langkah sesudahnya", "Next step")} disabled={seen === at - 1} onClick={() => show(seen + 1)}>›</button>
         </div>
         {shots.has(seen) ? <Shot key={seen} of={shots.get(seen)!} /> : <main key={seen}>{replay(seen, () => see(null))}</main>}
       </div>}

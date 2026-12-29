@@ -1,4 +1,5 @@
 import { Fragment, type KeyboardEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useBi } from "../lib/lang";
 import css from "./Editor.module.css";
 import { breakAt, fit, type Key, keyOf, nextGap, type Piece } from "./pieces";
 import { tidy } from "./tidy";
@@ -68,17 +69,20 @@ function cursorBox(field: HTMLTextAreaElement, copy: Element) {
 const idOf = (title: string) => `kode-${title.replace(/\W/g, "-")}`;
 
 /** Straightens the indentation in one press, for phones that have no Tab key. */
-export const TidyButton = ({ title }: { title: string }) => (
-  <button type="button" className={css.tidy} onClick={() => {
-    const field = document.getElementById(idOf(title)) as HTMLTextAreaElement | null;
-    if (!field || field.readOnly) return;
-    const fresh = tidy(title, field.value);
-    if (fresh === field.value) return;
-    field.focus();
-    type(field, 0, field.value.length, fresh);
-    field.blur();
-  }}>Rapikan</button>
-);
+export const TidyButton = ({ title }: { title: string }) => {
+  const bi = useBi();
+  return (
+    <button type="button" className={css.tidy} onClick={() => {
+      const field = document.getElementById(idOf(title)) as HTMLTextAreaElement | null;
+      if (!field || field.readOnly) return;
+      const fresh = tidy(title, field.value);
+      if (fresh === field.value) return;
+      field.focus();
+      type(field, 0, field.value.length, fresh);
+      field.blur();
+    }}>{bi("Rapikan", "Format")}</button>
+  );
+};
 
 const WORDS: Piece[] = ["let", "console.log( )"], SIGNS: Piece[] = ["=", "+", "-", "*", ";"];
 type KeysProps = {
@@ -93,6 +97,7 @@ type KeysProps = {
  * keyboard, so a line can be put together without it. A press on the code itself opens it as always.
  */
 export function Keys({ title, names = [], words = WORDS, signs = SIGNS, onBack }: KeysProps) {
+  const bi = useBi();
   const press = (act: (field: HTMLTextAreaElement) => void) => () => {
     const field = document.getElementById(idOf(title)) as HTMLTextAreaElement | null;
     if (!field || field.readOnly) return;
@@ -120,14 +125,14 @@ export function Keys({ title, names = [], words = WORDS, signs = SIGNS, onBack }
   // Holding on to the focus: without this the press would close a keyboard that is open.
   const hold = { type: "button" as const, onPointerDown: (event: { preventDefault: () => void }) => event.preventDefault() };
   return (
-    <div className={css.keys} role="group" aria-label="Potongan kode">
-      {onBack ? <button type="button" className={css.again} onClick={onBack}>Ubah kode</button> : <>
+    <div className={css.keys} role="group" aria-label={bi("Potongan kode", "Code snippets")}>
+      {onBack ? <button type="button" className={css.again} onClick={onBack}>{bi("Ubah kode", "Edit code")}</button> : <>
       <div>{[...words.map(keyOf), ...names.map((one): Key => ({ put: one, label: one }))].map((key) => <button {...hold} key={key.label} onClick={put(key)}>{key.label}</button>)}</div>
       <div>{signs.map(keyOf).map((key) => <button {...hold} key={key.label} aria-label={key.said} onClick={put(key)}>{key.label}</button>)}
-        {own && <button {...hold} aria-label="Ke tempat kosong berikutnya" onClick={jump}>→</button>}
-        <button {...hold} aria-label="Baris baru" onClick={enter}>↵</button>
-        <button {...hold} aria-label="Hapus satu huruf" onClick={erase}>⌫</button>
-        {own && <button {...hold} className={css.wipe} onClick={wipe}>Hapus baris ini</button>}</div></>}
+        {own && <button {...hold} aria-label={bi("Ke tempat kosong berikutnya", "Jump to next blank")} onClick={jump}>→</button>}
+        <button {...hold} aria-label={bi("Baris baru", "New line")} onClick={enter}>↵</button>
+        <button {...hold} aria-label={bi("Hapus satu huruf", "Delete character")} onClick={erase}>⌫</button>
+        {own && <button {...hold} className={css.wipe} onClick={wipe}>{bi("Hapus baris ini", "Delete line")}</button>}</div></>}
     </div>
   );
 }
@@ -137,6 +142,7 @@ const numbered = (text: string) => text.split(/(?<=\n)/).map((line, i) => <Fragm
 
 /** A plain textarea with the coloured text underneath, so typing, undo and screen readers stay native. */
 export function Editor({ title, value, readOnly, onChange }: { title: string; value: string; readOnly?: boolean; onChange: (text: string) => void }) {
+  const bi = useBi();
   const field = useRef<HTMLTextAreaElement>(null);
   // After Escape the next Tab leaves the editor, so nobody gets stuck in it.
   const leaving = useRef(false);
@@ -177,7 +183,7 @@ export function Editor({ title, value, readOnly, onChange }: { title: string; va
       <textarea ref={field} id={idOf(title)} aria-label={title} aria-describedby={`${idOf(title)}-keluar`} value={value} readOnly={readOnly} onKeyDown={key}
         onPointerDown={({ currentTarget: node }) => { if (node.inputMode === "none") { node.inputMode = ""; node.blur(); } }}
         spellCheck={false} autoCapitalize="off" autoCorrect="off" autoComplete="off" onChange={(event) => onChange(event.target.value)} />
-      <p id={`${idOf(title)}-keluar`} className={told ? css.leave : "sr"}>Keluar dari kotak kode: tombol Esc, lalu Tab</p>
+      <p id={`${idOf(title)}-keluar`} className={told ? css.leave : "sr"}>{bi("Keluar dari kotak kode: tombol Esc, lalu Tab", "Leave code editor: press Esc, then Tab")}</p>
     </div>
   );
 }

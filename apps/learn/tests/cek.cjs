@@ -153,10 +153,10 @@ const asWord = (word) => new RegExp(`(?<![\\w-])${word.replace(/[.*+?^${}()|[\]\
 
 /** Turns changed files into checks. Pure, so it can be tested without a browser. */
 function planFor(changed, { graph, indexText, all = false, owned = () => false, reorders = () => false, read = () => "", before = () => null }) {
-  const index = `${SRC}lessons/index.ts`, dictionary = `${SRC}lib/istilah.ts`, names = `${SRC}lib/slugs.ts`, lessons = lessonsOf(graph, index, indexText);
-  // The two lists reach a screen through the entry that is looked up, so their own text says nothing about who shows a word.
+  const index = `${SRC}lessons/index.ts`, dictionary = `${SRC}lib/istilah.ts`, names = `${SRC}lib/slugs.ts`, enMeta = `${SRC}lib/en/meta.ts`, enWords = `${SRC}lib/istilah-en.ts`, lessons = lessonsOf(graph, index, indexText);
+  // The lists and their English lookup tables reach a screen through the entry that is looked up, so their own text says nothing about who shows a word.
   const texts = new Map(), textOf = (file) => { if (!texts.has(file)) texts.set(file, read(file)); return texts.get(file); };
-  const says = (files, find, own = "") => find.some((one) => one.test(own) || [...files].some((file) => file !== index && file !== dictionary && file !== names && one.test(textOf(file))));
+  const says = (files, find, own = "") => find.some((one) => one.test(own) || [...files].some((file) => file !== index && file !== dictionary && file !== names && file !== enMeta && file !== enWords && one.test(textOf(file))));
   const root = (name) => reach(graph, [`${SRC}${name}`], index);
   const pages = { menu: root("Menu.tsx"), tree: root("SkillTree.tsx"), notes: root("Notes.tsx"), gate: root("Gate.tsx"), gallery: root("dev/Gallery.tsx") }, app = root("App.tsx"), styles = root("styles/index.ts"), exam = root("lessons/Ujian.tsx"), review = reach(graph, [`${SRC}ReviewRound.tsx`, ...[...graph.keys()].filter((file) => REVIEWS.test(file))], index);
   const plan = { code: all, screens: new Set(), lessons: new Set(), layers: all, tools: all, moves: all, palette: all, account: all, tabs: all, exam: all, review: all, looks: all, cascade: false, docs: [], landing: all, api: all, why: [], spared: [] };

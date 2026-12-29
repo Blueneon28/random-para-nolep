@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useBi } from "./lib/lang";
 import { go, here, to } from "./lib/route";
 import { ActionButton } from "./ui/controls/Action";
 import css from "./Leaving.module.css";
@@ -13,6 +14,7 @@ const guarded = () => (history.state as Record<string, unknown> | null)?.[GUARD]
  * page added by itself.
  */
 export function Leaving({ on, title, children, stay }: { on: boolean; title: string; children: ReactNode; stay: string }) {
+  const bi = useBi();
   const box = useRef<HTMLDialogElement>(null), [asking, ask] = useState(false), now = useRef(on), going = useRef(false);
   // Also after a reload, which keeps the entry.
   const added = useRef(guarded());
@@ -57,7 +59,7 @@ export function Leaving({ on, title, children, stay }: { on: boolean; title: str
       <h1>{title}</h1>
       <p>{children}</p>
       <div className="moves">
-        <ActionButton variant="quiet" onClick={leave}>Keluar</ActionButton>
+        <ActionButton variant="quiet" onClick={leave}>{bi("Keluar", "Leave")}</ActionButton>
         <ActionButton onClick={() => box.current?.close()}>{stay}</ActionButton>
       </div>
     </div>

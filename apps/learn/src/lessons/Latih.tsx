@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from "react";
 import { Pane } from "../learning/Pane";
 import { journal } from "../lib/journal";
+import { bi, tx, useBi } from "../lib/lang";
 import { Code, Line } from "../toys/Code";
 import { Machine, type View } from "../toys/Machine";
 import { Js, Program } from "../toys/Program";
@@ -19,6 +20,7 @@ type GuessProps = SceneProps & { id: string; title: string; ask: ReactNode; todo
   before?: ReactNode };
 /** What does this program show? Any guess is really run, so the wrong one is shown wrong by the program itself. */
 export function GuessIt({ file, code, guesses, done, view, before, ...frame }: GuessProps) {
+  const b = useBi();
   const [picked, pick] = useState<Guess>(), run = useRun(code), right = !!picked && !picked.no;
   const [sealed, seal] = useState(false), solved = (right && run.ended) || sealed;
   if (solved && !sealed) seal(true);
@@ -30,12 +32,12 @@ export function GuessIt({ file, code, guesses, done, view, before, ...frame }: G
     journal.add({ lesson: frame.lesson, scene: frame.id, kind: "guess", ok: !one.no, ...(one.belief && { thought: one.belief[0], truth: one.belief[1] }) });
   };
   return (
-    <Scene {...frame} guess solved={solved} miss={!!picked?.no && run.ended} say={solved ? done : picked?.no && run.ended ? <p>{picked.no}</p> : undefined}>
-      <Pane className="case" label="Isi memori dan layar">{before && run.at < 0 ? <div data-machine="">{before}</div> : <Machine run={run} slim={run.at < 0} auto {...view} />}</Pane>
+    <Scene {...frame} guess solved={solved} miss={!!picked?.no && run.ended} say={solved ? done : picked?.no && run.ended ? <p>{tx(picked.no, frame.lesson)}</p> : undefined}>
+      <Pane className="case" label={b("Isi memori dan layar", "Memory and screen")}>{before && run.at < 0 ? <div data-machine="">{before}</div> : <Machine run={run} slim={run.at < 0} auto {...view} />}</Pane>
       <div className="stack">
         <Program title={file} code={code} run={run} />
-        <div className="options" role="group" aria-label="Pilih tebakanmu">
-          {guesses.map((one) => <button type="button" key={one.text} aria-pressed={picked === one} onClick={() => choose(one)}>{one.text}</button>)}
+        <div className="options" role="group" aria-label={b("Pilih tebakanmu", "Pick your guess")}>
+          {guesses.map((one) => <button type="button" key={one.text} aria-pressed={picked === one} onClick={() => choose(one)}>{tx(one.text, frame.lesson)}</button>)}
         </div>
       </div>
     </Scene>
@@ -49,22 +51,23 @@ type OrderProps = SceneProps & { id: string; title: string; ask: ReactNode; todo
   room?: number } & Judging;
 /** Whole lines to press into place, so the order is the only thing to think about. */
 export function OrderIt({ file, pieces, judge, done, view, broken, deep, head, tail, room = pieces.length, ...frame }: OrderProps) {
+  const b = useBi();
   const [chosen, choose] = useState<number[]>([]), whole = chosen.length === room, above = head?.split("\n") ?? [], below = tail?.split("\n") ?? [], open = tail ? Array.from({ length: room - chosen.length }, () => "") : [];
   const code = chosen.length ? [...above, ...chosen.map((at) => pieces[at]!), ...open, ...below].join("\n") : "";
   const { run, solved, miss, goals, why } = useJudged(code, judge, { lesson: frame.lesson, scene: frame.id }, { broken, deep });
   const still = (lines: string[], from: number) => lines.map((line, i) => <Line key={`${from}-${i}`} hot={run.line === from + i + 1} indent={line.search(/\S|$/) / 2}><Js code={line.trimStart()} /></Line>);
   return (
     <Scene {...frame} solved={solved} miss={miss} action={solved ? undefined : <RunButton run={run} />}
-      say={<>{(broken || !run.broke) && <Goals list={goals} />}{solved ? done : why ?? (whole ? <p>Salah urutan? Ketuk baris di programmu untuk mengembalikannya.</p> : undefined)}</>}>
-      <Pane className="case" label="Isi memori dan layar"><Machine run={run} slim={run.at < 0} {...view} /></Pane>
+      say={<>{(broken || !run.broke) && <Goals list={goals} />}{solved ? done : why ?? (whole ? <p>{b("Salah urutan? Ketuk baris di programmu untuk mengembalikannya.", "Wrong order? Tap a line in your program to put it back.")}</p> : undefined)}</>}>
+      <Pane className="case" label={b("Isi memori dan layar", "Memory and screen")}><Machine run={run} slim={run.at < 0} {...view} /></Pane>
       <div className="stack">
         {solved ? <Program title={file} code={code} run={run} /> : <Code title={file} still={!chosen.length}>
           {still(above, 0)}
-          {chosen.map((at, i) => <button type="button" key={at} className={run.line === above.length + i + 1 ? "line hot" : "line"} aria-label={`${pieces[at]!.trim()} Kembalikan baris ${above.length + i + 1}`} onClick={() => choose(chosen.filter((one) => one !== at))}><Js code={pieces[at]!} /></button>)}
-          {tail ? open.map((_, i) => <Line key={`open-${i}`}><span className="dim">// masih kosong</span></Line>) : !chosen.length && <Line><span className="dim">{head ? "// pilih barisnya di bawah" : "// programmu masih kosong"}</span></Line>}
+          {chosen.map((at, i) => <button type="button" key={at} className={run.line === above.length + i + 1 ? "line hot" : "line"} aria-label={b(`${pieces[at]!.trim()} Kembalikan baris ${above.length + i + 1}`, `${pieces[at]!.trim()} Put back line ${above.length + i + 1}`)} onClick={() => choose(chosen.filter((one) => one !== at))}><Js code={pieces[at]!} /></button>)}
+          {tail ? open.map((_, i) => <Line key={`open-${i}`}><span className="dim">{b("// masih kosong", "// still empty")}</span></Line>) : !chosen.length && <Line><span className="dim">{head ? b("// pilih barisnya di bawah", "// pick a line below") : b("// programmu masih kosong", "// your program is still empty")}</span></Line>}
           {still(below, above.length + room)}
         </Code>}
-        {!solved && <div className="options paths" role="group" aria-label="Baris yang bisa dipakai">
+        {!solved && <div className="options paths" role="group" aria-label={b("Baris yang bisa dipakai", "Available lines")}>
           {pieces.map((line, at) => !chosen.includes(at) && <button type="button" key={at} disabled={whole} onClick={() => choose([...chosen, at])}><code>{line.trim()}</code></button>)}
         </div>}
       </div>
@@ -80,10 +83,11 @@ type TuneProps = SceneProps & { id: string; title: string; ask: ReactNode; todo:
   knobs?: Knob[]; /** What the buttons are about, for a screen reader. */ label?: string; judge: Judge; hints: string[]; done: ReactNode; view?: View } & Pick<Judging, "broken">;
 /** A program that is there already, with one or two things to change in it before it runs. */
 export function TuneIt({ file, code, ready = true, own, knobs = [], label, judge, done, view, broken, ...frame }: TuneProps) {
+  const b = useBi();
   const { run, solved, miss, goals, why } = useJudged(ready ? code : "", judge, { lesson: frame.lesson, scene: frame.id }, { broken });
   return (
     <Scene {...frame} solved={solved} miss={miss} action={solved ? undefined : <RunButton run={run} />} say={<>{(broken || !run.broke) && <Goals list={goals} />}{solved ? done : why}</>}>
-      <Pane className="case" label="Isi memori dan layar"><Machine run={run} slim={run.at < 0} {...view} /></Pane>
+      <Pane className="case" label={b("Isi memori dan layar", "Memory and screen")}><Machine run={run} slim={run.at < 0} {...view} /></Pane>
       <div className="stack">
         <Code title={file} still={solved || !own}>
           {code.split("\n").map((line, i) => <Line key={i} hot={run.line === i + 1} indent={line.search(/\S|$/) / 2}>{(!solved && own?.[i + 1]) || <Js code={line.trimStart()} />}</Line>)}
@@ -97,6 +101,6 @@ export function TuneIt({ file, code, ready = true, own, knobs = [], label, judge
 }
 
 /** The example of a card: pieces of code to press, each with what it shows on the screen. */
-export const shows = (label: string, options: [code: string, shown: string][]) => () => <Try label={label} options={options.map(([code]) => [code, code])}>{(code) => <p>Di layar: <b>{options.find(([one]) => one === code)![1]}</b></p>}</Try>;
+export const shows = (label: string, options: [code: string, shown: string][]) => () => <Try label={label} options={options.map(([code]) => [code, code])}>{(code) => <p>{bi("Di layar:", "On screen:")} <b>{options.find(([one]) => one === code)![1]}</b></p>}</Try>;
 /** The same with a sentence for each piece. */
 export const says = (label: string, options: [name: string, means: string][]) => () => <Try label={label} options={options.map(([name]) => [name, name])}>{(name) => <p>{options.find(([one]) => one === name)![1]}</p>}</Try>;

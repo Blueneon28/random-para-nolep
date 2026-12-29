@@ -2,6 +2,7 @@ import { isValidElement, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { recall, remember } from "./lib/libraryPlace";
 import { choose, isCalm, useSettings } from "./lib/settings";
 import { here, to } from "./lib/route";
+import { useBi } from "./lib/lang";
 import { chapters, internet, isWritten, parts, type Text, type Written } from "./library/contents";
 import { keyOf, marks as savedMarks, pathOf, saveMarks, savePlace, start, titleOf, type Place } from "./library/reading";
 import { Cited, Listed } from "./library/Citation";
@@ -43,9 +44,13 @@ function gap(flow: HTMLElement, sheet: Sheet, late: Record<string, number>) {
 type Turn = { count: number; way: 1 | -1 };
 type Panel = "contents" | "search";
 
-/** The whole book is one row of pages, or one long sheet. Every chapter begins on a page of its own. */
+/**
+ * The whole book is one row of pages, or one long sheet. Every chapter begins on a page of its own.
+ * The book itself is only written in Indonesian, so in English only what stands around it changes, and its own words are marked `lang="id"`.
+ */
 export function Reader({ place: initial, texts, close }: { place: Place; texts: [Written, Text][]; close: () => void }) {
   const next = chapters[texts.at(-1)![0].number];
+  const bi = useBi();
   const modal = useRef<HTMLDialogElement>(null), stage = useRef<HTMLDivElement>(null), flow = useRef<HTMLDivElement>(null);
   const place = useRef(initial);
   const [sheet, setSheet] = useState<Sheet>();
@@ -199,7 +204,7 @@ export function Reader({ place: initial, texts, close }: { place: Place; texts: 
     </Listed></Cited>
   </article>), [texts, late]);
 
-  return <dialog className={css.reader} ref={modal} aria-label={internet.title} data-scroll={scroll} onClose={close}
+  return <dialog className={css.reader} ref={modal} aria-label={internet.title} lang="id" data-scroll={scroll} onClose={close}
     onCancel={(event) => { if (panel) { event.preventDefault(); show(undefined); } }}
     onKeyDown={(event) => {
       if (panel || scroll || !sheet || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -208,14 +213,14 @@ export function Reader({ place: initial, texts, close }: { place: Place; texts: 
       event.preventDefault();
       turn(at);
     }}>
-    <header>
-      <button onClick={() => modal.current?.close()}>← Rak</button>
-      <span>{internet.title}</span>
-      <button className={css.icon} aria-label="Cari di buku" aria-expanded={panel === "search"} onClick={(event) => show(panel === "search" ? undefined : "search", event.currentTarget)}>
+    <header lang={bi("id", "en")}>
+      <button onClick={() => modal.current?.close()}>{bi("← Rak", "← Shelf")}</button>
+      <span lang="id">{internet.title}</span>
+      <button className={css.icon} aria-label={bi("Cari di buku", "Search the book")} aria-expanded={panel === "search"} onClick={(event) => show(panel === "search" ? undefined : "search", event.currentTarget)}>
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" /></svg>
       </button>
-      <button onClick={() => choose({ size: large ? "normal" : "big" })} aria-pressed={large} aria-label="Huruf besar">Aa</button>
-      <button aria-expanded={panel === "contents"} onClick={(event) => show(panel === "contents" ? undefined : "contents", event.currentTarget)}>Daftar isi</button>
+      <button onClick={() => choose({ size: large ? "normal" : "big" })} aria-pressed={large} aria-label={bi("Huruf besar", "Large text")}>Aa</button>
+      <button aria-expanded={panel === "contents"} onClick={(event) => show(panel === "contents" ? undefined : "contents", event.currentTarget)}>{bi("Daftar isi", "Contents")}</button>
     </header>
     {panel === "contents" && <Contents now={place.current} marks={marks} visit={visit} />}
     {panel === "search" && <Search texts={texts} visit={visit} />}
@@ -240,7 +245,7 @@ export function Reader({ place: initial, texts, close }: { place: Place; texts: 
             {at < pages && <>
               <div className={css.running}>
                 <span>{sheet.spread === 2 && !side ? `Bagian ${chapter.part} · ${parts[chapter.part - 1]!.name}` : `Bab ${chapter.number} · ${chapter.name}`}</span>
-                <button aria-label={`Tandai halaman ${at + 1}`} aria-pressed={on} onClick={() => mark(at)}><Ribbon full={on} /></button>
+                <button aria-label={bi(`Tandai halaman ${at + 1}`, `Bookmark page ${at + 1}`)} aria-pressed={on} onClick={() => mark(at)}><Ribbon full={on} /></button>
               </div>
               <span className={css.number} aria-hidden="true">{at + 1}</span>
             </>}
@@ -253,7 +258,7 @@ export function Reader({ place: initial, texts, close }: { place: Place; texts: 
             {book}
             <div className={css.ending}>
               {next && <p><b>Bab {next.number}, {next.name}.</b> Segera hadir.</p>}
-              <button onClick={() => modal.current?.close()}>Kembali ke rak</button>
+              <button onClick={() => modal.current?.close()}>{bi("Kembali ke rak", "Back to shelf")}</button>
             </div>
           </div>
         </div>
@@ -261,51 +266,53 @@ export function Reader({ place: initial, texts, close }: { place: Place; texts: 
       </div>
     </div>
 
-    <footer>
+    <footer lang={bi("id", "en")}>
       {!scroll && <i className={css.progress} aria-hidden="true" style={{ "--read": Math.min(1, (page + (sheet?.spread ?? 1)) / pages) } as CSSProperties} />}
-      <div role="group" aria-label="Cara membaca">{["Halaman", "Gulir"].map((label, i) => <button key={label} aria-pressed={scroll === !!i} onClick={() => {
+      <div role="group" aria-label={bi("Cara membaca", "Reading mode")}>{[bi("Halaman", "Pages"), bi("Gulir", "Scroll")].map((label, i) => <button key={i} aria-pressed={scroll === !!i} onClick={() => {
         setScroll(!!i);
         remember("mode", i ? "scroll" : "pages");
       }}>{label}</button>)}</div>
       {!scroll && <div>
-        <button className={css.turnPage} aria-label="Halaman sebelumnya" disabled={!page} onClick={() => turn(page - sheet!.spread)}>←</button>
-        <output aria-label="Halaman">{shown} / {pages}</output>
-        <button className={css.turnPage} aria-label="Halaman berikutnya" disabled={last} onClick={() => turn(page + sheet!.spread)}>→</button>
+        <button className={css.turnPage} aria-label={bi("Halaman sebelumnya", "Previous page")} disabled={!page} onClick={() => turn(page - sheet!.spread)}>←</button>
+        <output aria-label={bi("Halaman", "Page")}>{shown} / {pages}</output>
+        <button className={css.turnPage} aria-label={bi("Halaman berikutnya", "Next page")} disabled={last} onClick={() => turn(page + sheet!.spread)}>→</button>
       </div>}
     </footer>
   </dialog>;
 }
 
 function Contents({ now, marks, visit }: { now: Place; marks: Place[]; visit: (place: Place) => void }) {
-  return <nav className={css.panel} aria-label="Daftar isi">
+  const bi = useBi(), soon = bi("Segera hadir", "Coming soon");
+  return <nav className={css.panel} aria-label={bi("Daftar isi", "Contents")}>
     {marks.length > 0 && <details>
-      <summary>Penanda ({marks.length})</summary>
-      <ul>{marks.map((mark) => <li key={keyOf(mark)}><button onClick={() => visit(mark)}>Bab {mark.chapter.number} · {titleOf(mark)}</button></li>)}</ul>
+      <summary>{bi("Penanda", "Bookmarks")} ({marks.length})</summary>
+      <ul>{marks.map((mark) => <li key={keyOf(mark)}><button onClick={() => visit(mark)}>{bi("Bab", "Chapter")} {mark.chapter.number} · {titleOf(mark)}</button></li>)}</ul>
     </details>}
     {parts.map((part) => <details key={part.number} open={part.number === now.chapter.part}>
-      <summary>Bagian {part.number} · {part.name}{!part.chapters.some(isWritten) && <small>Segera hadir</small>}</summary>
+      <summary>{bi("Bagian", "Part")} {part.number} · {part.name}{!part.chapters.some(isWritten) && <small>{soon}</small>}</summary>
       <ol>{part.chapters.map((chapter) => <li key={chapter.id}>
         {isWritten(chapter)
-          ? <><button aria-current={chapter === now.chapter || undefined} onClick={() => visit(start(chapter))}>{chapter.number}. {chapter.name}<small>{chapter.minutes} menit</small></button>
+          ? <><button aria-current={chapter === now.chapter || undefined} onClick={() => visit(start(chapter))}>{chapter.number}. {chapter.name}<small>{chapter.minutes} {bi("menit", "min")}</small></button>
             {chapter === now.chapter && <ul>{chapter.sections.map((section) => <li key={section.id}>
               <button aria-current={section.id === now.section || undefined} onClick={() => visit({ chapter, section: section.id, block: 0 })}>{section.title}</button>
             </li>)}</ul>}</>
-          : <span>{chapter.number}. {chapter.name}{part.chapters.some(isWritten) && <small>Segera hadir</small>}</span>}
+          : <span>{chapter.number}. {chapter.name}{part.chapters.some(isWritten) && <small>{soon}</small>}</span>}
       </li>)}</ol>
     </details>)}
   </nav>;
 }
 
 function Search({ texts, visit }: { texts: [Written, Text][]; visit: (place: Place) => void }) {
+  const bi = useBi();
   const [query, setQuery] = useState("");
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => { field.current?.focus(); }, []);
   const hits = useMemo(() => find(query, texts), [query, texts]), asked = query.trim().length > 1;
   return <div className={css.panel} role="search">
-    <label>Cari di buku<input ref={field} type="search" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
-    <p role="status">{!asked ? "Ketik minimal dua huruf." : hits.length ? `${hits.length} tempat` : `“${query.trim()}” belum ada di bab yang sudah jadi.`}</p>
+    <label>{bi("Cari di buku", "Search the book")}<input ref={field} type="search" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
+    <p role="status">{!asked ? bi("Ketik minimal dua huruf.", "Type at least two letters.") : hits.length ? bi(`${hits.length} tempat`, `${hits.length} ${hits.length === 1 ? "place" : "places"}`) : bi(`“${query.trim()}” belum ada di bab yang sudah jadi.`, `“${query.trim()}” isn't in the finished chapters. The book is in Indonesian.`)}</p>
     <ul>{hits.map(({ place, before, found, after }) => <li key={keyOf(place)}>
-      <button onClick={() => visit(place)}><small>Bab {place.chapter.number} · {titleOf(place)}</small>{before}<mark>{found}</mark>{after}</button>
+      <button onClick={() => visit(place)}><small>{bi("Bab", "Chapter")} {place.chapter.number} · {titleOf(place)}</small>{before}<mark>{found}</mark>{after}</button>
     </li>)}</ul>
   </div>;
 }
