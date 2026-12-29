@@ -306,7 +306,7 @@ async function applyFix(page, one) {
       }
       const img = doc.querySelector("img");
       if (expected.includes("foto/moci.png") && (!img || img.getAttribute("src") !== "foto/moci.png")) return false;
-      return doc.body.innerHTML.trim().length > 0;
+      return !!doc.body?.innerHTML.trim(); // No body yet while the page is written anew.
     },
     { file: one.file, expected: one.fixed },
     { timeout: 10_000 },
