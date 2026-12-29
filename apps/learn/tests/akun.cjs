@@ -599,7 +599,7 @@ const tests = {
       const before = await page.evaluate(() => { document.querySelector(".gear").focus(); return [location.pathname, document.querySelector("main").getBoundingClientRect().top + scrollY]; });
       await end(page, server); const note = page.locator("[data-ended]"); await note.waitFor(); await settle(page);
       assert.deepEqual(await page.evaluate(() => [location.pathname, document.querySelector("main").getBoundingClientRect().top + scrollY]), before, `${where}: the page moved`);
-      assert.equal(await focus(page), "Pengaturan tampilan", `${where}: the focus moved`);
+      assert.equal(await focus(page), "Pengaturan tampilan dan bahasa", `${where}: the focus moved`);
       const { box, bar, out } = await note.evaluate((one) => ({ box: one.getBoundingClientRect().toJSON(), bar: document.querySelector(".bar").getBoundingClientRect().bottom, out: [...one.querySelectorAll("p,a,button")].filter((each) => each.scrollWidth > each.clientWidth + 1).map((each) => each.textContent) }));
       assert.ok(box.left >= 0 && box.right <= view.width && box.top >= bar && box.bottom <= view.height, `${where}: ${JSON.stringify([box.top, box.bottom, bar])}`);
       assert.deepEqual(out, [], where);
@@ -607,7 +607,7 @@ const tests = {
       assert.deepEqual(await page.evaluate(async () => (await window.axe.run("[data-ended]", { resultTypes: ["violations"] })).violations.map((one) => one.id)), [], where);
       assert.equal(await note.getByRole("link").getAttribute("target"), ["isi", "penjawab", "ujian-isi-halaman"].includes(route) ? "_blank" : null, where);
       await note.getByRole("button", { name: "Nanti saja" }).click();
-      assert.deepEqual([await note.count(), await focus(page)], [0, "Pengaturan tampilan"], where);
+      assert.deepEqual([await note.count(), await focus(page)], [0, "Pengaturan tampilan dan bahasa"], where);
       await page.evaluate(() => { location.hash = "#/catatan"; }); await page.getByRole("heading", { name: "Pindah perangkat" }).waitFor();
       assert.equal(await note.count(), 0, `${where}: it came back after "Nanti saja"`);
       await close();
@@ -699,7 +699,7 @@ const tests = {
   },
   async "pengaturan: a choice works at once with the box open, lasts, and is stored as before"(browser) {
     for (const route of ["catatan", "akun"]) for (const view of [SMALL, { width: 640, height: 320 }, WIDE]) {
-      const { page, close } = await open(browser, route, { ...view, user: me }), gear = page.getByRole("button", { name: "Pengaturan tampilan" }), box = page.locator("dialog.settings"), done = box.getByRole("button", { name: "Selesai" });
+      const { page, close } = await open(browser, route, { ...view, user: me }), gear = page.getByRole("button", { name: "Pengaturan tampilan dan bahasa" }), box = page.locator("dialog.settings"), done = box.getByRole("button", { name: "Selesai" });
       const pick = async (group, name) => { await box.getByRole("group", { name: group }).getByRole("button", { name }).click(); };
       const looks = () => page.evaluate(() => { const { texture, motion, size } = document.documentElement.dataset; return { texture, motion, size }; });
       await gear.click();
@@ -711,13 +711,13 @@ const tests = {
       await pick("Tekstur", "Mati"); await pick("Gerak", "Nyala");
       const want = { texture: "off", motion: "on", size: "big" };
       assert.deepEqual(await looks(), want);
-      assert.equal(await box.getByRole("button", { pressed: true }).count(), 3);
+      assert.equal(await box.getByRole("button", { pressed: true }).count(), 4, "one choice in each group, the language included");
       await sound(page, `settings ${view.width}`);
       await done.click();
-      assert.equal(await focus(page), "Pengaturan tampilan");
+      assert.equal(await focus(page), "Pengaturan tampilan dan bahasa");
       await gear.click(); await page.mouse.click(4, view.height - 4);
       assert.equal(await box.evaluate((one) => one.open), false, "a press outside closes it");
-      assert.equal(await focus(page), "Pengaturan tampilan");
+      assert.equal(await focus(page), "Pengaturan tampilan dan bahasa");
       await page.reload(); await page.locator("h1").first().waitFor();
       assert.deepEqual(await looks(), want);
       assert.equal(await page.evaluate(() => localStorage.getItem("rpn.learn.settings.v1")), JSON.stringify(want));

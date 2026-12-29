@@ -1,4 +1,5 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, HTMLAttributes, MouseEvent, ReactNode } from "react";
+import { useBi } from "../../lib/lang";
 import css from "./Controls.module.css";
 
 export type ControlVariant = "primary" | "quiet" | "text";
@@ -22,13 +23,15 @@ export function ActionButton({
   variant = "primary",
   type = "button",
   busy = false,
-  busyLabel = "Sebentar...",
+  busyLabel,
   disabled,
   className,
   onClick,
   children,
   ...button
 }: ActionButtonProps) {
+  const bi = useBi();
+  const label = busyLabel ?? bi("Sebentar...", "One moment...");
   const blocked = busy || button["aria-disabled"] === true || button["aria-disabled"] === "true";
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     if (blocked || disabled) {
@@ -47,7 +50,7 @@ export function ActionButton({
       className={join(VARIANT_CLASS[variant], css.action, className)}
       onClick={handleClick}
     >
-      {busy ? busyLabel : children}
+      {busy ? label : children}
     </button>
   );
 }

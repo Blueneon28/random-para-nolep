@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { lessons } from "./lessons";
+import { lessonName } from "./lib/en/meta";
 import { glossaryOf } from "./lib/glossary";
 import { terms } from "./lib/istilah";
+import { enTerms } from "./lib/istilah-en";
+import { tx, useBi, useLang } from "./lib/lang";
 import { useJournal } from "./lib/useJournal";
 import { internet } from "./library/contents";
 import { sourceOf, type Source } from "./library/sources";
@@ -51,21 +54,31 @@ function relatedTo(name: string, names: string[]) {
 type Props = { initial?: string; library: boolean; close: () => void };
 
 export default function Encyclopedia({ initial, library, close }: Props) {
+  const lang = useLang(), bi = useBi();
   const [trail, setTrail] = useState(initial ? [initial] : []);
   const [query, search] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const journal = useJournal();
   const { groups } = glossaryOf(journal);
-  const learned = groups.flatMap(group => group.words.map(word => word.name));
+  const learned = groups.flatMap(group => group.words.map(word => word.key));
   const names = [...new Set(library ? [...learned, ...Object.keys(readings)] : learned)].sort();
   const name = trail.at(-1);
   const entry = name ? terms[name] : undefined;
+  const shown = (key: string) => {
+    const idTerm = terms[key]!;
+    if (lang !== "en") return { label: key, plain: idTerm.plain, means: idTerm.means };
+    const enTerm = enTerms[key];
+    return { label: enTerm?.label ?? key, plain: enTerm?.plain, means: enTerm?.means ?? idTerm.means };
+  };
   const lesson = entry && lessons.find(item => item.id === entry.from.split("/")[0]);
   const reading = name ? readings[name] : undefined;
   const related = entry && name ? relatedTo(name, names) : [];
   const term = query.trim().toLowerCase();
-  const results = names.filter(key => [key, terms[key]!.plain, terms[key]!.means].join(" ").toLowerCase().includes(term));
+  const results = names.filter(key => {
+    const s = shown(key);
+    return [key, s.label, s.plain, s.means].join(" ").toLowerCase().includes(term);
+  });
   const select = (key: string) => setTrail([...trail, key]);
 
   useEffect(() => {
@@ -74,38 +87,42 @@ export default function Encyclopedia({ initial, library, close }: Props) {
     target?.focus({ preventScroll: true });
   }, [name]);
 
+  const current = name && entry ? shown(name) : undefined;
   return <>
     <header>
       {name ? <ActionButton variant="text" onClick={() => setTrail(trail.slice(0, -1))}>
-        ← {trail.length > 1 ? trail.at(-2) : "Semua istilah"}
-      </ActionButton> : <h2>Ensiklopedia</h2>}
-      <button className={css.close} aria-label="Tutup ensiklopedia" onClick={close}>×</button>
+        ← {trail.length > 1 ? shown(trail.at(-2)!).label : bi("Semua istilah", "All terms")}
+      </ActionButton> : <h2>{bi("Ensiklopedia", "Encyclopedia")}</h2>}
+      <button className={css.close} aria-label={bi("Tutup ensiklopedia", "Close encyclopedia")} onClick={close}>×</button>
     </header>
-    {entry && name ? <div className={css.detail}>
-      <h2 tabIndex={-1} ref={heading}>{name}{entry.plain && <span> / {entry.plain}</span>}</h2>
-      <p>{entry.means}</p>
+    {entry && name && current ? <div className={css.detail}>
+      <h2 tabIndex={-1} ref={heading}>{current.label}{current.plain && <span> / {current.plain}</span>}</h2>
+      <p>{current.means}</p>
       {related.length > 0 && <section>
-        <h3>Istilah terkait</h3>
+        <h3>{bi("Istilah terkait", "Related terms")}</h3>
         <div className={css.links}>{related.map(other =>
-          <ActionButton variant="text" key={other} onClick={() => select(other)}>{other}</ActionButton>)}</div>
+          <ActionButton variant="text" key={other} onClick={() => select(other)}>{shown(other).label}</ActionButton>)}</div>
       </section>}
       <section>
-        <h3>Baca lebih lanjut</h3>
-        {lesson && <a href={to(lesson.id)} target="_blank" rel="noopener noreferrer">Materi Learn · {lesson.name} ↗</a>}
-        {reading && <a href={to(`library/${internet.id}/${reading.at}`)} target="_blank" rel="noopener noreferrer">{internet.title} ↗</a>}
+        <h3>{bi("Baca lebih lanjut", "Read more")}</h3>
+        {lesson && <a href={to(lesson.id)} target="_blank" rel="noopener noreferrer">{bi("Materi Learn", "Learn lesson")} · {lessonName(lesson)} ↗</a>}
+        {reading && <a href={to(`library/${internet.id}/${reading.at}`)} target="_blank" rel="noopener noreferrer">{tx(internet.title, "library")}{bi("", " (in Indonesian)")} ↗</a>}
         {reading?.source && <a href={sourceOf(reading.source).url} target="_blank" rel="noopener noreferrer">
-          {sourceOf(reading.source).label} · {sourceOf(reading.source).at} ↗
+          {tx(sourceOf(reading.source).label, "library")} · {tx(sourceOf(reading.source).at ?? "", "library")} ↗
         </a>}
       </section>
-      <ActionButton onClick={close}>{initial ? "Kembali ke bacaan" : library ? "Kembali ke rak" : "Kembali ke kamus"}</ActionButton>
+      <ActionButton onClick={close}>{initial ? bi("Kembali ke bacaan", "Back to reading") : library ? bi("Kembali ke rak", "Back to shelf") : bi("Kembali ke kamus", "Back to glossary")}</ActionButton>
     </div> : <>
-      <input ref={field} type="search" aria-label="Cari istilah atau artinya" placeholder="Cari istilah atau artinya"
+      <input ref={field} type="search" aria-label={bi("Cari istilah atau artinya", "Search terms or meanings")} placeholder={bi("Cari istilah atau artinya", "Search terms or meanings")}
         value={query} onChange={event => search(event.currentTarget.value)} />
-      <p role="status">{results.length ? results.length + " istilah" : "Istilah belum ditemukan. Coba kata lain."}</p>
-      {results.map(key => <button key={key} className={css.row} onClick={() => select(key)}>
-        <b>{key}</b> {terms[key]!.plain}<span aria-hidden="true">→</span>
-      </button>)}
-      {!results.length && query && <ActionButton variant="text" onClick={() => { search(""); field.current?.focus(); }}>Hapus pencarian</ActionButton>}
+      <p role="status">{results.length ? bi(`${results.length} istilah`, `${results.length} ${results.length === 1 ? "term" : "terms"}`) : bi("Istilah belum ditemukan. Coba kata lain.", "No matching terms. Try another word.")}</p>
+      {results.map(key => {
+        const s = shown(key);
+        return <button key={key} className={css.row} onClick={() => select(key)}>
+          <b>{s.label}</b> {s.plain}<span aria-hidden="true">→</span>
+        </button>;
+      })}
+      {!results.length && query && <ActionButton variant="text" onClick={() => { search(""); field.current?.focus(); }}>{bi("Hapus pencarian", "Clear search")}</ActionButton>}
     </>}
   </>;
 }

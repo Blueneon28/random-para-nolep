@@ -1,38 +1,43 @@
 ---
 import { Image } from "astro:assets";
 import skyline from "../assets/plates/skyline.avif";
-import { COLORS } from "../lib/panes";
-interface Props { learn: string }
-const { learn } = Astro.props;
+import { copy, type Lang } from "../lib/i18n";
+import { COLORS, type Color } from "../lib/panes";
+interface Props { learn: string; lang?: Lang }
+const { learn, lang = "id" } = Astro.props;
+const t = copy[lang].city;
 ---
 <section id="kota" aria-labelledby="judul-kota" tabindex="-1">
   <span id="jendela" class="arrival" tabindex="-1"></span>
   <div class="stage">
-    <Image class="skyline" src={skyline} loading="lazy" alt="Kota saat malam. Banyak jendela masih menyala, dan beberapa orang sedang belajar di depan komputer."/>
+    <Image class="skyline" src={skyline} loading="lazy" alt={t.skylineAlt}/>
     <div class="reveal">
-      <h2 id="judul-kota">Kamu nggak belajar <em>sendirian.</em></h2>
-      <p>Lihat jendela yang masih nyala itu? Di baliknya ada yang lagi belajar juga, kayak kamu.</p>
+      <h2 id="judul-kota">{t.revealTop} <em>{t.revealEm}</em></h2>
+      <p>{t.revealBody}</p>
     </div>
     <div class="paint">
-      <h2>Warnain <em>jendelamu</em></h2>
-      <p id="paint-help">Anggap ini jendela kamarmu. Pilih warna lampunya, lalu klik atau geser di kacanya.</p>
-      <div class="grid" role="group" aria-label="Kaca jendela" aria-describedby="paint-help"></div>
+      <h2>{t.paintTop} <em>{t.paintEm}</em></h2>
+      <p id="paint-help">{t.paintHelp}</p>
+      <div class="grid" role="group" aria-label={t.gridAria} aria-describedby="paint-help"></div>
       <div class="tools">
         <fieldset>
-          <legend class="unseen">Warna lampu</legend>
-          {Object.entries(COLORS).map(([key, color], i) =>
-            <label style={`--ink:${color.hex}`}><input type="radio" name="ink" value={key} checked={i === 0}/><span class="unseen">{color.name}</span></label>)}
+          <legend class="unseen">{t.colorLegend}</legend>
+          {(Object.entries(COLORS) as [Color, (typeof COLORS)[Color]][]).map(([key, color], i) =>
+            <label style={`--ink:${color.hex}`}><input type="radio" name="ink" value={key} checked={i === 0}/><span class="unseen">{t.colors[key]}</span></label>)}
         </fieldset>
-        <button type="button" id="clear">Matikan semua</button>
+        <button type="button" id="clear">{t.clear}</button>
       </div>
-      <a class="primary" href={learn}>Belajar gratis sekarang <svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><path d="M0 1h7l6 8-6 8H0l6-8zm12 0h7l6 8-6 8h-7l6-8z" fill="currentColor"/></svg></a>
+      <a class="primary" href={learn} data-learn>{t.cta} <svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><path d="M0 1h7l6 8-6 8H0l6-8zm12 0h7l6 8-6 8h-7l6-8z" fill="currentColor"/></svg></a>
     </div>
   </div>
 </section>
 
 <script>
+  import { copy } from "../lib/i18n";
   import { COLORS, COLUMNS, ROWS, isPainted, loadPanes, savePanes, type Color } from "../lib/panes";
   import { whenTextured } from "../lib/textured";
+  const lang = document.documentElement.lang === "en" ? "en" : "id";
+  const t = copy[lang].city;
   const section = document.querySelector<HTMLElement>("#kota")!;
   const grid = section.querySelector<HTMLElement>(".grid")!;
   // Painting needs scripts anyway, so the panes are made here and stay out of the HTML.
@@ -48,17 +53,18 @@ const { learn } = Astro.props;
 
   function show() {
     cells.forEach((cell, i) => {
-      const color = COLORS[panes[i] as Color];
+      const key = panes[i] as Color;
+      const color = COLORS[key];
       cell.style.setProperty("--ink", color?.hex ?? "");
       cell.setAttribute("aria-pressed", String(!!color));
-      cell.setAttribute("aria-label", `Baris ${Math.floor(i / COLUMNS) + 1}, kolom ${(i % COLUMNS) + 1}, ${color?.name.toLowerCase() ?? "gelap"}`);
+      cell.setAttribute("aria-label", t.cellAria(Math.floor(i / COLUMNS) + 1, (i % COLUMNS) + 1, color ? t.colors[key].toLowerCase() : t.dark));
     });
     document.dispatchEvent(new Event("rpn:panes"));
   }
   function set(next: string) {
     if (next === panes) return;
     panes = next;
-    if (!savePanes(panes)) help.textContent = "Browser ini nggak mengizinkan penyimpanan, jadi warnanya hilang saat halaman ditutup.";
+    if (!savePanes(panes)) help.textContent = t.paintNoStorage;
     show();
   }
   const put = (i: number, key: string) => set(panes.slice(0, i) + key + panes.slice(i + 1));

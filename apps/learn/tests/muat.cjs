@@ -1,6 +1,6 @@
 /**
  * A computer lesson is downloaded when it is opened, and then whole: the menu fetches none, a lesson that is open goes on
- * without internet, and one that did not arrive says so and can be tried again.
+ * without internet, and one that did not arrive says so and can be tried again. In English its words come with it.
  *   node tests/muat.cjs --url http://127.0.0.1:4740
  */
 const assert = require("node:assert/strict"), { chromium } = require("playwright-core"), { safeUrl, chromiumPath } = require("./browser.cjs");
@@ -36,6 +36,13 @@ const OWN = /\/assets\/nurut-[\w-]+\.js$/;
     assert.deepEqual(well.asked.slice(opened).filter((one) => one.startsWith("/assets/")), []);
     assert.deepEqual(well.errors, []);
     await well.context.close();
+
+    // The English words are a file of their own, which a build once left out without any error.
+    const english = await open();
+    await english.page.goto(`${origin}/?lang=en#/nurut`); await comic(english.page);
+    await english.page.getByRole("button", { name: "Press +", exact: true }).waitFor();
+    assert.deepEqual(english.errors, []);
+    await english.context.close();
 
     // While it is on its way there is a way out, and when it does not come there is a second try.
     const poor = await open();

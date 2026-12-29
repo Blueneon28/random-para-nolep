@@ -1,0 +1,138 @@
+import type { Pack } from "../../lang";
+
+const pack: Pack = {
+  exact: {
+    // Guesses that miss ("I thought, turns out") and other late additions
+    "Jarak di luar bikin tulisan nggak nempel ke tepi": "Space on the outside keeps the text off the edge",
+    "Jarak di luar cuma menjauhkan kartunya": "Space on the outside only pushes the card away",
+    // jarak.tsx: MENU & InsideOrOutside
+    "Es teh": "Iced tea",
+    "Gorengan": "Fritters",
+    "Tulisannya kejepit": "The text feels cramped",
+    "Tulisan di kartu ini nempel ke tepi.": "The text in this card hugs the edge.",
+    "Pilih tempat menambah jaraknya: di dalam atau di luar kartu.": "Pick where to add space: inside or outside the card.",
+    "Pas.": "Spot on.",
+    "Jarak antara isi dan tepi kotaknya sendiri namanya": "The space between content and its own box edge is called",
+    "Kartunya menjauh dari pinggir halaman, tapi tulisannya": "The card moved away from the page edge, but the text is",
+    "tetap kejepit": "still cramped",
+    ". Yang tadi itu jarak di luar.": ". That added space on the outside.",
+    "Pilih letak jaraknya": "Pick where to add space",
+    "Di dalam kartu": "Inside the card",
+    "antara tulisan dan tepi": "between text and edge",
+    "Di luar kartu": "Outside the card",
+    "antara kartu dan sekitarnya": "between card and surroundings",
+
+    // jarak.tsx: PullApart
+    "Tarik sampai lega": "Pull until it breathes",
+    "Kartunya dempet semua. Angka di kode ikut berubah waktu jaraknya ditarik.": "All the cards are squished together. The numbers in the code update as you drag the spacing.",
+    "Seret pegangan": "Drag the",
+    "dan": "and",
+    "sampai kartunya lega.": "handles until the cards have breathing room.",
+    "Tulisannya nggak nempel tepi": "Text doesn't touch the edge",
+    "Antar kartu ada napas": "Cards have space between them",
+    "Kelebaran. Di HP, orang harus scroll jauh cuma buat lihat tiga menu.": "Too wide. On a phone, people would have to scroll far just to see three items.",
+    "itu jarak di dalam kotak.": "is space inside a box.",
+    "itu jarak antar kotak yang berjajar. Ini aturan": "is space between lined-up boxes. These are rules in",
+    "Pegangan cyan ditarik ke kanan, yang pink ditarik ke bawah.": "Drag the cyan handle right, and the pink handle down.",
+    "Coba sekitar 16 untuk dua-duanya.": "Try around 16 for both.",
+    "Jarak di dalam kartu, padding": "Space inside card, padding",
+    "Jarak antar kartu, gap": "Space between cards, gap",
+
+    // jarak.tsx: SpaceTogether
+    "Tanya dulu, yang sempit sebelah mana?": "Ask first: where is it tight?",
+    "Di dalam kotak, di luarnya, atau di antara kotak.": "Inside the box, outside it, or between boxes.",
+
+    // kucing.tsx: CatQueue
+    "Dapet!": "Got it!",
+    "Yah, kepencet Batal!": "Oops, tapped Cancel!",
+    "Kok nggak kepencet?": "Why didn't that tap?",
+    "Harganya mana?": "Where's the price?",
+    "Jempol mereka ikut menyentuh Batal, padahal maunya Pesan.": "Their thumbs clipped Cancel when they meant Order.",
+    "Jempol mereka mendarat di luar tombolnya.": "Their thumbs landed outside the button.",
+    "Tombolnya mendorong menu sampai keluar layar.": "The buttons pushed the menu right off the screen.",
+    "Jempol kucing": "Cat thumbs",
+    "Sudah lolos. Ini cuma buat iseng.": "Already passed. This is just for fun.",
+    "Kucingnya mau pesan, tapi sering salah pencet.": "The cats want to order, but they keep mistapping.",
+    "Layani": "Serve",
+    "kucing beruntun": "cats in a row",
+    "dengan barisan tombol sependek mungkin.": "with the shortest button row possible.",
+    "Ubah angka di kodenya sampai": "Adjust the numbers in the code until",
+    "berhasil pesan.": "manage to order.",
+    "beruntun": "in a row",
+    "Barisan tombol": "Button row",
+    ", rekormu": ", your best",
+    "Dua puluh tanpa salah.": "Twenty without a miss.",
+    "Itu rekor barumu. Bisa lebih pendek lagi nggak?": "That's your new record. Can you go even shorter?",
+    "Aman, tapi rekormu lebih pendek dari ini.": "Safe, though your best record is shorter than this.",
+    "Tokonya sepi. Ubah angkanya biar mereka datang lagi.": "The shop went quiet. Change a number to bring them back.",
+    "cuma menggeser barisannya. Tombolnya tetap segitu.": "only shifts the whole row. The buttons stay the same size.",
+    "Titik di tombol itu bekas jempol mereka.": "The dots on the buttons show where their thumbs landed.",
+    "Pesan": "Order",
+    "Batal": "Cancel",
+    "Buka lagi": "Reopen",
+    "Jeda": "Pause",
+    "padding tombol": "button padding",
+    "margin barisan": "row margin",
+    "gap barisan": "row gap",
+
+    // teori-jarak.tsx: Cards & Demos
+    "Semua itu kotak": "Everything is a box",
+    "Buat [browser], tiap bagian halaman itu kotak, walau garisnya nggak kelihatan. Isinya ditulis di [HTML]. Jarak, ukuran, dan warnanya diatur di file lain, pakai [CSS].": "To a [browser], every part of a page is a box, even if you can't see its borders. The content goes in [HTML]. Spacing, sizes, and colors go in another file using [CSS].",
+    "Bacanya: kartu, jarak dalamnya 16 [px].": "Read it as: card, inside spacing 16 [px].",
+    "Garis kotak": "Box outlines",
+    "Halaman biasa": "Normal page",
+    "Tampilkan kotaknya": "Show the boxes",
+    "Lagu Moci": "Moci's Song",
+    "Diputar tiap hujan.": "Played whenever it rains.",
+
+    "padding, di dalam": "padding, inside",
+    "itu jarak antara isi dan tepi kotaknya sendiri. Kalau ditambah, kotaknya ikut lebih lega.": "is the space between content and its own box edge. Increasing it gives the box more room.",
+    "Isi nempel ke tepi kotak? Tambah padding.": "Content stuck to the box edge? Add padding.",
+    "Hujan Sore": "Afternoon Rain",
+
+    "margin, di luar": "margin, outside",
+    "mendorong kotaknya menjauh dari yang ada di sekitarnya. Jarak di dalam kotaknya nggak ikut berubah.": "pushes the box away from whatever is around it. The space inside the box doesn't change.",
+    "Kotaknya yang harus minggir? Pakai margin.": "Need the box itself to step back? Use margin.",
+
+    "gap, di antara": "gap, between",
+    "memberi jarak yang sama di antara kotak. Ditulis di bungkusnya, dan bungkusnya diatur dulu, misalnya pakai": "adds equal space between boxes. Write it on the wrapper after setting its layout, like",
+    "yang menyusun isinya rapi.": "which lines items up neatly.",
+    "Antar kotak dempet? Tambah gap di bungkusnya.": "Boxes squished together? Add gap to their wrapper.",
+    "Kopi Dingin": "Iced Coffee",
+    "Warnet Tutup": "Internet Cafe Closed",
+
+    // teori-jarak.tsx: spaceTurns & spaceView
+    "Judul lagunya nempel ke tepi kotaknya sendiri. Berarti jarak di dalam, yaitu padding.": "The song title touches its own box edge. That's inside space, so padding.",
+    "Apa yang ditambah?": "What should we add?",
+    "Yang sempit itu ruang di dalam kotaknya": "What's tight is the space inside the box",
+    "Sekarang isi kotaknya lega, tapi antar kotaknya dempet.": "Now the boxes breathe inside, but they're squished against each other.",
+    "Yang dempet itu ruang di antara kotak yang berjajar": "What's tight is the space between the lined-up boxes",
+    "Seluruh daftarnya nempel ke pinggir halaman. Siapa yang harus minggir?": "The whole list hugs the edge of the page. What needs to step back?",
+    "Daftarnya yang harus menjauh dari sekitarnya": "The list itself needs to move away from its surroundings",
+    "Terakhir, tombol Putar terlalu tipis buat dipencet.": "Lastly, the Play button is too thin to tap comfortably.",
+    "Tombolnya yang harus lebih tebal, jadi jarak di dalamnya": "The button itself needs to be taller, so add space inside it",
+    "Putar": "Play",
+
+    // teori-jarak.tsx: spaceQuestions
+    "Jarak antara isi dan tepi kotaknya?": "Space between content and its box edge?",
+    "jarak di dalam kotak": "space inside a box",
+    "Jarak di antara kotak yang berjajar?": "Space between lined-up boxes?",
+    "jarak di antara kotak": "space between boxes",
+    "Jarak yang mendorong kotak menjauh?": "Space that pushes a box away from others?",
+    "jarak di luar kotak": "space outside a box",
+    "Bahasa untuk mengatur tampilan?": "Language for styling how a page looks?",
+    "bahasa untuk mengatur tampilan": "language for page styling",
+
+    // Langkah.tsx
+    "Kerjain bareng": "Try together",
+    "Mulai quiz": "Start quiz",
+    "Kasusnya beres.": "Case solved.",
+    "Cara mikir yang sama dipakai di quiz.": "You'll use the same thinking in the quiz.",
+    "Langkah": "Step",
+    "dari": "of",
+    "Kasusnya": "The case",
+    "Pilih jawaban": "Choose an answer",
+  },
+};
+
+export default pack;

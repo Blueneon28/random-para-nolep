@@ -2,6 +2,27 @@
 
 Yang berubah di [learn.randomparanolep.org](https://learn.randomparanolep.org), terbaru di atas. Hanya memuat yang sudah tayang.
 
+## 30 Desember 2026, pukul 01.16
+
+Halaman depan dan app belajar sekarang bisa dipakai dalam bahasa Inggris. Terjemahannya dikerjakan oleh [Blueneon28](https://github.com/Blueneon28) lewat pull request pertama di repo ini.
+
+### Fitur baru
+
+- Pilihan bahasa Indonesia dan Inggris. Tombolnya bertuliskan bahasa tujuannya, dan pilihannya diingat di browser.
+- Dalam bahasa Inggris tersedia: semua layar, materi, komik, tes ulang, ujian, proyek, kamus, dan catatan. Isi buku di Library masih berbahasa Indonesia.
+- Mengganti bahasa di tengah latihan tidak menghapus yang sudah diketik.
+- Halaman depan bahasa Inggris ada di [randomparanolep.org/en](https://randomparanolep.org/en/).
+
+### Peningkatan
+
+- Email lupa kata sandi mengikuti bahasa layar saat diminta.
+
+### Untuk yang ikut mengembangkan
+
+- Teks baru ditulis dalam dua bahasa. Tempatnya ada di “Dua bahasa” di `docs/frontend-architecture.md`, dan `bun test` gagal kalau ada kalimat utuh di materi yang belum punya bahasa Inggris.
+- Nama variabel dan potongan kode tidak diterjemahkan. Tandai dengan `data-no-tx`.
+- `/api/forgot` menerima `lang`.
+
 ## 29 Desember 2026, pukul 22.19
 
 ### Materi baru

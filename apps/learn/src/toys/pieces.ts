@@ -21,6 +21,15 @@ const LIST: Key[] = [
   piece("( )", "(¦)", "kurung"), piece("[ ]", "[¦]", "kurung siku"), piece("{ }", "{¦}", "kurung kurawal"), piece("{", " {", "buka kurung kurawal"), piece("}", "}", "tutup kurung kurawal"),
   piece('""', '"¦"', "tanda kutip"), piece('" "', '" "', "teks berisi satu spasi"),
 ];
+/** What a screen reader says for a sign, in English. Kept here, since "kurang" or "kali" by itself means something else in a lesson. */
+export const SAID_EN: Record<string, string> = {
+  "sama dengan": "equals", tambah: "plus", kurang: "minus", kali: "times", bagi: "divided by", "sisa bagi": "remainder",
+  "sama persis dengan": "strictly equal to", "tidak sama dengan": "not equal to", "kurang dari": "less than", "lebih dari": "greater than", "kurang dari atau sama dengan": "less than or equal to", "lebih dari atau sama dengan": "greater than or equal to",
+  dan: "and", atau: "or", bukan: "not", "tambah satu": "plus one", "kurang satu": "minus one", "tambahkan ke isinya": "add to its value", "kurangi isinya": "subtract from its value",
+  "titik koma": "semicolon", koma: "comma", titik: "dot", "titik dua": "colon",
+  kurung: "parentheses", "kurung siku": "square brackets", "kurung kurawal": "curly braces", "buka kurung kurawal": "opening brace", "tutup kurung kurawal": "closing brace",
+  "tanda kutip": "quotes", "teks berisi satu spasi": "text with a single space",
+};
 /** Every label there is. */
 export const labels = LIST.map((key) => key.label);
 const PIECES = new Map(LIST.map((key) => [key.label, key]));

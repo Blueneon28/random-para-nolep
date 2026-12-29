@@ -1,0 +1,28 @@
+---
+import Page from "../layouts/Page.astro";
+import TopBar from "./TopBar.astro";
+import RoomScene from "./RoomScene.astro";
+import TopicMap from "./TopicMap.astro";
+import Learning from "./Learning.astro";
+import Rooms from "./Rooms.astro";
+import Footer from "./Footer.astro";
+import City from "./City.astro";
+import { copy, HOME_PATH, type Lang, learnHref } from "../lib/i18n";
+import { community } from "../lib/links";
+
+interface Props { lang?: Lang }
+const { lang = "id" } = Astro.props;
+const t = copy[lang];
+const learn = learnHref(import.meta.env.PUBLIC_LEARN_URL?.trim(), lang);
+const destinations = { learn, community, lang };
+---
+<Page lang={lang} hero skip={{ href: "#belajar", label: t.skipAnim }} title={t.homeTitle} description={t.homeDesc} alternates={HOME_PATH}>
+  <TopBar lang={lang} page="home" />
+  <main>
+    <RoomScene {...destinations}><TopicMap lang={lang} /></RoomScene>
+    <Learning lang={lang} />
+    <Rooms community={community} lang={lang} />
+    <City learn={destinations.learn} lang={lang} />
+  </main>
+  <Footer lang={lang} />
+</Page>

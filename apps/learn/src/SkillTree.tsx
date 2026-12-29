@@ -13,7 +13,9 @@ import { Top } from "./Top";
 import { Strip } from "./Vectors";
 import { examId, exams } from "./lessons/kasus-ujian";
 import { tasks } from "./lessons/proyek";
-import { type Look, lookAt, noteOf, outlineOf, Sign, WORDS } from "./Sign";
+import { examTitle, lessonName, taskMeta } from "./lib/en/meta";
+import { bi as biStatic, getLang, useBi } from "./lib/lang";
+import { type Look, lookAt, noteOf, outlineOf, Sign, wordOf } from "./Sign";
 import css from "./SkillTree.module.css";
 import { to } from "./lib/route";
 
@@ -23,7 +25,7 @@ export const Hex = ({ mark, broken, className = "" }: { mark: string; broken?: n
 );
 
 /** What the signs mean, in the order someone meets them. */
-const MEANING: [look: Look, note: string][] = [
+const MEANING_ID: [look: Look, note: string][] = [
   ["open", "Sudah bisa dimainkan."],
   ["locked", "Ada syarat yang belum lulus."],
   ["done", "Tamat. Nanti dites lagi."],
@@ -32,11 +34,24 @@ const MEANING: [look: Look, note: string][] = [
   ["proven", "Dikuasai tanpa main materinya."],
   ["none", "Materinya lagi dibuat."],
 ];
-const Legend = ({ open }: { open: boolean }) => (
-  <ul id="legend" className={css.legend} data-open={open || undefined} aria-label="Arti tanda" onPointerDown={(event) => event.stopPropagation()}>
-    {MEANING.map(([look, note]) => <li key={look}><span className={css.cell} data-look={look}><Sign look={look} /></span><b>{WORDS[look]}</b><span className={css.note}>{note}</span></li>)}
-  </ul>
-);
+const MEANING_EN: [look: Look, note: string][] = [
+  ["open", "Ready to play."],
+  ["locked", "Has prerequisites to pass first."],
+  ["done", "Completed. Will come up for review."],
+  ["again", "Time to review."],
+  ["firm", "Reviews complete."],
+  ["proven", "Mastered via exam without playing the lesson."],
+  ["none", "Lesson is in the works."],
+];
+const Legend = ({ open }: { open: boolean }) => {
+  const bi = useBi();
+  const items = bi(MEANING_ID, MEANING_EN);
+  return (
+    <ul id="legend" className={css.legend} data-open={open || undefined} aria-label={bi("Arti tanda", "Legend")} onPointerDown={(event) => event.stopPropagation()}>
+      {items.map(([look, note]) => <li key={look}><span className={css.cell} data-look={look}><Sign look={look} /></span><b>{wordOf(look)}</b><span className={css.note}>{note}</span></li>)}
+    </ul>
+  );
+};
 
 /** On long paths both ends need a direction, even when only one end fits on screen.
  * Place the arrow on the quadratic curve and rotate it along the tangent there. */
@@ -57,7 +72,6 @@ function routeBetween(from: Skill, to: Skill) {
   return { extent, path: `M${from.x} ${from.y} Q${cx} ${cy} ${to.x} ${to.y}`, arrows };
 }
 
-const SOON = WORDS.none.toLowerCase();
 const labelScale = (zoom: number) => String(Math.max(1, Math.min(3.6, 0.85 / zoom)));
 const [FARTHEST, CLOSEST] = [0.03, 1.7];
 const SIZE = { trunk: 190, sub: 104, skill: 64 };
@@ -104,6 +118,8 @@ export function SkillTree() {
 }
 
 function Tree({ onStale }: { onStale: () => void }) {
+  const bi = useBi();
+  const soonWord = wordOf("none").toLowerCase();
   const all = useJournal();
   const { passed, next } = progressOf(all);
   const spotOf = (to: typeof next) => (to?.kind === "exam" ? subs.find((sub) => sub.id === to.part) : to?.kind === "project" ? trunks.find((trunk) => trunk.id === to.trunk) : skills.find((skill) => to && skill.lesson?.id === to.id));
@@ -399,8 +415,8 @@ function Tree({ onStale }: { onStale: () => void }) {
 
   const button = (one: Trunk | Sub | Skill) => {
     const wide = one.kind !== "skill", look = wide ? lookOf(one) : lookAt(one, trunks);
-    const count = one.kind === "skill" ? "" : one.kind === "sub" && one.state !== "learning" ? { ready: "siap ujian", whole: "lulus" }[one.state] : one.kind === "trunk" && one.mastery === 1 ? "dikuasai" : one.kind === "trunk" && one.ready ? "proyek" : one.kind === "trunk" && one.soon ? SOON : `${one.passed}/${one.total}`;
-    const name = one.kind === "skill" ? one.label ?? one.name : one.name, note = wide ? `. ${one.kind === "trunk" ? "Skill induk" : "Sub-induk"}` : `, ${noteOf({ ...one, state: look as Look })}`;
+    const count = one.kind === "skill" ? "" : one.kind === "sub" && one.state !== "learning" ? { ready: bi("siap ujian", "ready for exam"), whole: bi("lulus", "passed") }[one.state] : one.kind === "trunk" && one.mastery === 1 ? bi("dikuasai", "mastered") : one.kind === "trunk" && one.ready ? bi("proyek", "project") : one.kind === "trunk" && one.soon ? soonWord : `${one.passed}/${one.total}`;
+    const name = one.kind === "skill" ? one.label ?? one.name : one.name, note = wide ? `. ${one.kind === "trunk" ? bi("Skill induk", "Main skill") : bi("Sub-induk", "Skill group")}` : `, ${noteOf({ ...one, state: look as Look })}`;
     const fresh = !wide && !!one.lesson && one.state !== "locked" && earlier.trunks.some((trunk) => trunk.subs.some((sub) => sub.skills.some((old) => old.key === one.key && old.state === "locked")));
     return (
       <button type="button" key={one.key} data-key={one.key} className={`node ${one.kind} ${css.node} ${css[one.kind] ?? ""}`} tabIndex={(picked ?? home.key) === one.key ? 0 : -1} aria-pressed={picked === one.key}
@@ -409,7 +425,7 @@ function Tree({ onStale }: { onStale: () => void }) {
         data-distant={!wide && sent > 0 && focus && near.size > 0 && one !== focus && !near.has(one) || undefined} data-state={look} data-fresh={fresh || undefined} style={{ left: one.x, top: one.y, "--lag": `${(spots.indexOf(one) * 0.71) % 4.6}s` } as CSSProperties} onClick={() => pick(one)}>
         <Hex mark={one.mark} broken={wide ? brokenOf(one) : undefined} />
         {!wide && look !== "none" && <span className={css.badge} data-look={look}><Sign look={look} /></span>}
-        <span className={`name ${css.name}`}>{name}{wide && <small data-soon={count === SOON || undefined}>{count}</small>}</span>
+        <span className={`name ${css.name}`}>{name}{wide && <small data-soon={count === soonWord || undefined}>{count}</small>}</span>
         <span className="sr">{note}</span>
       </button>
     );
@@ -417,11 +433,11 @@ function Tree({ onStale }: { onStale: () => void }) {
 
   return (
     <div className={`map ${css.map}`} data-open={(!list && !!spot) || undefined} onPointerDownCapture={touch} onKeyDownCapture={touch} onWheelCapture={touch} onClickCapture={touch}>
-      <Top><button type="button" className="help" onClick={() => setList(!list)}>{list ? "Lihat pohon" : "Versi teks"}</button><a href={to("")}>Menu</a></Top>
+      <Top><button type="button" className="help" onClick={() => setList(!list)}>{list ? bi("Lihat pohon", "View tree") : bi("Versi teks", "Text view")}</button><a href={to("")}>Menu</a></Top>
       {/* The list lies over the buttons of the map, so those are out of reach while it is open. A press beside it closes it. */}
       <main onClick={(event) => { if (finding && !(event.target as Element).closest("#cari")) setFinding(false); }}>
         <h1 className="sr" aria-describedby={list ? undefined : "versi-teks"}>Skill tree</h1>
-        {!list && <p id="versi-teks" className="sr">Ada versi teks. Tombolnya tepat sebelum judul ini.</p>}
+        {!list && <p id="versi-teks" className="sr">{bi("Ada versi teks. Tombolnya tepat sebelum judul ini.", "A text version is available. The button is right before this heading.")}</p>}
         {list ? <List trunks={trunks} next={next} known={knownIn(all)} /> : <>
           <Finder trunks={trunks} spot={spot} open={finding} onOpen={setFinding} onPick={visit} />
           <div className={`pane ${css.pane}`} ref={pane} inert={finding} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={steer}
@@ -459,17 +475,17 @@ function Tree({ onStale }: { onStale: () => void }) {
               <canvas ref={paper} className={`tears ${css.tears}`} aria-hidden="true" />
               {spots.map(button)}
               {stand && <div className={`guide-cat ${css.guideCat}`} data-on={stand.kind} data-side={sideOf(stand, trunks)} style={{ left: stand.x, top: stand.y }} aria-hidden="true">
-                <span>{stand.kind === "trunk" ? "Kirim proyek" : stand.kind === "sub" ? "Ujian di sini" : passed.size || resumeAt(stand.lesson!) ? "Lanjut di sini" : "Mulai di sini"}</span>
+                <span>{stand.kind === "trunk" ? bi("Kirim proyek", "Submit project") : stand.kind === "sub" ? bi("Ujian di sini", "Exam here") : passed.size || resumeAt(stand.lesson!) ? bi("Lanjut di sini", "Continue here") : bi("Mulai di sini", "Start here")}</span>
                 <img src={sapa} width="520" height="520" alt="" />
               </div>}
             </div>
-            <button type="button" className={`pointer ${css.pointer}`} ref={pointer} hidden aria-label="Ke skill yang disarankan" onPointerDown={(event) => event.stopPropagation()} onClick={() => choose(home, homeView)}><i /></button>
-            <Strip className={`status ${css.status}`} text={trunks.map((trunk) => `${trunk.name} ${trunk.soon ? SOON : `${trunk.passed}/${trunk.total}`}`).join(" /// ")} />
+            <button type="button" className={`pointer ${css.pointer}`} ref={pointer} hidden aria-label={bi("Ke skill yang disarankan", "Jump to suggested skill")} onPointerDown={(event) => event.stopPropagation()} onClick={() => choose(home, homeView)}><i /></button>
+            <Strip className={`status ${css.status}`} text={trunks.map((trunk) => `${trunk.name} ${trunk.soon ? soonWord : `${trunk.passed}/${trunk.total}`}`).join(" /// ")} />
             <div className={`tools ${css.tools}`} onPointerDown={(event) => event.stopPropagation()}>
-              <button type="button" aria-label="Perbesar" onClick={() => centre(1.35)}>+</button>
-              <button type="button" aria-label="Perkecil" onClick={() => centre(1 / 1.35)}>-</button>
-              <button type="button" onClick={() => fit()}>Semua</button>
-              <button type="button" className={css.asks} aria-expanded={legend} aria-controls="legend" aria-label="Arti tanda" onClick={() => setLegend(!legend)}>Tanda</button>
+              <button type="button" aria-label={bi("Perbesar", "Zoom in")} onClick={() => centre(1.35)}>+</button>
+              <button type="button" aria-label={bi("Perkecil", "Zoom out")} onClick={() => centre(1 / 1.35)}>-</button>
+              <button type="button" onClick={() => fit()}>{bi("Semua", "Fit all")}</button>
+              <button type="button" className={css.asks} aria-expanded={legend} aria-controls="legend" aria-label={bi("Arti tanda", "Legend")} onClick={() => setLegend(!legend)}>{bi("Tanda", "Legend")}</button>
             </div>
             <Legend open={legend} />
           </div>
@@ -538,11 +554,14 @@ const sideOf = (one: Trunk | Sub | Skill, trunks: Trunk[]) => {
 };
 
 /** The one thing to do next, in words. */
-const doorTo = (next: Next, started: boolean) => (next.kind === "lesson" ? `${started || resumeAt(next.lesson) ? "Lanjut" : "Mulai"}: ${next.lesson.name}` : next.kind === "exam" ? `Ikut ujian ${exams[next.part]!.name}` : `Kirim proyek ${tasks[next.trunk]!.name}`);
-const listed = new Intl.ListFormat("id-ID");
+const doorTo = (next: Next, started: boolean) => (next.kind === "lesson" ? `${started || resumeAt(next.lesson) ? biStatic("Lanjut", "Continue") : biStatic("Mulai", "Start")}: ${lessonName(next.lesson)}` : next.kind === "exam" ? biStatic(`Ikut ujian ${exams[next.part]!.name}`, `Take ${examTitle(next.part, exams[next.part]!.name)} exam`) : biStatic(`Kirim proyek ${tasks[next.trunk]!.name}`, `Submit ${taskMeta(next.trunk, tasks[next.trunk]!).name} project`));
+const listedId = new Intl.ListFormat("id-ID");
+const listedEn = new Intl.ListFormat("en-US");
 
 /** The same tree in words, for those who would rather read or use a keyboard. */
 const List = ({ trunks, next, known }: { trunks: Trunk[]; next?: Next; known: Set<string> }) => {
+  const bi = useBi();
+  const listed = getLang() === "en" ? listedEn : listedId;
   const all = trunks.flatMap((trunk) => trunk.subs.flatMap((sub) => sub.skills));
   /** What a locked skill still waits for. */
   const missing = (skill: Skill) => listed.format(all.filter((other) => other.lesson && skill.lesson!.needs.includes(other.lesson.id) && !known.has(other.lesson.id)).map((other) => other.name));
@@ -551,17 +570,17 @@ const List = ({ trunks, next, known }: { trunks: Trunk[]; next?: Next; known: Se
       {next && <a className={`go ${css.first}`} href={to(next.id)}>{doorTo(next, known.size > 0)}</a>}
       {trunks.map((trunk) => (
         <section key={trunk.key} aria-labelledby={`l-${trunk.id}`}>
-          <h2 id={`l-${trunk.id}`}>{trunk.name} <small>{trunk.soon ? WORDS.none : `${trunk.passed}/${trunk.total}`}</small></h2>
+          <h2 id={`l-${trunk.id}`}>{trunk.name} <small>{trunk.soon ? wordOf("none") : `${trunk.passed}/${trunk.total}`}</small></h2>
           <div>{trunk.subs.map((sub) => (
             <div key={sub.key}>
-              <h3>{sub.name}{sub.exam && <a href={to(examId(sub.id))}>{sub.state === "whole" ? "Lulus ujian" : sub.state === "ready" ? "Siap ujian" : "Ujian"}</a>}</h3>
+              <h3>{sub.name}{sub.exam && <a href={to(examId(sub.id))}>{sub.state === "whole" ? bi("Lulus ujian", "Exam passed") : sub.state === "ready" ? bi("Siap ujian", "Ready for exam") : bi("Ujian", "Exam")}</a>}</h3>
               {sub.skills.some((skill) => skill.lesson)
                 ? <ul className={css.rows}>{sub.skills.map((skill) => {
                   const look = lookAt(skill, trunks);
-                  return <li key={skill.key} data-look={look}><span className={css.badge} data-look={look}><Sign look={look} /></span>{skill.lesson && look !== "locked" ? <a href={to(skill.lesson.id)}>{skill.name}</a> : <span>{skill.name}</span>}<small>{look === "locked" ? `Terkunci, butuh ${missing(skill)}` : noteOf({ ...skill, state: look })}</small></li>;
+                  return <li key={skill.key} data-look={look}><span className={css.badge} data-look={look}><Sign look={look} /></span>{skill.lesson && look !== "locked" ? <a href={to(skill.lesson.id)}>{skill.name}</a> : <span>{skill.name}</span>}<small>{look === "locked" ? bi(`Terkunci, butuh ${missing(skill)}`, `Locked, needs ${missing(skill)}`) : noteOf({ ...skill, state: look })}</small></li>;
                 })}</ul>
                 // Nothing here can be opened yet, so it takes one line instead of a row for each.
-                : <p className={css.soon}>Segera hadir: {listed.format(sub.skills.map((skill) => skill.name))}.</p>}
+                : <p className={css.soon}>{bi("Segera hadir", "Coming soon")}: {listed.format(sub.skills.map((skill) => skill.name))}.</p>}
             </div>
           ))}</div>
         </section>

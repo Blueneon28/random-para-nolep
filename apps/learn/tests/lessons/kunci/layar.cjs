@@ -20,7 +20,7 @@ const ANSWER = `.foto {
 }`;
 
 async function chooseMotion(page, name) {
-  await page.getByRole("button", { name: "Pengaturan tampilan", exact: true }).tap();
+  await page.getByRole("button", { name: "Pengaturan tampilan dan bahasa", exact: true }).tap();
   const choice = page.getByRole("group", { name: "Gerak", exact: true }).getByRole("button", { name, exact: true });
   await choice.tap();
   assert.equal(await choice.getAttribute("aria-pressed"), "true", `Gerak ${name} was not chosen`);

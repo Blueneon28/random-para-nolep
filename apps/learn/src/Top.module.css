@@ -3,6 +3,14 @@
 .gear:hover { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
 .gear:active { translate:0 2px; }
 
+/* The other language, beside the settings button. */
+.lang { flex:none; height:44px; padding:0 12px; border:var(--border-thin); background:var(--ink-strong); color:var(--text); font-weight:600; }
+.lang + .gear { margin-left:0; }
+.lang:hover { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+.lang:active { translate:0 2px; }
+/* On a narrow screen the bar is full without it. The menu then has it under its list, and every screen has it in the settings. */
+@media (max-width:699px) { .lang { display:none; } }
+
 /* A board that hangs under the button that opened it. */
 .settings { width:min(94vw,460px); max-width:none; max-height:calc(94dvh - 44px); margin:58px 14px auto auto; padding:0; border:4px solid var(--text); background:var(--ink-strong); color:var(--text); box-shadow:var(--shadow-hard-xl) var(--accent-deep); overflow:auto; }
 .settings::backdrop { background:var(--ink-strong,CanvasText); opacity:.7; }

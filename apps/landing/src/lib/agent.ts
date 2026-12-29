@@ -1,5 +1,5 @@
 /** WebMCP: lets an AI agent in the visitor's browser use the practice section as tools. */
-import { topics } from "./topics";
+import { topicsFor } from "./topics";
 
 type Tool = {
   name: string;
@@ -14,10 +14,12 @@ export async function registerTools(open: (id: string) => void) {
   // Still an origin trial in Chrome, so most browsers skip this.
   const context = (document as Document & { modelContext?: ModelContext }).modelContext;
   if (!context) return;
+  const lang = document.documentElement.lang === "en" ? "en" : "id";
+  const topics = topicsFor(lang);
   try {
     await context.registerTool({
       name: "daftar_latihan",
-      description: "Lists the free IT practice questions on this page (in Indonesian) with their topic and answer choices. Does not reveal the correct answers.",
+      description: `Lists the free IT practice questions on this page (in ${lang === "en" ? "English" : "Indonesian"}) with their topic and answer choices. Does not reveal the correct answers.`,
       inputSchema: { type: "object", properties: {} },
       annotations: { readOnlyHint: true },
       execute: async () => topics.map(({ id, name, concept, question, answers }) => ({ id, name, concept, question, answers })),

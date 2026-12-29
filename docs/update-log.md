@@ -8,19 +8,20 @@ Hanya memuat rilis terakhir. Tiap rilis isinya ditimpa, dan riwayatnya ada di [C
 - Paling panjang 2.000 karakter, batas satu pesan Discord.
 
 ```md
-**UPDATE LOG · 29 Desember 2026, 22.19 WIB**
-Bagian 4 dan 5 buku "Bagaimana Internet Bekerja?" sudah bisa dibaca. Sekarang 27 dari 48 bab.
+**UPDATE LOG · 30 Desember 2026, 01.16 WIB**
+RPN sekarang bisa dipakai dalam bahasa Inggris. Terjemahannya dikerjakan Blueneon28 lewat pull request pertama di repo RPN. Makasih banyak!
 
-**Materi baru**
-- Bab 16 sampai 21, Alamat dan nama: IPv4, IPv6, DHCP, NAT, DNS, dan domain .id
-- Bab 22 sampai 27, Perjalanan data: paket, routing, BGP, internet exchange, kabel laut, dan satelit
+**Fitur baru**
+- Pilihan bahasa Indonesia dan Inggris di halaman depan dan app belajar
+- Yang sudah berbahasa Inggris: 88 materi beserta tes ulangnya, ujian, proyek, kamus, catatan, dan semua layar
+- Ganti bahasa di tengah latihan nggak menghapus kode yang sudah diketik
+- Di laptop tombolnya di bilah atas. Di HP ada di bawah daftar menu utama, atau lewat pengaturan
 
-**Peningkatan**
-- Buku lebih cepat dibuka, terutama di HP yang lambat
+**Improvement**
+- Email lupa kata sandi mengikuti bahasa layar saat diminta
 
-**Perbaikan bug**
-- Di cara baca Gulir, alamat halaman tidak lagi ditulis terlalu sering saat digulir cepat
+Isi buku "Bagaimana Internet Bekerja?" masih bahasa Indonesia.
 
-Baca di sini: https://learn.randomparanolep.org/library
-Ada kalimat yang bikin bingung atau fakta yang keliru? Lapor di sini.
+Coba di sini: https://learn.randomparanolep.org/?lang=en
+Ada bahasa Inggris yang aneh atau kalimat yang masih bahasa Indonesia? Lapor di sini.
 ```

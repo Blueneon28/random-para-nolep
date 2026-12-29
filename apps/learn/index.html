@@ -14,6 +14,14 @@
         to.texture = pick(saved.texture, ["full", "light", "off"], saver ? "off" : "full");
         to.motion = pick(saved.motion, ["on", "off"], "on");
         to.size = pick(saved.size, ["normal", "big"], "normal");
+        var q = new URLSearchParams(location.search).get("lang"), savedLang = null;
+        try { savedLang = localStorage.getItem("rpn.learn.lang.v1"); } catch (e) {}
+        var lang = pick(q || savedLang, ["id", "en"], "id");
+        if (q === "en" || q === "id") try { localStorage.setItem("rpn.learn.lang.v1", lang); } catch (e) {}
+        // Read once. Left in the address, it would undo a later choice each time the page loads.
+        if (q !== null) { var clean = new URL(location.href); clean.searchParams.delete("lang"); history.replaceState(history.state, "", clean); }
+        document.documentElement.lang = lang;
+        to.lang = lang;
       })();
     </script>
     <title>Belajar | Random Para Nolep</title>

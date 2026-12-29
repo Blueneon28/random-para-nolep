@@ -1,6 +1,8 @@
 import { type Lesson, lessons } from "../lessons";
 import { exams } from "../lessons/kasus-ujian";
+import { enPlannedSkills, enReasons, enSkillLabels, enSubs, enTrunks, lessonName } from "./en/meta";
 import type { Entry } from "./journal";
+import { bi, getLang } from "./lang";
 import { isAccepted, mayHandIn, progressOf, type SkillState } from "./progress";
 
 /** A skill is a finished lesson by its id, or one still to be made, written out here. */
@@ -235,7 +237,8 @@ const labels: Record<string, [string, string?]> = {
   commit: ["Menyimpan versi", "Commit"], riwayat: ["Membaca riwayat"], branch: ["Branch"], merge: ["Merge"], konflik: ["Konflik"], github: ["GitHub"], "pull-request": ["Pull request"],
 };
 function skillName(lesson: Lesson, passed: boolean) {
-  const [plain, term] = labels[lesson.id] ?? [lesson.name];
+  const map = getLang() === "en" ? enSkillLabels : labels;
+  const [plain, term] = map[lesson.id] ?? [lessonName(lesson)];
   return passed && term ? term : plain;
 }
 
@@ -343,7 +346,8 @@ export function connections(skills: Skill[]) {
     return word === word.toUpperCase() ? word : id[0] === id[0]!.toUpperCase() ? word : word.toLowerCase();
   });
   const join = (from: string, to: string, required: boolean) => {
-    const reason = reasons[`${from} ${to}`];
+    const key = `${from} ${to}`;
+    const reason = (getLang() === "en" ? enReasons[key] : undefined) ?? reasons[key];
     return { from: find(from), to: find(to), required, reason: reason && { why: named(reason[0]), change: named(reason[1]) } };
   };
   return [
@@ -354,7 +358,7 @@ export function connections(skills: Skill[]) {
 export type Reason = NonNullable<ReturnType<typeof connections>[number]["reason"]>;
 
 export function treeOf(all: Entry[]): Trunk[] {
-  const { skills, cleared, passed } = progressOf(all);
+  const { skills, cleared, passed } = progressOf(all), en = getLang() === "en";
   return PLAN.map(({ at: [x, y], far = 300, ...plan }) => {
     const subs = plan.subs.map((sub): Sub => {
       const foundation = plan.id === "wawasan";
@@ -365,14 +369,19 @@ export function treeOf(all: Entry[]): Trunk[] {
         const place = offset ? { x: x + offset[0], y: y + offset[1] } : foundation
           ? out(x, y, sub.turn + (i < 3 ? (i - 1) * 13 : (i - 4.5) * 10), i < 3 ? 805 : 1010)
           : out(spot.x, spot.y, sub.turn + (i - (sub.skills.length - 1) / 2) * step, 168);
-        if (typeof leaf !== "string") return { kind: "skill", key: `skill/${leaf.id}`, ...place, name: leaf.name, mark: leaf.mark, ask: leaf.ask, state: "none", due: null, reviews: 0 };
+        if (typeof leaf !== "string") {
+          const planned = en ? enPlannedSkills[leaf.id] : undefined;
+          return { kind: "skill", key: `skill/${leaf.id}`, ...place, name: planned?.name ?? leaf.name, mark: leaf.mark, ask: planned?.ask ?? leaf.ask, state: "none", due: null, reviews: 0 };
+        }
         const { lesson, state, due, reviews } = skills.find((skill) => skill.lesson.id === leaf)!;
-        return { kind: "skill", key: `skill/${leaf}`, ...place, name: lesson.name, label: skillName(lesson, passed.has(leaf)), mark: lesson.mark, state, due, reviews, lesson };
+        return { kind: "skill", key: `skill/${leaf}`, ...place, name: lessonName(lesson), label: skillName(lesson, passed.has(leaf)), mark: lesson.mark, state, due, reviews, lesson };
       });
       const sum = tally(own), exam = sub.id in exams, state = cleared.has(sub.id) ? "whole" : exam && sum.passed === sum.total ? "ready" : "learning";
-      return { kind: "sub", key: `${plan.id}/${sub.id}`, id: sub.id, ...spot, name: sub.name, mark: sub.mark, about: sub.about, skills: own, exam, state, ...sum, ...(state === "whole" && { mastery: 1 }) };
+      const subText = en ? enSubs[sub.id] : undefined;
+      return { kind: "sub", key: `${plan.id}/${sub.id}`, id: sub.id, ...spot, name: subText?.name ?? sub.name, mark: sub.mark, about: subText?.about ?? sub.about, skills: own, exam, state, ...sum, ...(state === "whole" && { mastery: 1 }) };
     });
-    return { kind: "trunk", key: plan.id, id: plan.id, x, y, name: plan.name, mark: plan.mark, about: plan.about, needs: plan.needs, soon: plan.soon, subs, ...tally(subs.flatMap((sub) => sub.skills)),
+    const trunkText = en ? enTrunks[plan.id] : undefined;
+    return { kind: "trunk", key: plan.id, id: plan.id, x, y, name: trunkText?.name ?? plan.name, mark: plan.mark, about: trunkText?.about ?? plan.about, needs: plan.needs, soon: plan.soon, subs, ...tally(subs.flatMap((sub) => sub.skills)),
       ready: mayHandIn(all, plan.id, cleared),
       // The last bit belongs to the project.
       mastery: isAccepted(all, plan.id) ? 1 : (0.85 * subs.reduce((sum, sub) => sum + sub.mastery, 0)) / subs.length };
@@ -387,10 +396,10 @@ export function badgesOf(all: Entry[]) {
   const { made, passed, skills, cleared } = progressOf(all), firm = skills.filter((skill) => skill.state === "firm").length;
   const web = made.filter((lesson) => lesson.code.startsWith("WEB")), done = web.filter((lesson) => passed.has(lesson.id)).length;
   return [
-    { id: "nempel", mark: "2x", name: "Nempel", got: firm > 0, how: firm ? `${firm} materi lulus tes ulang di 2 hari berbeda` : "Lulus tes ulang materi yang sama di 2 hari berbeda" },
-    { id: "ujian", mark: "!", name: "Tanpa petunjuk", got: passed.has("bengkel"), how: passed.has("bengkel") ? "Materi “Hari ujian” lulus tanpa petunjuk" : "Tamatkan materi “Hari ujian” tanpa membuka petunjuk" },
-    { id: "sub", mark: "ok", name: "Lulus ujian", got: cleared.size > 0, how: cleared.size ? `${cleared.size} kelompok skill lulus ujian` : "Lulus ujian satu kelompok skill, misalnya Tampilan" },
-    { id: "proyek", mark: "h1", name: "Tamat materi web", got: done === web.length, how: done === web.length ? "Semua materi web sudah lulus" : `Tamatkan semua materi web. Sekarang ${done} dari ${web.length}.` },
+    { id: "nempel", mark: "2x", name: bi("Nempel", "Locked in"), got: firm > 0, how: firm ? bi(`${firm} materi lulus tes ulang di 2 hari berbeda`, `${firm} lessons reviewed cleanly on 2 different days`) : bi("Lulus tes ulang materi yang sama di 2 hari berbeda", "Pass reviews for the same lesson on 2 different days") },
+    { id: "ujian", mark: "!", name: bi("Tanpa petunjuk", "No hints"), got: passed.has("bengkel"), how: passed.has("bengkel") ? bi("Materi “Hari ujian” lulus tanpa petunjuk", "Passed “Exam day” without any hints") : bi("Tamatkan materi “Hari ujian” tanpa membuka petunjuk", "Finish “Exam day” without opening any hints") },
+    { id: "sub", mark: "ok", name: bi("Lulus ujian", "Exam passed"), got: cleared.size > 0, how: cleared.size ? bi(`${cleared.size} kelompok skill lulus ujian`, `Passed ${cleared.size} skill group ${cleared.size === 1 ? "exam" : "exams"}`) : bi("Lulus ujian satu kelompok skill, misalnya Tampilan", "Pass one skill group exam, such as Layout & style") },
+    { id: "proyek", mark: "h1", name: bi("Tamat materi web", "Web path complete"), got: done === web.length, how: done === web.length ? bi("Semua materi web sudah lulus", "All web lessons completed") : bi(`Tamatkan semua materi web. Sekarang ${done} dari ${web.length}.`, `Finish all web lessons. Currently ${done} of ${web.length}.`) },
   ];
 }
 

@@ -1,3 +1,4 @@
+import { bi } from "../lib/lang";
 import css from "./Kartu.module.css";
 
 /** `out` can no longer be the one, `here` is the one to look at, and `done` lies where it belongs. */
@@ -9,7 +10,7 @@ export const Cards = ({ cards, places, label, onPick, name, off }: { cards: Card
     {cards.map(({ value, closed, is, marks, note }, at) => (
       <li key={at} className={css.card} data-is={is}>
         {onPick ? <button type="button" className={css.face} data-closed={closed || undefined} disabled={off?.(at)} aria-label={name?.(at)} onClick={() => onPick(at)}>{closed ? "" : value}</button>
-          : <span className={css.face} data-closed={closed || undefined}>{closed ? <span className="sr">Tertutup</span> : value}</span>}
+          : <span className={css.face} data-closed={closed || undefined}>{closed ? <span className="sr">{bi("Tertutup", "Face down")}</span> : value}</span>}
         {(places || note) && <small>{note ?? at}</small>}
         {marks?.map((one) => <i key={one}>{one}</i>)}
       </li>

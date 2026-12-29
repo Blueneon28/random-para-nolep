@@ -1,6 +1,6 @@
 // Every shared component has a home, including pieces rendered by a parent example.
 export const catalog = {
-  Menu: { parts: ["MenuView", "Top", "Brand", "SettingsButton", "Side", "Backdrop", "Cells", "Machine", "Barcode", "Strip", "Steps"], states: ["Baru", "Setengah jalan", "Tamat", "Judul panjang"] },
+  Menu: { parts: ["MenuView", "Top", "Brand", "LanguageSwitch", "SettingsButton", "Side", "Backdrop", "Cells", "Machine", "Barcode", "Strip", "Steps"], states: ["Baru", "Setengah jalan", "Tamat", "Judul panjang"] },
   Formulir: { parts: ["Screen", "Bar", "Field", "Area", "Submit", "Alert", "ActionButton", "NavLink", "Board"], states: ["Kosong", "Terisi", "Salah", "Memuat", "Mati"] },
   Latihan: { parts: ["Frame", "Task", "Reply", "Moves", "TheoryCard", "TheoryBook", "Try", "Made", "Parsed", "Pane"], states: ["Belum dijawab", "Salah", "Benar", "Masih ada tantangan", "Penutup hilang", "Teori", "Pilihan jawaban", "Ditarik", "Diketik"] },
   Program: { parts: ["Program", "Js", "Ready"], states: ["Syarat", "Fungsi", "Array dan objek", "Menunjuk", "Dibawa pulang", "Indeks ditandai", "Memori diam", "Tumpukan penuh", "Loop tanpa akhir", "Menulis"] },

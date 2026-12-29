@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 
 import type { Session } from "./api/Session";
 import type { User } from "./api/User";
+import { getLang } from "./lang";
 
 export type { User };
 /** "off" means no server answers. Everything about accounts then stays out of sight, and playing goes on. */
@@ -56,7 +57,7 @@ export const account = {
   async logout() { await call("POST", "logout"); moves++; set({ user: null }); },
   username: (username: string) => enter(call("POST", "username", { username })),
   photo: (photo: Blob | null) => enter(photo ? call("PUT", "photo", photo) : call("DELETE", "photo")),
-  forgot: (email: string) => call("POST", "forgot", { email }),
+  forgot: (email: string) => call("POST", "forgot", { email, lang: getLang() }),
   reset: (token: string, password: string) => call("POST", "reset", { token, password }),
 };
 

@@ -26,6 +26,7 @@
 .calls li[data-runs] { border-color:var(--accent); }
 .calls .boxes { min-height:0; }
 .calls h3 { display:flex; flex-wrap:wrap; gap:0 10px; margin:0; color:var(--bright); font:600 1rem/1.4 var(--mono); overflow-wrap:anywhere; }
+.calls h3 b { font:inherit; }
 .calls h3 span,.calls .more { color:var(--muted); font:400 .95rem/1.5 var(--body); }
 .things { display:flex; flex-wrap:wrap; gap:8px; min-height:3.9rem; }
 .things p,.check p { margin:0; color:var(--muted); font:400 1rem/1.4 var(--body); }

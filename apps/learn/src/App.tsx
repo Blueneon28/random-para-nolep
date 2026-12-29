@@ -24,22 +24,29 @@ import { ReviewRound } from "./ReviewRound";
 import { Reviews } from "./Reviews";
 import { SkillTree } from "./SkillTree";
 import { Stuck } from "./Stuck";
-import { SettingsButton } from "./Top";
+import { LanguageSwitch, SettingsButton } from "./Top";
+import { briefingFor, examTitle, lessonName, stageName } from "./lib/en/meta";
+import { useBi, useLang, usePack, useTranslateSubtree } from "./lib/lang";
 import { to, useRoute } from "./lib/route";
 
 void account.load();
 const Library = lazy(() => import("./Library"));
 
-const NAMES: Record<string, string> = { library: "Perpustakaan Moci", skill: "Skill tree", catatan: "Catatanku", kamus: "Kamus istilah", ulang: "Tes ulang", masuk: "Masuk", daftar: "Bikin akun", lupa: "Lupa kata sandi", "atur-ulang": "Kata sandi baru", kenalan: "Nama akun", akun: "Akun", proyek: "Proyek", admin: "Periksa proyek", "admin/nyangkut": "Orang nyangkut" };
-const nameOf = (route: string) => {
+const NAMES_ID: Record<string, string> = { library: "Perpustakaan Moci", skill: "Skill tree", catatan: "Catatanku", kamus: "Kamus istilah", ulang: "Tes ulang", masuk: "Masuk", daftar: "Bikin akun", lupa: "Lupa kata sandi", "atur-ulang": "Kata sandi baru", kenalan: "Nama akun", akun: "Akun", proyek: "Proyek", admin: "Periksa proyek", "admin/nyangkut": "Orang nyangkut" };
+const NAMES_EN: Record<string, string> = { library: "Moci's Library", skill: "Skill tree", catatan: "My notes", kamus: "Glossary", ulang: "Review", masuk: "Sign in", daftar: "Create account", lupa: "Forgot password", "atur-ulang": "New password", kenalan: "Account name", akun: "Account", proyek: "Project", admin: "Review projects", "admin/nyangkut": "Stuck reports" };
+const nameOf = (route: string, lang: "id" | "en") => {
   const part = Object.keys(exams).find((one) => examId(one) === route);
-  return lessons.find((one) => one.id === route)?.name ?? (part ? `Ujian ${exams[part]!.name}` : NAMES[route] ?? NAMES[route.split("/")[0]!] ?? "Belajar");
+  const found = lessons.find((one) => one.id === route);
+  if (found) return lessonName(found);
+  if (part) return lang === "en" ? `${examTitle(part, exams[part]!.name)} exam` : `Ujian ${exams[part]!.name}`;
+  const names = lang === "en" ? NAMES_EN : NAMES_ID;
+  return names[route] ?? names[route.split("/")[0]!] ?? (lang === "en" ? "Learn" : "Belajar");
 };
 /** Names the tab, and puts the focus on the title of a screen that does not take it itself. Without that a screen reader says nothing on arrival. */
 const useArrival = (route: string) => {
-  const last = useRef(route);
+  const last = useRef(route), lang = useLang();
   useEffect(() => {
-    document.title = `${nameOf(route)} | Random Para Nolep`;
+    document.title = `${nameOf(route, lang)} | Random Para Nolep`;
     if (last.current === route) return;
     last.current = route;
     const title = document.querySelector("h1");
@@ -47,7 +54,7 @@ const useArrival = (route: string) => {
     title.tabIndex = -1;
     title.focus({ preventScroll: true });
     scrollTo({ top: 0 });
-  }, [route]);
+  }, [route, lang]);
 };
 
 export function App() {
@@ -57,7 +64,8 @@ export function App() {
 }
 
 function Screen({ route }: { route: string }) {
-  const all = useJournal();
+  const all = useJournal(), bi = useBi();
+  usePack();
   // Refresh the menu and map at local midnight, also after the browser has slept.
   const [, setDay] = useState(() => localDay(new Date()));
   useEffect(() => {
@@ -84,7 +92,7 @@ function Screen({ route }: { route: string }) {
   if (part) return <Exam key={part} part={part} />;
   if (isGate(route)) return <Gate route={route} />;
   if (route === "catatan") return <Notes />;
-  if (route === "library" || route.startsWith("library/")) return <Suspense fallback={<p>Membuka perpustakaan…</p>}><Library route={route} /></Suspense>;
+  if (route === "library" || route.startsWith("library/")) return <Suspense fallback={<p>{bi("Membuka perpustakaan…", "Opening library…")}</p>}><Library route={route} /></Suspense>;
   if (route === "kamus") return <Glossary />;
   if (route === "ulang") return <Reviews />;
   if (route.startsWith("ulang/")) return <ReviewRound key={route} id={route.slice("ulang/".length)} />;
@@ -92,10 +100,12 @@ function Screen({ route }: { route: string }) {
 }
 
 function Play({ lesson, scenes, cards }: { lesson: Lesson; scenes: Scenes; cards?: Card[] }) {
+  const bi = useBi();
+  usePack(lesson.id);
   const [at, setAt] = useState(() => resumeAt(lesson));
   const [run] = useState(() => startLesson(lesson.id, at));
   useEffect(run.listen, [run]);
-  const Current = scenes[at], brief = briefings[lesson.id];
+  const Current = scenes[at], brief = briefingFor(lesson.id, briefings[lesson.id]);
   // The guide opens on the way in, but not for a first visit (straight to playing) or halfway through.
   // The first scene starts over once it is read, so no clock runs behind it.
   const [asking, setAsking] = useState(() => !!brief && at === 0 && journal.all().length > 0);
@@ -106,6 +116,8 @@ function Play({ lesson, scenes, cards }: { lesson: Lesson; scenes: Scenes; cards
   const theory = useMemo(() => ({ cards: cards ?? [], open: setCard }), [cards]);
   const stage = lesson.stages?.[at];
   const main = useRef<HTMLElement>(null), [shots] = useState(() => new Map<number, HTMLElement>());
+  useTranslateSubtree(main, lesson.id);
+  useTranslateSubtree(book, lesson.id, card !== null);
   const [begun, begin] = useState(false);
   useEffect(() => {
     if (card === null) return;
@@ -119,22 +131,23 @@ function Play({ lesson, scenes, cards }: { lesson: Lesson; scenes: Scenes; cards
     // Start reading at the top, not at the button.
     guide.current?.querySelector("h1")?.focus();
   }, [asking]);
-  const leaving = <Leaving on={begun && !!Current} title="Keluar dari materi?" stay="Lanjut belajar">
-    {at ? "Langkah yang sudah selesai tetap tersimpan. Langkah yang sedang kamu kerjakan nanti dimulai dari awal." : "Kamu masih di langkah pertama, jadi nanti dimulai dari awal."}
-    {run.review && " Tes ulang hari ini juga belum dihitung."}
+  const leaving = <Leaving on={begun && !!Current} title={bi("Keluar dari materi?", "Leave this lesson?")} stay={bi("Lanjut belajar", "Keep learning")}>
+    {at ? bi("Langkah yang sudah selesai tetap tersimpan. Langkah yang sedang kamu kerjakan nanti dimulai dari awal.", "Completed steps stay saved. The step you're on right now will start from the beginning next time.") : bi("Kamu masih di langkah pertama, jadi nanti dimulai dari awal.", "You're still on the first step, so next time it will start from the beginning.")}
+    {run.review && bi(" Tes ulang hari ini juga belum dihitung.", " Today's review won't count yet either.")}
   </Leaving>;
   if (!Current) return <><Done lesson={lesson} />{leaving}</>;
   return (
     <div className="play">
       <header className="bar">
-        <a href={to("")}>Keluar</a>
+        <a href={to("")}>{bi("Keluar", "Exit")}</a>
         <span className="serial">{lesson.code}</span>
-        {brief && Current && <button type="button" className="help" data-how="" onClick={() => setAsking(true)}>Cara main</button>}
-        {cards && Current && at > 0 && stage !== "Teori" && stage !== "Ingat lagi" && <button type="button" className="help" onClick={() => setCard(0)}>Teori</button>}
+        {brief && Current && <button type="button" className="help" data-how="" onClick={() => setAsking(true)}>{bi("Cara main", "How to play")}</button>}
+        {cards && Current && at > 0 && stage !== "Teori" && stage !== "Ingat lagi" && <button type="button" className="help" onClick={() => setCard(0)}>{bi("Teori", "Theory")}</button>}
         <Stuck key={at} lesson={lesson} at={at} />
-        {stage && <span className="stage">{stage}</span>}
+        {stage && <span className="stage">{stageName(stage)}</span>}
         <Steps lesson={lesson} at={at} shots={shots} counts={run.review} onHelp={run.help} onHow={brief && (() => setAsking(true))}
           replay={(i, done) => { const Earlier = scenes[i]!; return <Theory.Provider value={theory}><Earlier lesson={lesson.id} onNext={done} /></Theory.Provider>; }} />
+        <LanguageSwitch />
         <SettingsButton />
       </header>
       <main ref={main} onClickCapture={() => begin(true)}>
@@ -150,8 +163,8 @@ function Play({ lesson, scenes, cards }: { lesson: Lesson; scenes: Scenes; cards
         </Theory.Provider>
       </main>
       {leaving}
-      {card !== null && <dialog ref={book} className="guide" aria-label="Teori" onClose={() => setCard(null)}><TheoryBook cards={theory.cards} start={card} onDone={() => book.current?.close()} /></dialog>}
-      {asking && brief && <dialog ref={guide} className="guide" aria-label="Cara main" onClose={() => { setAsking(false); setReady(true); }}><Brief name={lesson.name} brief={brief} onDone={() => guide.current?.close()} /></dialog>}
+      {card !== null && <dialog ref={book} className="guide" aria-label={bi("Teori", "Theory")} onClose={() => setCard(null)}><TheoryBook cards={theory.cards} start={card} scope={lesson.id} onDone={() => book.current?.close()} /></dialog>}
+      {asking && brief && <dialog ref={guide} className="guide" aria-label={bi("Cara main", "How to play")} onClose={() => { setAsking(false); setReady(true); }}><Brief name={lessonName(lesson)} brief={brief} onDone={() => guide.current?.close()} /></dialog>}
     </div>
   );
 }

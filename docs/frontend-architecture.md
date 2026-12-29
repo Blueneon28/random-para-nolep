@@ -32,6 +32,7 @@ Satu keadaan punya satu pemilik. Yang lain membaca atau menghitung darinya.
 | Siapa yang masuk | `lib/account.ts` | `useAccount()` |
 | Kiriman ke akun, dan sesi yang habis | `lib/sync.ts` | `useSync()`, `useEnded()` |
 | Proyek yang dikirim | `lib/projects.ts` | `useProjects()` |
+| Bahasa | `lib/lang.ts` | `useBi()`, `tx()`, atau `data-lang` di CSS |
 | Tekstur, gerak, huruf | `lib/settings.ts`, dan `index.html` sebelum gambar pertama | `useSettings()`, `isCalm()`, atau `data-*` di CSS |
 | Warna untuk canvas | `lib/palette.ts` | `usePalette()` |
 | Langkah yang sudah dikirim sebagai bikin bingung, sampai halaman dimuat ulang | `Stuck.tsx` | Tombolnya sendiri |
@@ -50,6 +51,24 @@ Satu keadaan punya satu pemilik. Yang lain membaca atau menghitung darinya.
 | Boleh warna mentah? | Cuma isi pelajaran, logo, atau gambar yang tidak bisa membaca token. Tulis di `ALLOWLIST` beserta alasannya | `design.test.ts`: `bun test src/design.test.ts` dari `apps/learn` |
 | Canvas, atau elemen biasa? | Elemen biasa, dengan CSS atau SVG. Canvas untuk banyak bentuk yang bergerak bersama, dan tidak pernah untuk teks atau tombol | [canvas-2d.md](canvas-2d.md), `tests/performance` |
 | Sesuatu mengikuti jari, roda mouse atau seretan? | Handler cuma menyimpan keadaan, layar digambar sekali per frame. Baca ukuran sebelum menulis style | "Aturan interaksi" di [canvas-2d.md](canvas-2d.md). `pinch-low` di `tests/performance` cuma menjaga cubit di skill tree |
+
+## Dua bahasa
+
+Bahasa Indonesia adalah sumbernya, ditulis langsung di komponen. Bahasa Inggris selalu ditulis sendiri. Tidak ada terjemahan otomatis.
+
+| Yang baru | Tulis Inggrisnya di |
+|---|---|
+| Teks layar: tombol, judul, pesan | Tempat itu juga: `bi("Lanjut", "Continue")` dari `useBi()` |
+| Kalimat di materi | `lib/en/lessons/<id>.ts` atau `lib/en/comic/<id>.ts`, dengan kalimat Indonesianya sebagai kunci. Kalimat yang dirangkai dengan `${}` masuk ke `patterns` |
+| Pesan yang dipakai banyak materi, dari `toys/` | `lib/en/global.ts` |
+| Nama, ringkasan, tahap, briefing, ujian dan proyek | `lib/en/meta.ts` |
+| Istilah kamus | `lib/istilah-en.ts` |
+| Rak dan daftar isi Library | `lib/en/library.ts`. Isi buku internet sendiri baru ada dalam bahasa Indonesia, jadi diberi `lang="id"` |
+| Landing | `apps/landing/src/lib/i18n.ts` |
+
+- Catatan menyimpan kalimat Indonesianya dan diterjemahkan waktu ditampilkan, jadi catatan lama ikut berganti bahasa.
+- **Dijaga** `i18n.test.ts`: materi tanpa berkas Inggris, istilah tanpa arti Inggris, dan kalimat utuh di materi yang belum punya pasangan membuat `bun test` gagal. `tests/muat.cjs` memastikan berkasnya benar-benar terpakai di hasil build.
+- **Kebiasaan**: kalimat yang dirangkai dengan `${}`, teks di dalam JSX, dan teks layar di luar materi tidak diperiksa. Buka layarnya dengan `?lang=en`.
 
 ## Antipola
 

@@ -1,3 +1,5 @@
+import { getLang } from "../../lib/lang";
+
 /**
  * What a comic or a board can say about the last press. Without one it stays cyan: go on and try.
  * `seen` is what the machine did, and is never a judgement of the learner. Only `wrong` and `right` judge.
@@ -11,6 +13,16 @@ export const signs: Record<Feedback, [word: string, shape: string]> = {
   right: ["Mantap", "M2 13l4-4 4 4 8-9 4 4-12 13z"],
   hint: ["Petunjuk", "M8 1h8l4 4v6l-4 4v2H8v-2l-4-4V5zM9 5v5h2V7h3V5zM8 19h8v2l-2 2h-4l-2-2z"],
 };
+
+const EN_SIGNS: Record<Feedback, string> = {
+  guess: "Guess",
+  seen: "Observed",
+  wrong: "Not yet",
+  right: "Nice",
+  hint: "Hint",
+};
+
+export const signWord = (of: Feedback) => (getLang() === "en" ? EN_SIGNS[of] : signs[of][0]);
 
 export const Mark = ({ of, className }: { of: Feedback; className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d={signs[of][1]} /></svg>
