@@ -26,6 +26,15 @@ bun run bot:tes
 
 Panel verifikasi dikirim sekali. Menyalakan ulang bot nggak menambah panel baru.
 
+## Menulis atas nama Moci
+
+Boleh dilewati. Isi `ADMIN_CHANNEL_ID` dengan channel yang cuma terlihat admin dan bot. Moci mengirim satu tombol ke sana. Admin menekannya, memilih channel, lalu menulis pesan atau melampirkan gambar. Yang muncul di channel tujuan adalah Moci, dan channel admin mencatat siapa yang menulis.
+
+- Cuma yang punya izin **Manage Server** yang bisa memakainya, walau orang lain sampai melihat tombolnya.
+- Bot butuh izin **Send Messages** di channel tujuan, dan **Mention Everyone** di channel yang memakai `@everyone`.
+- Satu pesan paling panjang 2.000 huruf dan 10 berkas. Channel forum nggak bisa dipilih.
+- Kalau `ADMIN_CHANNEL_ID` salah, verifikasi tetap jalan dan sebabnya ada di log.
+
 ## Mengunci server
 
 Urutannya penting, supaya anggota lama nggak kehilangan akses tiba-tiba.
@@ -43,7 +52,7 @@ Satu proses, tanpa port, domain, atau database. RPN memasangnya sebagai layanan 
 
 1. Pasang Bun yang bisa membaca `bun.lock` repo ini. 1.4.2 dan 1.5.0 sudah dicoba, 1.3.14 nggak bisa.
 2. Di akar repo, jalankan `bun install --frozen-lockfile --filter @rpn/bot`.
-3. Salin `.env.example` ke `apps/bot/.env`, isi token dan kelima ID, lalu `chmod 600 apps/bot/.env`. Isi token langsung di server, bukan lewat chat.
+3. Salin `.env.example` ke `apps/bot/.env`, isi token dan ID-nya, lalu `chmod 600 apps/bot/.env`. Isi token langsung di server, bukan lewat chat.
 4. Daftarkan sebagai layanan, misalnya `/etc/systemd/system/rpn-bot.service`:
 
 ```ini

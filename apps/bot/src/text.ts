@@ -21,3 +21,17 @@ const en: typeof id = {
 };
 /** The language someone has set in their own Discord. */
 export const wordsFor = (locale: string) => (locale === "id" ? id : en);
+
+/** For the admins' own channel, in English like the rest of the server's setup. */
+export const posting = {
+  panel: "**Post as Moci**\nPress the button, pick a channel, and write. Members see Moci, not you.\nA message you type straight into a channel still shows your own name.",
+  button: "Write as Moci",
+  where: "Channel",
+  text: "Message",
+  hint: "Markdown and @everyone work here.",
+  files: "Images or files",
+  closed: "Only admins can post as Moci.",
+  empty: "Nothing was sent. Write a message or add a file.",
+  sent: (who: string, where: string, link: string) => `${who} posted in ${where}: ${link}`,
+  failed: (where: string) => `I could not post in ${where}. Check that I may write there. Your text is attached, if you wrote any.`,
+};

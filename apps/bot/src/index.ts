@@ -1,7 +1,8 @@
 import { writeFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
-import { ChannelType, Client, Events, GatewayIntentBits, PermissionFlagsBits as Can, Status, type TextChannel } from "discord.js";
-import { panel } from "./text";
+import { ActionRowBuilder, type ButtonBuilder, ChannelType, Client, Events, GatewayIntentBits, PermissionFlagsBits as Can, Status, type TextChannel } from "discord.js";
+import { pen, WRITE, write } from "./post";
+import { panel, posting } from "./text";
 import { door, OPEN, verifier } from "./verify";
 
 /** Something an admin has to put right. Said without a stack trace. */
@@ -35,6 +36,13 @@ async function channel(id: string, name: string, needs: bigint[]): Promise<TextC
   return found;
 }
 
+/** Restarting must not leave a second panel. */
+async function panelOnce(where: TextChannel, button: string, content: string, row: ActionRowBuilder<ButtonBuilder>) {
+  const recent = await where.messages.fetch({ limit: 50 });
+  const there = recent.some((message) => message.author.id === client.user!.id && JSON.stringify(message.components).includes(button));
+  if (!there) await where.send({ content, components: [row] });
+}
+
 async function open() {
   const token = need("DISCORD_TOKEN"), role = need("MEMBER_ROLE_ID"), start = need("START_CHANNEL_ID"), ask = need("ASK_CHANNEL_ID");
   const doorId = need("VERIFY_CHANNEL_ID"), welcomeId = need("WELCOME_CHANNEL_ID");
@@ -53,13 +61,18 @@ async function open() {
 
   const answer = verifier({ role, start, ask, welcome: (content, who) => hall.send({ content, allowedMentions: { users: [who] } }) });
   client.on(Events.InteractionCreate, (event) => {
-    if (event.isButton() && event.inCachedGuild() && event.guildId === guild.id) answer(event).catch((error) => console.error("Tombol gagal dijawab:", error));
+    if (!(event.isButton() || event.isModalSubmit()) || !event.inCachedGuild() || event.guildId !== guild.id) return;
+    const failed = (error: unknown) => console.error("Tombol gagal dijawab:", error);
+    if (event.isButton()) answer(event).catch(failed);
+    write(event).catch(failed);
   });
 
-  // Restarting must not leave a second panel.
-  const recent = await entry.messages.fetch({ limit: 50 });
-  const there = recent.some((message) => message.author.id === me.id && JSON.stringify(message.components).includes(OPEN));
-  if (!there) await entry.send({ content: panel, components: [door()] });
+  await panelOnce(entry, OPEN, panel, door());
+  // Optional, and a mistake here must not keep new members out.
+  const desk = process.env.ADMIN_CHANNEL_ID?.trim();
+  if (desk) await channel(desk, "ADMIN_CHANNEL_ID", [Can.ViewChannel, Can.SendMessages, Can.ReadMessageHistory])
+    .then((where) => panelOnce(where, WRITE, posting.panel, new ActionRowBuilder<ButtonBuilder>().addComponents(pen())))
+    .catch((error) => console.error("Channel admin nggak dipakai:", error instanceof Wrong ? error.message : error));
 
   // Fresh while Discord is connected, so that whoever runs the bot can see from outside when it is not.
   const file = process.env.ALIVE_FILE;
