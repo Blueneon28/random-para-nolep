@@ -30,7 +30,7 @@ export async function write(event: ButtonInteraction<"cached"> | ModalSubmitInte
     const sent = await to.send({ content, files, allowedMentions: { parse: ["everyone", "roles", "users"] } });
     await say(posting.sent(userMention(event.user.id), channelMention(id), sent.url));
   } catch (error) {
-    console.error("Pesan admin gagal dikirim:", error);
+    console.error("Could not post an admin message:", error);
     // The form is gone by now, so hand the text back.
     await say(posting.failed(channelMention(id)), content ? { files: [{ attachment: Buffer.from(content), name: "message.txt" }] } : {});
   }

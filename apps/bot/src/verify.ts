@@ -39,15 +39,15 @@ export function verifier({ role, start, ask, welcome }: Settings) {
         return;
       }
       try {
-        await member.roles.add(role, "Lolos verifikasi");
+        await member.roles.add(role, "Passed verification");
       } catch (error) {
-        console.error("Role gagal diberikan:", error);
+        console.error("Could not give the role:", error);
         await say(words.broken);
         return;
       }
       const to = [channelMention(start), channelMention(ask)] as const;
       // They are in by now, so a greeting that fails must not look like a failed answer.
-      await welcome(greeting(userMention(who), ...to), who).catch((error) => console.error("Sambutan gagal dikirim:", error));
+      await welcome(greeting(userMention(who), ...to), who).catch((error) => console.error("Could not send the greeting:", error));
       await say(words.inside(...to));
     } finally {
       opening.delete(who);
