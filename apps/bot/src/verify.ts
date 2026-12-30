@@ -9,7 +9,7 @@ const CAT = "verify:cat", ANIMALS = [["verify:dog", "🐶"], [CAT, "🐱"], ["ve
 const WAIT_MS = 30_000;
 
 const row = (buttons: ButtonBuilder[]) => new ActionRowBuilder<ButtonBuilder>().addComponents(buttons);
-export const door = () => row([new ButtonBuilder().setCustomId(OPEN).setLabel("Verifikasi").setStyle(ButtonStyle.Success)]);
+export const door = () => row([new ButtonBuilder().setCustomId(OPEN).setLabel("Verify").setStyle(ButtonStyle.Success)]);
 const choices = () => row(ANIMALS.map(([id, emoji]) => ({ id, emoji, at: Math.random() })).sort((a, b) => a.at - b.at)
   .map(({ id, emoji }) => new ButtonBuilder().setCustomId(id).setEmoji(emoji).setStyle(ButtonStyle.Secondary)));
 

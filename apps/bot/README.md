@@ -40,7 +40,7 @@ Boleh dilewati. Isi `ADMIN_CHANNEL_ID` dengan channel yang cuma terlihat admin d
 Urutannya penting, supaya anggota lama nggak kehilangan akses tiba-tiba.
 
 1. Nyalakan bot dan coba verifikasi dengan akun biasa.
-2. Beri role Member ke anggota lama, atau umumkan supaya mereka menekan tombol Verifikasi.
+2. Beri role Member ke anggota lama, atau umumkan supaya mereka menekan tombol Verify.
 3. Beri Member izin **View Channel** di channel yang mau dikunci, lalu cabut izin itu dari `@everyone`.
 4. Lihat hasilnya dengan akun yang belum punya role.
 
